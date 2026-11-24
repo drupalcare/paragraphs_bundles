@@ -41,3 +41,26 @@ function paragraph_bundle_image_grid_update_9002(): string {
     'paragraphs.paragraphs_type.image_grid_section_bundle' => 'Image Grid Section',
   ], 'label');
 }
+
+/**
+ * Widens the PB Image Grid image style from 600 to 1000 pixels.
+ */
+function paragraph_bundle_image_grid_update_9003(): string {
+  // Grid tiles are often 360 to 480 pixels wide; 600 pixels left them soft on
+  // high-density screens. A site that changed the width itself keeps its own
+  // value. Saving the style flushes its old derivatives.
+  $style = \Drupal::entityTypeManager()->getStorage('image_style')->load('pb_image_grid');
+  if ($style === NULL) {
+    return (string) t('The PB Image Grid image style does not exist; nothing to do.');
+  }
+  foreach ($style->getEffects() as $effect) {
+    $config = $effect->getConfiguration();
+    if ($config['id'] === 'image_scale' && (int) ($config['data']['width'] ?? 0) === 600) {
+      $config['data']['width'] = 1000;
+      $effect->setConfiguration($config);
+      $style->save();
+      return (string) t('The PB Image Grid image style now scales to 1000 pixels.');
+    }
+  }
+  return (string) t('The PB Image Grid image style was changed on this site; it was left as it is.');
+}

@@ -15,6 +15,6 @@ effects:
     id: image_scale
     weight: 2
     data:
-      width: 600
+      width: 1000
       height: null
       upscale: true
