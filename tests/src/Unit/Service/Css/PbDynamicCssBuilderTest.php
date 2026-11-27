@@ -218,7 +218,7 @@ final class PbDynamicCssBuilderTest extends TestCase {
       'pb_display_content_bg_opacity' => '50',
     ]);
     $css = $this->builder->buildForNode($node);
-    $this->assertStringContainsString('#node-99', $css);
+    $this->assertStringContainsString('.pb-content[data-pb-node="99"] {', $css);
     $this->assertStringContainsString(
       'background-color: rgba(250, 253, 255, 0.50);',
       $css,

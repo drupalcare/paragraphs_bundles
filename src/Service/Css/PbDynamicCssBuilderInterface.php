@@ -43,7 +43,8 @@ interface PbDynamicCssBuilderInterface {
    *   The node entity.
    *
    * @return string
-   *   CSS source scoped to `#node-{id}`. Empty when no background is set.
+   *   CSS source scoped to `.pb-content[data-pb-node="{id}"]`. Empty when
+   *   no background is set.
    */
   public function buildForNode(NodeInterface $node): string;
 

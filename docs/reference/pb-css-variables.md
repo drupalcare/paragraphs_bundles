@@ -161,7 +161,7 @@ Library: `paragraphs_bundles/dynamic--pb-content-{nid}`
 | Property | Field(s) | DOM target (v1 inline) |
 |----------|----------|------------------------|
 | `background-color` | `pb_display_content_bg` + `pb_display_content_bg_opacity`
-| `#node-{nid}` (`<article>`) |
+| `.pb-content[data-pb-node="{nid}"]` (`<article>`) |
 
 Hex values emit as `#rrggbb`; rgb triplets emit as `rgba(r, g, b, a)`.
 

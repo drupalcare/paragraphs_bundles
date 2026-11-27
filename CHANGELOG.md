@@ -5,6 +5,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Display settings (#3642041): a copy of a PB paragraph type, or any paragraph type that has PB display fields, gets its background, padding, shadow and other display settings again, as in 1.x. Before, only the types PB ships were styled. The PB Content "Content Background" now applies: its stylesheet targets the node's `<article>` through a `data-pb-node` attribute that PB sets, instead of a `node-<nid>` id the template never printed. Run `drush updatedb` to rewrite existing background stylesheets; no content needs to be saved again.
 - Image Grid: the PB Image Grid image style scales to 1000px instead of 600px, so grid tiles 360px to 480px wide stay sharp on high-density screens. Existing sites get it through `drush updatedb` unless they changed the width themselves.
 - Security (#3638980): the AI Undo link is shown only for this site's own revision revert page; the address is parsed and compared by origin, so a crafted `pb-ai-revert` value such as `/%09/example.com` can no longer send a visitor to another site.
 - New W3CSS theme bridge: PB and PB Patterns pick it for the W3CSS theme and its sub-themes (amun, amunet, anhur, site sub-themes) and read the `--r-text`, `--r-background` and `--r-border` roles that theme sets; link stays the neutral value.

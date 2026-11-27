@@ -4,7 +4,8 @@
  * Theme override to display a 'pb_content' node.
  *
  * Page background color is emitted in the per-node dynamic CSS file
- * (`pb_dynamic_library`) on `#node-{id}`, same target as v1 inline style.
+ * (`pb_dynamic_library`), scoped to `.pb-content[data-pb-node="{id}"]`; the
+ * attribute is set by PbcPreprocessHook.
  *
  * @see template_preprocess_node()
  * @see \Drupal\paragraph_bundle_content\Hook\PbcPreprocessHook

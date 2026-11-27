@@ -37,6 +37,13 @@ final class PbPreprocessHook {
    */
   private ?array $managedBundles = NULL;
 
+  /**
+   * Per-bundle answer of isStyledBundle(), for this request.
+   *
+   * @var array<string, bool>
+   */
+  private array $styledBundles = [];
+
   public function __construct(
     private readonly BundleSluggerInterface $slugger,
     private readonly PbCssFileManagerInterface $cssFiles,
@@ -60,7 +67,7 @@ final class PbPreprocessHook {
     if (!$paragraph instanceof ParagraphInterface) {
       return;
     }
-    if (!in_array($paragraph->bundle(), $this->managedBundles(), TRUE)) {
+    if (!$this->isStyledBundle($paragraph)) {
       return;
     }
     // SVG artwork from the theme's pb-svg-icons folder (pb_*_svg_* fields).
@@ -147,6 +154,42 @@ final class PbPreprocessHook {
       ],
       'pb-dynamic-css-' . $slug . '-' . $id,
     ]);
+  }
+
+  /**
+   * Whether Paragraphs Bundles styles paragraphs of this bundle.
+   *
+   * True for every bundle a PB module ships, and for any other paragraph
+   * type that carries PB display fields (`pb_display_*`): a site builder's
+   * copy of a PB type, or a custom type given PB's display fields. Those
+   * paragraphs already get a dynamic CSS file on save; without this they
+   * rendered with no DOM id, classes or library to match it
+   * (https://www.drupal.org/node/3642041). v1 applied the display fields in
+   * Twig for any bundle that had them, so this restores that behaviour.
+   *
+   * @param \Drupal\paragraphs\ParagraphInterface $paragraph
+   *   The paragraph being rendered.
+   *
+   * @return bool
+   *   TRUE when PB should expose its display variables for this paragraph.
+   */
+  private function isStyledBundle(ParagraphInterface $paragraph): bool {
+    $bundle = $paragraph->bundle();
+    if (isset($this->styledBundles[$bundle])) {
+      return $this->styledBundles[$bundle];
+    }
+    $styled = in_array($bundle, $this->managedBundles(), TRUE);
+    if (!$styled) {
+      // Field definitions are cached per bundle by the entity field manager,
+      // so this is one walk over the field names per bundle per request.
+      foreach (array_keys($paragraph->getFieldDefinitions()) as $field_name) {
+        if (str_starts_with((string) $field_name, 'pb_display_')) {
+          $styled = TRUE;
+          break;
+        }
+      }
+    }
+    return $this->styledBundles[$bundle] = $styled;
   }
 
   /**

@@ -486,3 +486,80 @@ function paragraphs_bundles_post_update_bundle_type_icons(): string {
     ? (string) t('No paragraph type needed an icon.')
     : (string) t('Set the logo icon on: @types.', ['@types' => implode(', ', $set)]);
 }
+
+/**
+ * Rewrites PB Content page background CSS to the new node selector.
+ */
+function paragraphs_bundles_post_update_pb_content_scope_selector(array &$sandbox): string {
+  // Issue #3642041: the Content Background CSS targeted `#node-N`, an id the
+  // pb_content template never printed. It now targets
+  // `.pb-content[data-pb-node="N"]`, set in preprocess. Files written before
+  // this change still hold the old selector, so rebuild them. Same id-cursor
+  // batching and per-node failure isolation as
+  // paragraphs_bundles_post_update_regenerate_dynamic_css().
+  $nodeStorage = \Drupal::entityTypeManager()->getStorage('node');
+  /** @var \Drupal\paragraphs_bundles\Service\Css\PbCssFileManagerInterface $files */
+  $files = \Drupal::service('Drupal\paragraphs_bundles\Service\Css\PbCssFileManagerInterface');
+  /** @var \Drupal\paragraphs_bundles\Service\Css\PbDynamicCssBuilderInterface $builder */
+  $builder = \Drupal::service('Drupal\paragraphs_bundles\Service\Css\PbDynamicCssBuilderInterface');
+  $logger = \Drupal::logger('paragraphs_bundles');
+  $slug = PbDynamicCssBuilder::NODE_PB_CONTENT_SLUG;
+
+  $last_id = is_numeric($sandbox['last_id'] ?? NULL) ? (int) $sandbox['last_id'] : 0;
+  $rewritten = is_numeric($sandbox['rewritten'] ?? NULL) ? (int) $sandbox['rewritten'] : 0;
+  $failed = is_numeric($sandbox['failed'] ?? NULL) ? (int) $sandbox['failed'] : 0;
+
+  // The node base table carries `type`, so this is one table and no join.
+  $ids = array_map('intval', \Drupal::database()->select('node', 'n')
+    ->fields('n', ['nid'])
+    ->condition('n.type', 'pb_content')
+    ->condition('n.nid', $last_id, '>')
+    ->orderBy('n.nid')
+    ->range(0, 50)
+    ->execute()
+    ?->fetchCol() ?? []);
+
+  foreach ($nodeStorage->loadMultiple($ids) as $node) {
+    // Advance the cursor first so a failing node can never stall the batch.
+    $id = (int) $node->id();
+    $last_id = $id;
+    if (!$node instanceof NodeInterface || !$files->exists($slug, $id)) {
+      // No file means no background was set; nothing to rewrite.
+      continue;
+    }
+    try {
+      $css = $builder->buildForNode($node);
+      if ($css === '') {
+        $files->delete($slug, $id);
+      }
+      else {
+        $files->write($slug, $id, $css);
+      }
+      $rewritten++;
+    }
+    catch (\Throwable $e) {
+      $failed++;
+      $logger->error(
+        'Could not rewrite pb_content background CSS for node @id: @message',
+        ['@id' => $id, '@message' => $e->getMessage()],
+      );
+    }
+  }
+
+  $sandbox['last_id'] = $last_id;
+  $sandbox['rewritten'] = $rewritten;
+  $sandbox['failed'] = $failed;
+  $sandbox['#finished'] = $ids === [] ? 1 : 0;
+
+  if ($ids !== []) {
+    return (string) t('Rewrote background CSS up to node @id.', ['@id' => $last_id]);
+  }
+  // The file names are content-addressed, so the library URLs changed.
+  Cache::invalidateTags(['library_info']);
+  return $failed === 0
+    ? (string) t('Rewrote the background CSS of @count PB Content page(s).', ['@count' => $rewritten])
+    : (string) t('Rewrote the background CSS of @count PB Content page(s); @failed failed, see the log.', [
+      '@count' => $rewritten,
+      '@failed' => $failed,
+    ]);
+}
