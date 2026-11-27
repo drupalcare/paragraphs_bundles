@@ -11,6 +11,16 @@
  * the region the Pattern sits in; every other theme keeps these values.
  */
 
+/* A text cap for the element inside a PB box. A Pattern sets it on the box and
+   the child reads it with max-inline-size, so the box keeps the page or node
+   width. Registered as a length, a ch or em value resolves in the box's own
+   font, not the child's (owner 2026-11-26). */
+@property --pb-sl-measure {
+  syntax: "<length> | none";
+  inherits: true;
+  initial-value: none;
+}
+
 /* Zero specificity, so a theme bridge wins whichever file loads first. */
 :where(.pb-pattern) {
   --pb-pattern-surface: #fff;

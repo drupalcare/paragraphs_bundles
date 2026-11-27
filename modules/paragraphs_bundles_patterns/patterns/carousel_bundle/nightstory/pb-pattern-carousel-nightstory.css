@@ -228,9 +228,10 @@
   transform: scale(1);
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__slide .pb-content__title {
   order: 1;
-  margin: 0 0 var(--pb-px12);
+  margin-block: 0 var(--pb-px12);
   letter-spacing: -0.025em;
   text-wrap: balance;
   font-family: var(--pb-pattern-font-display);

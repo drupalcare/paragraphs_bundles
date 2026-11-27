@@ -73,9 +73,17 @@
   background: linear-gradient(0deg, color-mix(in sRGB, var(--pb-pattern-stage-bg) 78%, transparent) 70%, transparent 100%);
 }
 
-.paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full {
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
+.paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full > :not(.pb-content__title, .pb-content__kicker, .pb-content__lede),
+.paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full > :is(.pb-content__title, .pb-content__kicker, .pb-content__lede) > * {
   max-width: 40rem;
   margin-inline: auto;
+}
+
+/* The title box keeps its inline padding (the 16px gutter near the end of this file), which the old 40rem cap on
+   .pb-content__full included, so the title's own cap gives that padding back. */
+.paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full > .pb-content__title > * {
+  max-width: calc(40rem - 2 * var(--pb-px16));
 }
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .field--name-pb-content-body p:has(+ :is(h2, h3, h4)) {

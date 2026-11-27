@@ -212,8 +212,9 @@
   padding-block-end: 80px;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-ledger .pb-slideshow__slide-inner > .paragraph--type--simple-bundle .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   letter-spacing: -0.015em;
   text-wrap: balance;
   font-family: var(--pb-pattern-font-display);

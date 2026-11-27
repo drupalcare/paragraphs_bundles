@@ -69,8 +69,16 @@
 
 /* The Simple paragraph reads as the page: no box of its own here, unless an
    editor paints one (PB's own ID rule then wins). */
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26).
+   The box only names the cap; --pb-sl-measure (css/pb-patterns-base.css) turns 52ch into a length
+   in the box's own font, so the cap stays the same size on the children. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-folio .pb-3d-carousel__slide .pb-content__full {
-  max-inline-size: 52ch;
+  --pb-sl-measure: 52ch;
+}
+
+.paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-folio .pb-3d-carousel__slide .pb-content__full > :not(.pb-content__title, .pb-content__kicker, .pb-content__lede),
+.paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-folio .pb-3d-carousel__slide .pb-content__full > :is(.pb-content__title, .pb-content__kicker, .pb-content__lede) > * {
+  max-inline-size: var(--pb-sl-measure);
   margin-inline: auto;
 }
 

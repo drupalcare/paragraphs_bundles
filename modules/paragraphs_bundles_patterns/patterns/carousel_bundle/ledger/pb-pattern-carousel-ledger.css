@@ -230,10 +230,11 @@
   transform: scale(1.07);
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel .pb-carousel__slide .pb-content__title {
   grid-row: 1;
   grid-column: 1;
-  margin: 0 0 var(--pb-px6);
+  margin-block: 0 var(--pb-px6);
   font-size: clamp(1.05rem, 1.7cqi, 1.35rem);
   font-weight: 650;
   line-height: 1.25;

@@ -78,9 +78,20 @@
 }
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full {
-  max-width: 62rem;
   transition: transform 0.9s var(--pb-pattern-ease-out);
   transform: translateY(28px);
+}
+
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
+.paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full > :not(.pb-content__title, .pb-content__kicker, .pb-content__lede),
+.paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full > :is(.pb-content__title, .pb-content__kicker, .pb-content__lede) > * {
+  max-width: 62rem;
+}
+
+/* The title box keeps its inline padding (the 16px gutter below), which the old 62rem cap on .pb-content__full
+   included, so the title's own cap gives that padding back. */
+.paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full > .pb-content__title > * {
+  max-width: calc(62rem - 2 * var(--pb-px16));
 }
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-is-visible > .pb-parallax__text > .pb-content__full {

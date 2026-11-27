@@ -49,12 +49,18 @@
   margin-inline: 0;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-content__title {
+  --pb-sl-measure: 11ch;
+
   grid-area: title;
   letter-spacing: -0.03em;
   font-size: clamp(2.5rem, 8.5cqi, 6.5rem);
   line-height: 0.98;
-  max-inline-size: 11ch;
+}
+
+.paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-content__title > * {
+  max-inline-size: var(--pb-sl-measure);
 }
 
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__description {

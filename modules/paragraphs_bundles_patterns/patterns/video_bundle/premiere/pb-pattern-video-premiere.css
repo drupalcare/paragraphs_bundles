@@ -68,13 +68,19 @@
   block-size: clamp(1.5rem, 3cqi, 2.25rem);
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-content__title {
+  --pb-sl-measure: 20ch;
+
   order: 2;
   margin-block-start: calc(var(--pb-pattern-premiere-play) / 2 + clamp(1rem, 2.4cqi, 2rem));
   letter-spacing: -0.02em;
   font-size: clamp(2rem, 6cqi, 4.5rem);
   line-height: 1.04;
-  max-inline-size: 20ch;
+}
+
+.paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-content__title > * {
+  max-inline-size: var(--pb-sl-measure);
 }
 
 /* Derived from the text color, so the editor's Text setting reaches it. */

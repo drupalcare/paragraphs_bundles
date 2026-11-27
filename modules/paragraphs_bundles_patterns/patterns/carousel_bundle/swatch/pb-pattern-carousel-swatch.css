@@ -259,10 +259,11 @@
 }
 
 /* The photo fills the tile, so text sits on its own scrim box. */
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide .pb-content__title {
   position: relative;
   order: 1;
-  margin: 0;
+  margin-block: 0;
   padding: var(--pb-px10) var(--pb-px12) var(--pb-px2);
   border-radius: 12px 12px 0 0;
   isolation: isolate;

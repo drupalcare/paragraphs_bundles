@@ -119,8 +119,9 @@
   color: inherit;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__front .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   color: inherit;
   font-size: var(--pb-px20);
   font-weight: 600;
@@ -161,8 +162,9 @@
   line-height: 0.8;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__back .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   color: inherit;
   font-size: var(--pb-px15);
 }

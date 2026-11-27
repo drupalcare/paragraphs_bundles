@@ -124,8 +124,9 @@
   padding-inline: var(--pb-px16) calc(var(--pb-pattern-target) + var(--pb-px20));
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   font-family: var(--pb-pattern-font-display);
   font-size: clamp(17px, 1.6cqi, 24px);
   font-weight: 600;
@@ -234,8 +235,9 @@
   text-align: center;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-grid__lightbox-content .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   font-family: var(--pb-pattern-font-display);
   font-size: clamp(17px, 2vw, 24px);
   font-weight: 600;

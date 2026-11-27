@@ -51,9 +51,10 @@
   margin-block-start: 0.75em;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-pull-quote .pb-content__title {
   order: 2;
-  margin: clamp(1rem, 2.5cqi, 1.75rem) 0 0;
+  margin-block: clamp(1rem, 2.5cqi, 1.75rem) 0;
   letter-spacing: 0.02em;
   font-family: var(--pb-pattern-font-ui);
   font-size: 1rem;

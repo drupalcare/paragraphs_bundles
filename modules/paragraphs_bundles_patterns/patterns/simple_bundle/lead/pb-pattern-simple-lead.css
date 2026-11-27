@@ -14,7 +14,9 @@
   background: var(--pb-pattern-surface);
 }
 
-.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-lead .pb-content__full {
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
+.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-lead .pb-content__full > :not(.pb-content__title, .pb-content__kicker, .pb-content__lede),
+.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-lead .pb-content__title > * {
   max-inline-size: 42rem;
 }
 

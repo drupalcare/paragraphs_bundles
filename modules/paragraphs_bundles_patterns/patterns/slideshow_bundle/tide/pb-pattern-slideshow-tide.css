@@ -102,10 +102,10 @@
    setting. The Slide Title and a description, if an editor adds them, follow
    it and keep the same room. ---- */
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide .pb-slideshow__slide .pb-image__inner > .pb-content__title {
   order: 2;
   margin-block: clamp(12px, 1.5cqi, 20px) 0;
-  margin-inline: 0;
   padding: 0;
   text-wrap: balance;
   color: var(--pb-tx, var(--pb-pattern-ink));

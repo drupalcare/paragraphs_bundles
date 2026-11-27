@@ -95,8 +95,9 @@
   height: auto;
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__front .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   white-space: nowrap;
   letter-spacing: -0.05em;
   color: inherit;

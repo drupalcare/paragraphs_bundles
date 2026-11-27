@@ -84,8 +84,9 @@
   padding-inline: var(--pb-px4);
 }
 
+/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-hero .pb-content__title {
-  margin: 0;
+  margin-block: 0;
   letter-spacing: -0.02em;
   font-size: var(--pb-px28);
   font-weight: 750;
