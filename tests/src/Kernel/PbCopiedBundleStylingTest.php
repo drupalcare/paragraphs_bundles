@@ -104,9 +104,11 @@ final class PbCopiedBundleStylingTest extends KernelTestBase {
       'Saving the copy writes its dynamic CSS file.',
     );
 
+    // The 'default' view mode, as a paragraphs field renders it; it is what
+    // selects PB's paragraph--default template for a copied type.
     $build = $this->container->get('entity_type.manager')
       ->getViewBuilder('paragraph')
-      ->view($paragraph);
+      ->view($paragraph, 'default');
     $html = (string) $this->container->get('renderer')->renderRoot($build);
 
     $this->assertStringContainsString(
