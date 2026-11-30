@@ -10,7 +10,7 @@ needs:
   - 'Leave the Pattern field of each Hero empty. The Slide Title is read by screen readers only. The pile, the arrows and the number tiles are set for you.'
 settings:
   pb_display_bottom_navigation: nav
-  pb_display_slide_play_stop: 0
+  pb_display_slide_play_stop: ~
   pb_display_slide_prev_next: 1
 pictures:
   hero_bundle.pb_content_image:

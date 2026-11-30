@@ -13,7 +13,7 @@ settings:
   pb_content_3dcar_lheight: '500'
   pb_content_3dcar_sheight: '450'
   pb_display_3d_caro_breakpoints: pb__768
-  pb_display_3d_play_stop: 0
+  pb_display_3d_play_stop: ~
 pictures:
   hero_bundle.pb_content_image:
     style: pb_responsive_image_narrow

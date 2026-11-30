@@ -13,4 +13,4 @@ settings:
   pb_content_3dcar_lheight: '450'
   pb_content_3dcar_sheight: '400'
   pb_display_3d_caro_breakpoints: pb__768
-  pb_display_3d_play_stop: 0
+  pb_display_3d_play_stop: ~

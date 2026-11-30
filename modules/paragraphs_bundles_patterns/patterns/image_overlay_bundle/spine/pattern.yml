@@ -9,7 +9,7 @@ needs:
   - 'Add an image and a short title of one to three words. Choose a background color and a text color that read well together.'
   - 'The hover style list is replaced by this pattern, so the title is always visible.'
 settings:
-  pb_display_image_overlay: ''
+  pb_display_image_overlay: fade
 pictures:
   image_overlay_bundle.pb_content_image:
     style: pb_responsive_image_wide
