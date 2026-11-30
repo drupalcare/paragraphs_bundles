@@ -51,6 +51,17 @@
   padding-inline: 1rem !important;
 }
 
+/* Paragraphs draws each type icon as a background image, 10px from the left
+   and nearly the button's full height, and leaves 40px of left padding for
+   it. The rule above trims that padding to 1rem, so the label ran over the
+   icon. Keep the icon small at the far left and start the label after it.
+   Paragraphs places it with physical left, so physical left is used here. */
+.paragraphs-add-dialog .paragraphs-add-dialog-list li input.button--small {
+  padding-left: 2rem !important;
+  background-position: 0.5rem center;
+  background-size: auto 1rem;
+}
+
 .pb__tabs-wrapper .horizontal-tabs .pb__tab-display {
   box-sizing: border-box;
   width: auto;
