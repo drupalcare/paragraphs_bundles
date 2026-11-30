@@ -74,11 +74,23 @@ variables:
         -o "${PB_AXE_CORE_PATH}"
     - test -s "${PB_AXE_CORE_PATH}"
 
+# SPLIT PHPUNIT IN TWO. The drupal.org runner stops a job at 30 minutes. The
+# suite took 1443s on pipeline 1072057 and hit the 1800s limit on pipeline
+# 1072054 for the same commit (054266c, "phpunit (previous minor)"), so a slow
+# runner turned a passing suite red. `parallel: 2` with the run-tests.sh node
+# options below gives each job half of the test classes, as documented at
+# https://project.pages.drupalcode.org/gitlab_templates/jobs/phpunit/ .
+# The next-major job keeps one node: it stops at composer before any test runs.
+.pb-split: &pb-split
+  parallel: 2
+  variables:
+    _RUNTESTS_EXTRA: '--ci-parallel-node-index $CI_NODE_INDEX --ci-parallel-node-total $CI_NODE_TOTAL'
+
 phpunit:
-  <<: *pb-fetch-axe
+  <<: [*pb-fetch-axe, *pb-split]
 
 "phpunit (previous minor)":
-  <<: *pb-fetch-axe
+  <<: [*pb-fetch-axe, *pb-split]
 
 # THE DRUPAL 12 JOBS CANNOT PASS YET, AND THE REASON IS UPSTREAM.
 #
