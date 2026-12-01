@@ -109,3 +109,13 @@
 .paragraphs-bundles.pb-hero:is(.pb-pattern--hero-keyline, .pb-pattern--hero-mist, .pb-pattern--hero-aperture, .pb-pattern--hero-masthead) .hero-bundle-inner > .pb-u-image-full {
   margin-inline: 0;
 }
+
+/* Hero Patterns place the photo with position: absolute against
+   .pb-u-image-full. For a user who can see contextual links, core adds
+   .contextual-region (position: relative) to the media wrapper in between;
+   the photo then sizes against that zero-height wrapper and disappears.
+   The wrapper stays static so the photo keeps its box; the contextual
+   button still anchors to .pb-u-image-full. */
+.paragraphs-bundles.pb-hero.pb-pattern .pb-u-image-full .contextual-region {
+  position: static;
+}
