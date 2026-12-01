@@ -66,6 +66,11 @@
   box-shadow: 0 0.75rem 2.5rem color-mix(in oklab, var(--pb-pattern-shadow) 16%, transparent);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-card.pb-pattern--card-two-columns-overlap .pb-card-text-section > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 /* The photo's title never sits under the panel, and it reads on any photo:
    it is a plate of its own, as wide as its words, lifted by a margin so the
    plate does not run under the panel. */

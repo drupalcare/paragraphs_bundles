@@ -19,6 +19,11 @@
   background: var(--pb-pattern-surface);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--grid-figures > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-grid__wrapper.pb-grid__wrapper {
   grid-template-rows: none;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));

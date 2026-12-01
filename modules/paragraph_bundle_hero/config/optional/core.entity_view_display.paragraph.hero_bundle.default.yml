@@ -7,6 +7,7 @@ dependencies:
     - field.field.paragraph.hero_bundle.pb_content_image_link
     - field.field.paragraph.hero_bundle.pb_content_image_link_title
     - field.field.paragraph.hero_bundle.pb_content_kicker
+    - field.field.paragraph.hero_bundle.pb_content_link
     - field.field.paragraph.hero_bundle.pb_content_svg_hero
     - field.field.paragraph.hero_bundle.pb_content_title
     - field.field.paragraph.hero_bundle.pb_content_title_alignment
@@ -74,6 +75,18 @@ content:
       link_to_entity: false
     third_party_settings: {  }
     weight: 18
+    region: content
+  pb_content_link:
+    type: link
+    label: hidden
+    settings:
+      trim_length: null
+      url_only: false
+      url_plain: false
+      rel: '0'
+      target: '0'
+    third_party_settings: {  }
+    weight: 19
     region: content
   pb_content_title:
     type: string

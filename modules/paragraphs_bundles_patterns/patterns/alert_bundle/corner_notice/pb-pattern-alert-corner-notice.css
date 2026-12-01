@@ -33,6 +33,11 @@
   box-shadow: 0 0.75rem 2rem color-mix(in oklab, var(--pb-pattern-shadow) 20%, transparent);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--alert-corner-notice > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 .paragraphs-bundles.pb-alert.pb-pattern--alert-corner-notice > .pb-ui-inner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;

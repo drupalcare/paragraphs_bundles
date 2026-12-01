@@ -48,6 +48,34 @@
     max-width: var(--pb-content-width);
     margin-inline: auto;
   }
+
+  /* Reading gutter: the main region padding is zeroed above so backgrounds can
+     bleed, which left the text at x=0 while the header keeps the theme's own
+     inline padding. Give the same boxes APEX's own token. A nested
+     .pb-content__full, and any title, kicker or lede inside one, is skipped
+     when the outer wrapper carries the gutter; inside a .pb-width-own wrapper
+     (edge to edge, no gutter) they are padded instead. .pb-width-own and
+     .pb-u-image-full are never in the list themselves, so they still run
+     edge to edge. */
+  :is(
+    .apex-main__slot-inner--content :is(
+      .region > nav > :not(.contextual),
+      .pb-slideshow__title,
+      .pb-content__title,
+      .pb-content__kicker,
+      .pb-content__lede,
+      .region > .apex-block:not(.block-system-main-block)
+    ):not(.pb-content__full:not(.pb-width-own) *),
+    .node--view-mode-full > .node__content > *:not(.paragraphs-bundles, .contextual),
+    .node--view-mode-full > .node__content > .paragraphs-bundles.pb-link-section,
+    .node--view-mode-full .pb-content__full:not(
+      .pb-width-own,
+      .pb-content__full:not(.pb-width-own) .pb-content__full
+    )
+  ) {
+    box-sizing: border-box;
+    padding-inline: var(--apex-region-padding-inline);
+  }
 }
 
 .page-node-type-pb-content .pb-content,

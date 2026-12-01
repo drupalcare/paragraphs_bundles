@@ -62,7 +62,8 @@
 {% set gms_name = paragraph|pb_field_value('pb_content_gms_icon_name') %}
 {% set gms_style = 'material-symbols-' ~ icon_style %}
 {% set pb_title = content.pb_content_title|render|striptags|trim %}
-{% set icon_link = content.pb_content_link.0['#url'] %}
+{% set pb_title_attr = paragraph.hasField('pb_content_title') ? (paragraph.pb_content_title.value ?? '')|trim : '' %}
+{% set icon_link = content.pb_content_link.0['#url'] %}{% set icon_link_cache = content.pb_content_link|render %}
 
 <div {{ attributes.addClass(classes).setAttribute('id', paragraph_id) }}>
   <div class="{{ classes_inner }}">
@@ -71,7 +72,7 @@
       {% if content.pb_content_image_icon|render %}
         <div class="pb-icon__header">
           {% if icon_link %}
-            <a href="{{ icon_link }}" class="pb-ui-link"{% if pb_title %} title="{{ pb_title }}"{% endif %}>
+            <a href="{{ icon_link }}" class="pb-ui-link"{% if pb_title_attr %} title="{{ pb_title_attr }}"{% endif %}>
           {% endif %}
           {% if pb_title %}
             {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
@@ -84,7 +85,7 @@
       {% else %}
         <div class="pb-icon__header">
           {% if icon_link %}
-            <a href="{{ icon_link }}" class="pb-ui-link"{% if pb_title %} title="{{ pb_title }}"{% endif %}>
+            <a href="{{ icon_link }}" class="pb-ui-link"{% if pb_title_attr %} title="{{ pb_title_attr }}"{% endif %}>
           {% endif %}
           {% if pb_title %}
             {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}

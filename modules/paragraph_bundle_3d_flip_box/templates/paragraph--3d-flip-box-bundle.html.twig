@@ -28,6 +28,7 @@
 {% set classes_inner = ['pb-ui-inner']|merge(pb_display_classes)|join(' ') %}
 {% set pb_flip_xy = paragraph|pb_field_value('pb_display_flip_xy') %}
 {% set pb_title = content.pb_content_title|render|striptags|trim %}
+{% set pb_title_text = paragraph.hasField('pb_content_title') ? (paragraph.pb_content_title.value ?? '')|trim : '' %}
 
 {% set classes = [
   'paragraph',
@@ -96,7 +97,7 @@
             state twice. The behavior swaps between these two strings; both are
             translated here rather than built in JS so they stay extractable.
           #}
-          <span class="visually-hidden" data-pb-label-front="{{ pb_title ? 'Show the back of @title'|t({'@title': pb_title}) : 'Show the back'|t }}" data-pb-label-back="{{ pb_title ? 'Show the front of @title'|t({'@title': pb_title}) : 'Show the front'|t }}">{{ pb_title ? 'Show the back of @title'|t({'@title': pb_title}) : 'Show the back'|t }}</span>
+          <span class="visually-hidden" data-pb-label-front="{{ pb_title ? 'Show the back of @title'|t({'@title': pb_title_text}) : 'Show the back'|t }}" data-pb-label-back="{{ pb_title ? 'Show the front of @title'|t({'@title': pb_title_text}) : 'Show the front'|t }}">{{ pb_title ? 'Show the back of @title'|t({'@title': pb_title_text}) : 'Show the back'|t }}</span>
         </button>
       </div>
 

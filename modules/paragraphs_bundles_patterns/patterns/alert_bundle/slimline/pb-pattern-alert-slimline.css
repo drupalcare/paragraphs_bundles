@@ -16,6 +16,11 @@
   background: color-mix(in sRGB, var(--pb-alert-state-color, var(--pb-pattern-line)) 10%, var(--pb-pattern-surface));
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--alert-slimline > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 /* PB builds this grid only when a state is picked and :has() is available. The
    columns match, so a message without a state gets the same single row. */
 .paragraphs-bundles.pb-alert.pb-pattern--alert-slimline > .pb-ui-inner {

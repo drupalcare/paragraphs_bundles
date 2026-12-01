@@ -21,6 +21,16 @@
  *
  * Dynamic CSS selector: `#pb-hero-{id} .pb-hero__text-inner`
  *
+ * Button link (pb_content_link): when it has a URL, the button is printed
+ * after the body and the Image Link does not wrap the text, so a link never
+ * sits inside another link. Without it, the markup is unchanged.
+ *
+ * Cache metadata: the link fields are excluded from the printed content, so
+ * each is rendered once into an unused variable (pb_link_cache,
+ * pb_button_cache); that bubbles the link's cache metadata and prints nothing.
+ * The hidden "Read more" text and the title attribute use the stored value,
+ * which autoescape escapes once (the rendered markup would be escaped twice).
+ *
  * @see template_preprocess_paragraph()
  * @see \Drupal\paragraphs_bundles\Hook\PbPreprocessHook
  * @see \Drupal\paragraphs_bundles\Service\Css\PbDynamicCssBuilder
@@ -49,10 +59,10 @@
   pb_sheight ? 'pb-hero--sh' ~ pb_sheight,
 ] %}
 
-{% set pb_link = content.pb_content_image_link.0['#url'] %}
-{% set pb_link_title = content.pb_content_image_link_title|render|striptags|trim %}
+{% set pb_link = content.pb_content_image_link.0['#url'] %}{% set pb_link_cache = content.pb_content_image_link|render %}
+{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.value ?? '')|trim : '' %}
 {% set pb_margin = paragraph|pb_field_value('pb_display_margin')|pb_class %}
-{% set pb_title = content.pb_content_title|render|striptags|trim %}
+{% set pb_title = content.pb_content_title|render|striptags|trim %}{% set pb_button = paragraph.hasField('pb_content_link') ? content.pb_content_link.0['#url'] : null %}{% set pb_button_label = pb_button ? paragraph.pb_content_link.title|default('')|trim : '' %}{% set pb_button_cache = pb_button ? content.pb_content_link|render : '' %}{% set pb_title_text = (paragraph.pb_content_title.value ?? '')|trim %}
 
 <div {{ attributes.addClass(classes).setAttribute('id', paragraph_id) }}>
   <div class="pb-ui-row hero-bundle-inner{{ pb_margin ? ' ' ~ pb_margin : '' }}">
@@ -69,7 +79,7 @@
     <div class="pb-ui-row pb-hero__text-wrapper pb-content__full">
       <div class="{{ classes_inner }}">
 
-        {% if pb_link %}
+        {% if pb_link and not pb_button %}
         <a href="{{ pb_link }}" class="pb-ui-row pb-ui-link"{% if pb_link_title %} title="{{ pb_link_title }}"{% endif %}>
         {% endif %}
 
@@ -77,9 +87,19 @@
         {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
         {% endif %}
 
-        {{ content.pb_content_body }}
+        {{ content.pb_content_body }}{% if pb_button %}
+        <p class="pb-hero__action">
+          <a href="{{ pb_button }}" class="button pb-hero__button">
+            {%- if pb_button_label -%}
+              {{ pb_button_label }}
+            {%- else -%}
+              {{ 'Read more'|t }}{% if pb_title %}<span class="visually-hidden">: {{ pb_title_text }}</span>{% endif %}
+            {%- endif -%}
+          </a>
+        </p>
+        {% endif %}
 
-        {% if pb_link %}
+        {% if pb_link and not pb_button %}
         </a>
         {% endif %}
 
@@ -98,6 +118,7 @@
       'pb_content_image',
       'pb_content_image_link',
       'pb_content_image_link_title',
+      'pb_content_link',
       'pb_display_bg',
       'pb_display_bg_opacity',
       'pb_display_bg_hover',

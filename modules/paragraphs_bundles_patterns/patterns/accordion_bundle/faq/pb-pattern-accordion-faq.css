@@ -12,6 +12,11 @@
   background: var(--pb-pattern-surface);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--accordion-faq > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-faq .pb-accordion__sections {
   counter-reset: pb-pattern-faq;
 }

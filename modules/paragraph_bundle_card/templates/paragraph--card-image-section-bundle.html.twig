@@ -33,8 +33,8 @@
   paragraph_id,
 ] %}
 
-{% set pb_link = content.pb_content_image_link.0['#url'] %}
-{% set pb_link_title = content.pb_content_image_link_title|render|striptags|trim %}
+{% set pb_link = content.pb_content_image_link.0['#url'] %}{% set pb_link_cache = content.pb_content_image_link|render %}
+{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.value ?? '')|trim : '' %}
 {% set pb_content_image_link_new_tab = paragraph.hasField('pb_content_image_link_new_tab') and not paragraph.pb_content_image_link_new_tab.isEmpty and paragraph|pb_field_value('pb_content_image_link_new_tab') %}
 {# An image always wins; without one, the SVG from the theme's pb-svg-icons folder (pb_svg, PbSvgHook). #}
 {% set pb_image = content.pb_content_image|render|trim ? content.pb_content_image : pb_svg %}

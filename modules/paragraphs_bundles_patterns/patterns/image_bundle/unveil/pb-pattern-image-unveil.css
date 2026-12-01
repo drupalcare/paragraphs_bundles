@@ -13,6 +13,11 @@
   color: var(--pb-pattern-ink);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--image-unveil > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 .paragraphs-bundles.pb-image.pb-pattern--image-unveil .pb-content__title {
   letter-spacing: -0.01em;
   font-family: var(--pb-pattern-font-display);

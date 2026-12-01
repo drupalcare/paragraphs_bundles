@@ -3,7 +3,8 @@
 One paragraph type:
 
 - `hero_bundle`: full-width background image with a positioned text overlay
-  (title, body, and an optional wrapper link)
+  (title, body, an optional wrapper link, and an optional button link; when
+  the button link is set, it replaces the wrapper link)
 
 The image is a required reference to a `pb_media_image` item, rendered in the
 `pb_media_responsive_wide` view mode.

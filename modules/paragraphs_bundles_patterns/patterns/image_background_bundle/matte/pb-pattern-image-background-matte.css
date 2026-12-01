@@ -31,6 +31,11 @@
   background: var(--pb-pattern-surface);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--image-background-matte > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 /* The words sit in the middle of the panel's height. Without this a tall panel
    leaves them at the top with the empty part below. Editor padding and colors
    stay on the element as before. */

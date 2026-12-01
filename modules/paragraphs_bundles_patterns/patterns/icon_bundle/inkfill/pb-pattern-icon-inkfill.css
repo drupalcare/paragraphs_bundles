@@ -27,6 +27,11 @@
   background: var(--pb-pattern-raised);
 }
 
+/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+.paragraphs-bundles.pb-pattern--icon-inkfill > .pb-ui-inner {
+  color: var(--pb-tx, var(--pb-pattern-ink));
+}
+
 .paragraphs-bundles.pb-icon.pb-pattern--icon-inkfill .pb-content__title {
   font-family: var(--pb-pattern-font-display);
   font-size: clamp(1.375rem, 4cqi, 1.875rem);

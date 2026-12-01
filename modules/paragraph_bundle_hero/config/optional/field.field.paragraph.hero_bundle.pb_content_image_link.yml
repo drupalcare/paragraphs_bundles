@@ -11,7 +11,7 @@ field_name: pb_content_image_link
 entity_type: paragraph
 bundle: hero_bundle
 label: 'Image Link'
-description: 'Add a link to make the image clickable.'
+description: 'Add a link to make the hero text clickable. When a Button link is set, the button is shown instead and this link is not used.'
 required: false
 translatable: false
 default_value: {  }
