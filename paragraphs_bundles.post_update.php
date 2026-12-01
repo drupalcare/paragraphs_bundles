@@ -563,3 +563,39 @@ function paragraphs_bundles_post_update_pb_content_scope_selector(array &$sandbo
       '@failed' => $failed,
     ]);
 }
+
+/**
+ * Switches displays that used the removed colour swatch formatter to hex text.
+ */
+function paragraphs_bundles_post_update_swatch_to_hex(): string {
+  // color_swatch_formatter shipped in 1.0.15 to 1.0.18 and was removed in
+  // 2.0.0 without an upgrade path. A display that still names it renders
+  // through the field type's default formatter, but saving it throws
+  // PluginNotFoundException (EntityViewDisplay::getPluginCollections()), so
+  // the Manage display form, config import and core post-updates that
+  // re-save every display (text_post_update_update_view_display_dependencies)
+  // all fail. Point each such component at color_text_formatter_hex, the
+  // field type's default formatter. Label, weight, region and third-party
+  // settings are kept; the removed formatter's own settings are dropped.
+  $changed = [];
+  $storage = \Drupal::entityTypeManager()->getStorage('entity_view_display');
+  foreach ($storage->loadMultiple() as $display) {
+    $dirty = FALSE;
+    foreach ($display->getComponents() as $field_name => $component) {
+      if (($component['type'] ?? NULL) !== 'color_swatch_formatter') {
+        continue;
+      }
+      $component['type'] = 'color_text_formatter_hex';
+      $component['settings'] = [];
+      $display->setComponent($field_name, $component);
+      $changed[] = $display->id() . ':' . $field_name;
+      $dirty = TRUE;
+    }
+    if ($dirty) {
+      $display->save();
+    }
+  }
+  return $changed === []
+    ? (string) t('No display used the colour swatch formatter.')
+    : (string) t('Switched to hex text: @list.', ['@list' => implode(', ', $changed)]);
+}

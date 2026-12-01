@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Upgrade path for the removed colour swatch formatter: sites that used `color_swatch_formatter` (1.0.15 to 1.0.18) on a display could not save that display, import its config or finish `drush updatedb` after updating to 2.x, because the formatter no longer exists. Run `drush updatedb`: `paragraphs_bundles_post_update_swatch_to_hex` switches each such display to `color_text_formatter_hex` and keeps its label, weight and region. Pages already showed the hex text; nothing changes on screen.
+
 ## [2.2.0] — 2026-11-27
 
 First release from the new `2.2.x` branch. Covers everything since 2.1.0, the
@@ -495,7 +497,9 @@ Run `drush updatedb` after updating.
   unlike a paragraph, so splitting it would have left PB permanently one short
   of zero inline styles.
 
-  It was assigned to **no displays**, had no test and no documentation, and the
+  It was assigned to none of the displays this module ships (sites could still
+  place it on their own displays; see the upgrade path under Unreleased), had no
+  test and no documentation, and the
   `paragraphs_bundles_rgb` field type still ships **`color_text_formatter_hex`**
   and **`color_text_formatter_rgb`**, neither of which inlines anything. If you
   were using the swatch, switch the display to one of those.
