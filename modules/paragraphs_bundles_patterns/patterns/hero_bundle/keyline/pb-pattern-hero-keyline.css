@@ -162,6 +162,21 @@
   translate: -4px 0;
 }
 
+/* Phone: words and the button first, the photo after, its height capped so
+   the call to action stays near the top. Visual order only; the DOM order is
+   unchanged. */
+@container pb-pattern-region (max-width: 47.99rem) {
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-wrapper {
+    order: 1;
+  }
+
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-u-image-full {
+    order: 2;
+    aspect-ratio: 16 / 9;
+    max-block-size: 15rem;
+  }
+}
+
 /* Wide: 7/5 grid, photo at the inline end between two lines that run the
    full width of the hero (background layers at the photo's top and foot). */
 @container pb-pattern-region (min-width: 48rem) {
