@@ -60,8 +60,8 @@
 {% set modal_title_text = content.pb_content_modal_title|render|striptags|trim %}
 {% set modal_button_text = content.pb_content_modal_button|render|striptags|trim %}
 {% set modal_body_rendered = content.pb_content_modal_body|render|striptags|trim %}
-{% set pb_title_text = paragraph.hasField('pb_content_title') ? (paragraph.pb_content_title.value ?? '')|trim : '' %}
-{% set modal_button_label_text = paragraph.hasField('pb_content_modal_button') ? (paragraph.pb_content_modal_button.value ?? '')|trim : '' %}
+{% set pb_title_text = paragraph.hasField('pb_content_title') ? (paragraph.pb_content_title.0.value ?? '')|trim : '' %}
+{% set modal_button_label_text = paragraph.hasField('pb_content_modal_button') ? (paragraph.pb_content_modal_button.0.value ?? '')|trim : '' %}
 {% set modal_accessible_label = modal_button_label_text ?: pb_title_text ?: 'Dialog'|t %}
 
 <div {{ attributes.addClass(classes).setAttribute('id', modal_wrapper_id) }}>

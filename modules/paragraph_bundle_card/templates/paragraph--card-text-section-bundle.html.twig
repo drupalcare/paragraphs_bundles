@@ -37,7 +37,7 @@
 {# Link display: 'title' (default, also when unset) links the title; 'button'
    prints the link as a button under the body and leaves the title plain. #}
 {% set pb_link_button = paragraph.hasField('pb_display_card_link_mode') and not paragraph.pb_display_card_link_mode.isEmpty and paragraph|pb_field_value('pb_display_card_link_mode') == 'button' %}
-{% set pb_link_label = paragraph.pb_content_link.title|default('')|trim %}{% set pb_title_text = (paragraph.pb_content_title.value ?? '')|trim %}
+{% set pb_link_label = paragraph.pb_content_link.title|default('')|trim %}{% set pb_title_text = (paragraph.pb_content_title.0.value ?? '')|trim %}
 
 <div {{ attributes.addClass(classes).setAttribute('id', paragraph_id) }}>
   <div class="{{ classes_inner }}">

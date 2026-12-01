@@ -57,7 +57,7 @@
 {% set pb_overlay_class = pb_br_radius ? 'pb-overlay__container ' ~ pb_br_radius : 'pb-overlay__container' %}
 
 {% set pb_link = content.pb_content_image_link.0['#url'] %}{% set pb_link_cache = content.pb_content_image_link|render %}
-{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.value ?? '')|trim : '' %}
+{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.0.value ?? '')|trim : '' %}
 {% set pb_title = content.pb_content_title|render|striptags|trim %}
 {% set _overlay_title_extra = pb_padding ? 'pb-overlay__title ' ~ pb_padding : 'pb-overlay__title' %}
 

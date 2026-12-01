@@ -60,9 +60,9 @@
 ] %}
 
 {% set pb_link = content.pb_content_image_link.0['#url'] %}{% set pb_link_cache = content.pb_content_image_link|render %}
-{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.value ?? '')|trim : '' %}
+{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.0.value ?? '')|trim : '' %}
 {% set pb_margin = paragraph|pb_field_value('pb_display_margin')|pb_class %}
-{% set pb_title = content.pb_content_title|render|striptags|trim %}{% set pb_button = paragraph.hasField('pb_content_link') ? content.pb_content_link.0['#url'] : null %}{% set pb_button_label = pb_button ? paragraph.pb_content_link.title|default('')|trim : '' %}{% set pb_button_cache = pb_button ? content.pb_content_link|render : '' %}{% set pb_title_text = (paragraph.pb_content_title.value ?? '')|trim %}
+{% set pb_title = content.pb_content_title|render|striptags|trim %}{% set pb_button = paragraph.hasField('pb_content_link') ? content.pb_content_link.0['#url'] : null %}{% set pb_button_label = pb_button ? paragraph.pb_content_link.title|default('')|trim : '' %}{% set pb_button_cache = pb_button ? content.pb_content_link|render : '' %}{% set pb_title_text = (paragraph.pb_content_title.0.value ?? '')|trim %}
 
 <div {{ attributes.addClass(classes).setAttribute('id', paragraph_id) }}>
   <div class="pb-ui-row hero-bundle-inner{{ pb_margin ? ' ' ~ pb_margin : '' }}">

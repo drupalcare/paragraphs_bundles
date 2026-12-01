@@ -45,7 +45,7 @@
 {% set item_gap = paragraph|pb_field_value('pb_display_slide_gap') %}
 {% set pb_arrows_over = paragraph|pb_field_value('pb_display_carousel_arrows_over') == '1' %}
 {% set pb_title = content.pb_content_title|render|striptags|trim %}
-{% set pb_title_text = paragraph.hasField('pb_content_title') ? (paragraph.pb_content_title.value ?? '')|trim : '' %}
+{% set pb_title_text = paragraph.hasField('pb_content_title') ? (paragraph.pb_content_title.0.value ?? '')|trim : '' %}
 {# Kicker above the title, lede under it. Each prints only when filled, on
    the same line as an existing tag, so an empty carousel's markup stays
    byte identical. `default([])` keeps a site that has not run updb yet. #}

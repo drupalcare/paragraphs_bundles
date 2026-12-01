@@ -45,7 +45,7 @@
 ] %}
 
 {% set pb_link = content.pb_content_image_link.0['#url'] %}{% set pb_link_cache = content.pb_content_image_link|render %}
-{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.value ?? '')|trim : '' %}
+{% set pb_link_title = paragraph.hasField('pb_content_image_link_title') ? (paragraph.pb_content_image_link_title.0.value ?? '')|trim : '' %}
 {% set pb_padding = paragraph|pb_field_value('pb_display_padding')|pb_class %}
 {% set pb_radius = paragraph|pb_field_value('pb_display_border_radius')|pb_class %}
 {# An image always wins; without one, the SVG from the theme's pb-svg-icons folder (pb_svg, PbSvgHook). #}
