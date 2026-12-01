@@ -99,3 +99,13 @@
 .pb-pattern a.pb-ui-link {
   text-decoration: none;
 }
+
+/* A Hero Pattern lays its photo out inside its own box (a grid column, a frame,
+   a stage or a band). The Content bundle's full-bleed margin on .pb-u-image-full
+   (calc(50% - 50vw), specificity 0,4,0, in paragraph-bundle-content-{apex,neutral,solo}.css)
+   would stretch that photo to the viewport and under the words. This rule (0,5,0)
+   wins on specificity, not on load order. Capsule is left out: it sets its own
+   margins (auto on a phone, 0 wide). */
+.paragraphs-bundles.pb-hero:is(.pb-pattern--hero-keyline, .pb-pattern--hero-mist, .pb-pattern--hero-aperture, .pb-pattern--hero-masthead) .hero-bundle-inner > .pb-u-image-full {
+  margin-inline: 0;
+}
