@@ -28,7 +28,7 @@
 :where(.pb-pattern--alert-corner-notice > .pb-ui-inner) {
   padding: clamp(0.75rem, 2vw, 1rem);
   color: var(--pb-pattern-ink);
-  border-radius: 0.75rem;
+  border-radius: min(0.75rem, var(--pb-pattern-edge-room, 0.75rem)); /* square when stretched: pb-patterns-base.css */
   background: var(--pb-pattern-surface);
   box-shadow: 0 0.75rem 2rem color-mix(in oklab, var(--pb-pattern-shadow) 20%, transparent);
 }

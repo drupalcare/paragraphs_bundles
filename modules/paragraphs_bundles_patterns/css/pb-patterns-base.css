@@ -45,6 +45,20 @@
 }
 
 /*
+ * A stretched box has square corners (owner 2026-12-02: "whenever we stretch
+ * any box we should not add border radius"). The box is the Pattern's
+ * .pb-ui-inner, and its paragraph is the pb-pattern-region container, so
+ * 100cqi is the box width. --pb-pattern-edge-room is the room left between the
+ * box and the window edges: 0 when the box reaches both edges (a classic
+ * scrollbar, up to 1.25rem, still counts as reaching them), very large
+ * otherwise. A Pattern rounds a page-level box with
+ * border-radius: min(<radius>, var(--pb-pattern-edge-room)).
+ */
+:where(.pb-pattern > .pb-ui-inner) {
+  --pb-pattern-edge-room: max(0px, (100vw - 100cqi - 1.25rem) * 1000);
+}
+
+/*
  * PB's theme bridges (css/bridge/pb-theme-bridge-*.css) give every outer
  * paragraph the theme's text, link and border colors in --pb-tx, --pb-lk and
  * --pb-br. A Pattern reads those tokens with its own fallback, such as light

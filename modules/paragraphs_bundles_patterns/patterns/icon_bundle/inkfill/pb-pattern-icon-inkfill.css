@@ -23,7 +23,7 @@
 :where(.pb-pattern--icon-inkfill > .pb-ui-inner) {
   padding: clamp(16px, 4cqi, 40px);
   color: var(--pb-pattern-ink);
-  border-radius: 1rem;
+  border-radius: min(1rem, var(--pb-pattern-edge-room, 1rem)); /* square when stretched: pb-patterns-base.css */
   background: var(--pb-pattern-raised);
 }
 
