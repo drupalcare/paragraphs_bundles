@@ -64,6 +64,8 @@ docs/generated/
 # The Markdown is what ships; the HTML is a local artefact.
 docs/*.html
 recipes/paragraphs_bundles_demo/WORKSTREAM.md
+# Agent briefs, plans and reports (maintainer process files).
+docs/planning/
 
 # One-off v1 -> v2 porting and migration tooling. Single-use, never invoked by
 # the module at runtime, and its paths assume a layout no real install has.

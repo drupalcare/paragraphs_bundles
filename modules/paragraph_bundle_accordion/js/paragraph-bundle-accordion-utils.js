@@ -21,20 +21,6 @@
   Drupal.paragraphBundleAccordion = Drupal.paragraphBundleAccordion || {};
 
   /**
-   * CSS styles applied during slide animations to collapse elements.
-   *
-   * @type {Object<string, string>}
-   */
-  const cssStyles = {
-    overflow: 'hidden',
-    height: '0',
-    paddingTop: '0',
-    paddingBottom: '0',
-    marginTop: '0',
-    marginBottom: '0',
-  };
-
-  /**
    * Reads a layout property so the browser flushes pending style changes.
    *
    * The read is the whole point and the value is discarded: without it the
@@ -71,30 +57,70 @@
   };
 
   /**
-   * Removes transition-related inline styles from an element.
+   * The inline properties a slide writes, as CSS property names.
+   *
+   * CSSStyleDeclaration.removeProperty() takes the CSS name (`padding-top`),
+   * not the camelCase script name (`paddingTop`), which it silently ignores.
+   * Clearing with camelCase names left these values on the pane after every
+   * slide.
+   *
+   * @type {string[]}
+   */
+  const SLIDE_PROPERTIES = [
+    'height',
+    'padding-top',
+    'padding-bottom',
+    'margin-top',
+    'margin-bottom',
+    'overflow',
+    'box-sizing',
+    'transition-property',
+    'transition-duration',
+    'transition-timing-function',
+  ];
+
+  /**
+   * The box properties a slide animates along with the height.
+   *
+   * @type {string[]}
+   */
+  const BOX_PROPERTIES = [
+    'padding-top',
+    'padding-bottom',
+    'margin-top',
+    'margin-bottom',
+  ];
+
+  /**
+   * Removes every inline style a slide wrote, leaving `display` alone.
    *
    * @param {HTMLElement} target - The element to clean up.
    */
   const removeStyles = (target) => {
-    const styles = [
-      'height',
-      'paddingTop',
-      'paddingBottom',
-      'marginTop',
-      'marginBottom',
-      'overflow',
-      'transitionDuration',
-      'transitionProperty',
-    ];
-    styles.forEach((style) => target.style.removeProperty(style));
+    SLIDE_PROPERTIES.forEach((property) => {
+      target.style.removeProperty(property);
+    });
+  };
+
+  /**
+   * Sets the transition a slide runs with.
+   *
+   * @param {HTMLElement} target - The element.
+   * @param {number} duration - Duration in milliseconds.
+   */
+  const setTransition = (target, duration) => {
+    target.style.transitionProperty = 'height, margin, padding';
+    target.style.transitionDuration = `${duration}ms`;
+    target.style.transitionTimingFunction = 'ease-in-out';
   };
 
   /**
    * Animates an element to collapse (slide up) and hides it.
    *
-   * Call it while the element is still shown: it measures the open height to
-   * animate from. Anything that hides the element through CSS (the inactive
-   * state class) belongs in `onDone`, which runs as the element is hidden.
+   * Call it while the element is still shown: it animates from the height
+   * the element has now, which is also right when an opening slide is still
+   * running. Anything that hides the element through CSS (the inactive state
+   * class) belongs in `onDone`, which runs as the element is hidden.
    *
    * @param {HTMLElement} target - The element to collapse.
    * @param {number} [duration=300] - Animation duration in milliseconds.
@@ -106,17 +132,16 @@
     }
     cancelPending(target);
 
-    target.style.transitionProperty = 'height, margin, padding';
-    target.style.transitionDuration = `${duration}ms`;
-    target.style.transitionTimingFunction = 'ease-in-out';
     target.style.boxSizing = 'border-box';
     target.style.height = `${target.offsetHeight}px`;
+    target.style.overflow = 'hidden';
     forceReflow(target);
 
+    setTransition(target, duration);
     target.setAttribute('aria-hidden', 'true');
-
-    Object.keys(cssStyles).forEach((style) => {
-      target.style[style] = cssStyles[style];
+    target.style.height = '0';
+    BOX_PROPERTIES.forEach((property) => {
+      target.style.setProperty(property, '0');
     });
 
     pendingSlides.set(
@@ -135,6 +160,11 @@
   /**
    * Animates an element to expand (slide down) and shows it.
    *
+   * Starts from zero, or, when it is opened again before a closing slide
+   * ends, from wherever that slide had got to. The open height is measured
+   * with every slide style cleared, so a slide that was cut short cannot
+   * shrink the target.
+   *
    * @param {HTMLElement} target - The element to expand.
    * @param {string} [display='block'] - The display value to use when showing.
    * @param {number} [duration=300] - Animation duration in milliseconds.
@@ -143,47 +173,49 @@
     if (!target) {
       return;
     }
+    const wasSliding = pendingSlides.has(target);
     cancelPending(target);
 
+    // Where to start. A slide that was cut short starts from where the
+    // element is now; otherwise from zero, as on a first open.
+    const computed = window.getComputedStyle(target);
+    const resume = wasSliding && computed.display !== 'none';
+    const start = { height: resume ? `${target.offsetHeight}px` : '0' };
+    BOX_PROPERTIES.forEach((property) => {
+      start[property] = resume ? computed.getPropertyValue(property) : '0';
+    });
+
+    // The open height, with nothing left over from an earlier slide.
+    removeStyles(target);
     target.style.removeProperty('display');
     let computedDisplay = window.getComputedStyle(target).display;
     if (computedDisplay === 'none') {
       computedDisplay = display;
     }
     target.style.display = computedDisplay;
-
-    const height = target.offsetHeight;
-    Object.keys(cssStyles).forEach((style) => {
-      target.style[style] = cssStyles[style];
-    });
-
-    forceReflow(target);
-    target.style.transitionProperty = 'height, margin, padding';
-    target.style.transitionDuration = `${duration}ms`;
-    target.style.transitionTimingFunction = 'ease-in-out';
     target.style.boxSizing = 'border-box';
-    target.style.height = `${height}px`;
+    const height = target.offsetHeight;
 
+    // Back to the start point, then animate to the open height.
+    target.style.overflow = 'hidden';
+    target.style.height = start.height;
+    BOX_PROPERTIES.forEach((property) => {
+      target.style.setProperty(property, start[property]);
+    });
+    forceReflow(target);
+
+    setTransition(target, duration);
     target.setAttribute('aria-hidden', 'false');
-
-    ['paddingTop', 'paddingBottom', 'marginTop', 'marginBottom'].forEach(
-      (prop) => {
-        target.style.removeProperty(prop);
-      },
-    );
+    target.style.height = `${height}px`;
+    BOX_PROPERTIES.forEach((property) => {
+      target.style.removeProperty(property);
+    });
 
     pendingSlides.set(
       target,
       setTimeout(() => {
         pendingSlides.delete(target);
-        [
-          'height',
-          'overflow',
-          'transitionDuration',
-          'transitionProperty',
-        ].forEach((prop) => {
-          target.style.removeProperty(prop);
-        });
+        removeStyles(target);
       }, duration),
     );
   };
