@@ -255,6 +255,8 @@ services:
   # ---------------------------------------------------------------------------
   # Picture binder: a Pattern names the media view mode of the pictures in its
   # section. Each Pattern module tags a provider that hands its `pictures` map.
+  # A bridge module tags a view mode keeper for the media view modes a site
+  # chose on purpose; the binder keeps those instead of re-drawing them.
   # ---------------------------------------------------------------------------
   paragraphs_bundles.picture_binder:
     class: Drupal\paragraphs_bundles\Service\Picture\PbPictureBinder
@@ -263,6 +265,7 @@ services:
       - '@entity_display.repository'
     tags:
       - { name: service_collector, tag: paragraphs_bundles.picture_map_provider, call: addProvider }
+      - { name: service_collector, tag: paragraphs_bundles.picture_view_mode_keeper, call: addViewModeKeeper }
 
   Drupal\paragraphs_bundles\Service\Picture\PbPictureBinderInterface:
     alias: paragraphs_bundles.picture_binder

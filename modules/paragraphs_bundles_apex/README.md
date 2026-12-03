@@ -69,6 +69,14 @@ formatter to emit a CSS background, not an `img` element. The APEX formatter
 renders an element, so swapping it there breaks the parallax rather than
 degrading it.
 
+## Patterns keep your APEX choice
+
+A Paragraphs Bundles Pattern names the media view mode of the pictures in its
+section, and PB's picture binder re-draws them in that mode. When a field's
+display is already set to one of this module's three APEX modes, the binder
+keeps it: this module registers them with PB as modes a Pattern must not
+replace. A field still on a PB mode follows the Pattern as before.
+
 ## Why bother
 
 Without APEX, PB picks an image by **viewport**: `pb_responsive_image_wide`

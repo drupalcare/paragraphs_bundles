@@ -19,9 +19,16 @@ use Drupal\paragraphs\ParagraphInterface;
  * parent paragraph's, upwards. A paragraph whose nearest Pattern does not name
  * the field, or that sits in no Pattern, keeps the bundle display.
  *
+ * A media view mode the display already chose is kept when a tagged
+ * PbPictureViewModeKeeperInterface service claims it: a bridge module (for
+ * instance Paragraphs Bundles APEX) owns modes a site picks on purpose, and a
+ * Pattern must not re-draw them in a PB mode. Base PB names no such mode.
+ *
  * Cacheability: the decision reads the CSS classes of the paragraph and its
  * parents, so each parent visited is added as a cache dependency of the
- * picture field. The Pattern files are code, refreshed by a cache rebuild.
+ * picture field, and it reads the formatter's view mode, so the view display
+ * is one too. The Pattern files and keepers are code, refreshed by a cache
+ * rebuild.
  *
  * @phpstan-import-type PictureSlot from \Drupal\paragraphs_bundles\Service\Picture\PbPictureMapProviderInterface
  */
@@ -57,6 +64,13 @@ final class PbPictureBinder implements PbPictureBinderInterface {
   private array $providers = [];
 
   /**
+   * The services that claim media view modes a Pattern must not replace.
+   *
+   * @var list<\Drupal\paragraphs_bundles\Service\Picture\PbPictureViewModeKeeperInterface>
+   */
+  private array $keepers = [];
+
+  /**
    * Slot keys of every provider, as keys, memoized for the request.
    *
    * @var array<string, true>|null
@@ -77,6 +91,18 @@ final class PbPictureBinder implements PbPictureBinderInterface {
   }
 
   /**
+   * Adds a view mode keeper. Called by the service collector.
+   *
+   * Kept off PbPictureBinderInterface so that interface does not change.
+   *
+   * @param \Drupal\paragraphs_bundles\Service\Picture\PbPictureViewModeKeeperInterface $keeper
+   *   The keeper.
+   */
+  public function addViewModeKeeper(PbPictureViewModeKeeperInterface $keeper): void {
+    $this->keepers[] = $keeper;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function bind(array &$build, ParagraphInterface $paragraph, EntityViewDisplayInterface $display, string $view_mode): void {
@@ -90,11 +116,13 @@ final class PbPictureBinder implements PbPictureBinderInterface {
 
     $cacheability = new CacheableMetadata();
     $map = $this->nearestPictures($paragraph, $cacheability);
+    // Whether a field is re-drawn depends on the formatter's view mode.
+    $cacheability->addCacheableDependency($display);
 
     foreach ($fields as $field) {
       $element = is_array($build[$field] ?? NULL) ? $build[$field] : [];
       $slot = $map[$paragraph->bundle() . '.' . $field] ?? NULL;
-      if ($slot !== NULL && $slot['view_mode'] !== '') {
+      if ($slot !== NULL && $slot['view_mode'] !== '' && !$this->kept($display, $field)) {
         $element = $this->redraw($element, $slot['view_mode']);
       }
       CacheableMetadata::createFromRenderArray($element)
@@ -128,6 +156,33 @@ final class PbPictureBinder implements PbPictureBinderInterface {
     }
     $cacheability->addCacheableDependency($entity);
     return $style;
+  }
+
+  /**
+   * Tells whether a keeper claims the media view mode the display chose.
+   *
+   * @param \Drupal\Core\Entity\Display\EntityViewDisplayInterface $display
+   *   The view display.
+   * @param string $field
+   *   The media field.
+   *
+   * @return bool
+   *   TRUE when the formatter's view mode must stay as it is.
+   */
+  private function kept(EntityViewDisplayInterface $display, string $field): bool {
+    if ($this->keepers === []) {
+      return FALSE;
+    }
+    $chosen = $display->getComponent($field)['settings']['view_mode'] ?? '';
+    if (!is_string($chosen) || $chosen === '') {
+      return FALSE;
+    }
+    foreach ($this->keepers as $keeper) {
+      if ($keeper->keepsViewMode($chosen)) {
+        return TRUE;
+      }
+    }
+    return FALSE;
   }
 
   /**

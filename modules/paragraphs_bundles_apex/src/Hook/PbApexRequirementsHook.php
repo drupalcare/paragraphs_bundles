@@ -10,6 +10,7 @@ use Drupal\Core\Extension\Requirement\RequirementSeverity;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
 use Drupal\Core\StringTranslation\TranslationInterface;
+use Drupal\paragraphs_bundles_apex\Picture\PbApexPictureViewModeKeeper;
 
 /**
  * Reports shipped displays whose APEX responsive mode no longer exists.
@@ -58,17 +59,13 @@ final class PbApexRequirementsHook {
   use StringTranslationTrait;
 
   /**
-   * The displays this module ships, by config entity id.
+   * The media type whose displays this module ships, one per APEX view mode.
    *
-   * Hard-coded rather than discovered: these three are the module's entire
-   * product, and a display this module did not ship is not its business to
-   * report on.
+   * The view modes themselves have one owner,
+   * PbApexPictureViewModeKeeper::VIEW_MODES: a display this module did not
+   * ship is not its business to report on.
    */
-  private const array DISPLAYS = [
-    'media.pb_media_image.pb_apex_wide',
-    'media.pb_media_image.pb_apex_narrow',
-    'media.pb_media_image.pb_apex_card',
-  ];
+  private const DISPLAY_BUNDLE = 'pb_media_image';
 
   /**
    * The field inside those displays that carries the APEX formatter.
@@ -150,7 +147,8 @@ final class PbApexRequirementsHook {
 
     $missing = [];
 
-    foreach (self::DISPLAYS as $displayId) {
+    foreach (PbApexPictureViewModeKeeper::VIEW_MODES as $mode) {
+      $displayId = 'media.' . self::DISPLAY_BUNDLE . '.' . $mode;
       $display = $displayStorage->load($displayId);
       if (!$display instanceof EntityViewDisplayInterface) {
         continue;

@@ -23,3 +23,13 @@ services:
     arguments:
       - '@entity_type.manager'
       - '@string_translation'
+
+  # ---------------------------------------------------------------------------
+  # Tells Paragraphs Bundles' picture binder to keep this module's media view
+  # modes: a field a site set to an APEX mode is not re-drawn in the PB mode a
+  # Pattern names. Paragraphs Bundles itself never names these modes.
+  # ---------------------------------------------------------------------------
+  paragraphs_bundles_apex.picture_view_mode_keeper:
+    class: Drupal\paragraphs_bundles_apex\Picture\PbApexPictureViewModeKeeper
+    tags:
+      - { name: paragraphs_bundles.picture_view_mode_keeper }
