@@ -5,6 +5,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- PB Content pages on APEX themes: a page made only of sections that size themselves from their container (most Patterns) no longer collapses to a zero-width strip. APEX lays out the content region as a flex column, and the page's centring margins had turned off its stretch; the page now takes the full region width and the page width setting still limits the sections.
 - Accordion: a section opened again while it was still closing now slides open from where it was, instead of freezing and then jumping open. The slide helpers also clear every inline style they set; they had cleared camelCase names that `removeProperty()` ignores, so transition, padding and margin values stayed on the pane after each slide.
 
 - Patterns: the Action band, Corner notice and Ink fill boxes keep square corners when the box is stretched to both edges of the window (new `--pb-pattern-edge-room` token in `pb-patterns-base.css`); a box with room around it stays rounded.

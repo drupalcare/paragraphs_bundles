@@ -85,6 +85,16 @@
   padding: 0;
 }
 
+/*
+ * APEX lays the content region out as a flex column (apex-layout, from
+ * 62rem). Auto inline margins on a flex item switch off its stretch, so
+ * without a width the page shrinks to its content: a page made only of
+ * sections sized by their container (most Patterns) measured 0px wide.
+ */
+.page-node-type-pb-content .pb-content {
+  inline-size: 100%;
+}
+
 .page-node-type-pb-content div.pb-content section.pb-ui-block > article.node > div,
 .page-node-type-pb-content div.pb-content section.pb-ui-block > article.node > header {
   margin: 0;
