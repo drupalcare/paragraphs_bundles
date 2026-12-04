@@ -1,0 +1,25 @@
+# Fixture for PatternLibraryDependencyTest. Read only through a repository
+# whose module path points at this test module; the real Pattern list never
+# sees it.
+label: 'Scripted'
+description: 'A Pattern with a script and a mixed libraries list.'
+libraries:
+  # Kept: shared libraries.
+  - paragraphs_bundles/widget
+  - paragraphs_bundles/motion
+  # Dropped: a duplicate.
+  - paragraphs_bundles/widget
+  # Kept in the definition; a dependency only while its module is on.
+  - paragraph_bundle_patterns_test/paragraph-bundle-patterns-test
+  - paragraph_bundle_absent/paragraph-bundle-absent
+  # Dropped: outside LIBRARY_PATTERN.
+  - paragraphs_bundles/carousel
+  - paragraphs_bundles_patterns/base
+  - core/jquery
+  - other_module/paragraph-bundle-other
+  - paragraph_bundle_patterns_test/admin
+  - paragraph_bundle_patterns_test/paragraph-bundle-patterns-test-admin
+  - "paragraphs_bundles/widget\n"
+  - ' paragraphs_bundles/widget'
+  - 7
+  - [paragraphs_bundles/focus]

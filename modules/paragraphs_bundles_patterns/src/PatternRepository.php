@@ -7,6 +7,7 @@ namespace Drupal\paragraphs_bundles_patterns;
 use Drupal\Component\Serialization\Yaml;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Extension\ModuleExtensionList;
+use Drupal\Core\Extension\ModuleHandlerInterface;
 
 /**
  * Reads the Patterns in `patterns/<paragraph type>/<name>/pattern.yml`.
@@ -18,14 +19,28 @@ use Drupal\Core\Extension\ModuleExtensionList;
  * - settings: field values written to the section when it is inserted.
  * - pictures: per picture slot (`<paragraph type>.<media field>`), the image
  *   style, whether it is responsive, and the media view mode that draws it.
+ * - libraries: the libraries the Pattern's script uses, so they load before
+ *   it: a shared one (`paragraphs_bundles/widget`) or a bundle's own
+ *   (`paragraph_bundle_accordion/paragraph-bundle-accordion`). An id outside
+ *   LIBRARY_PATTERN is dropped; see dependencies() for the install check.
  *
  * The sample words and pictures are in data/samples.json, keyed bundle.name.
  *
- * @phpstan-type PatternDefinition array{id: string, bundle: string, label: string, description: string, needs: list<string>, settings: array<string, mixed>, pictures: array<string, array{style: string, responsive: bool, view_mode: string}>, sample: array<string, mixed>, library: string, class: string, weight: int, css: list<string>, js: list<string>}
+ * @phpstan-type PatternDefinition array{id: string, bundle: string, label: string, description: string, needs: list<string>, settings: array<string, mixed>, pictures: array<string, array{style: string, responsive: bool, view_mode: string}>, sample: array<string, mixed>, library: string, class: string, weight: int, css: list<string>, js: list<string>, libraries: list<string>}
  */
 final class PatternRepository {
 
   private const CID = 'paragraphs_bundles_patterns:definitions';
+
+  /**
+   * The library ids a pattern.yml `libraries:` entry may name.
+   *
+   * The parent's shared front-end libraries, or one bundle module's own
+   * `paragraph-bundle-*` library. An id ending in `-admin` is an editing-screen
+   * library and is never loaded on the front end. The end anchor is `\z`, so a
+   * trailing newline does not pass. Anything else is dropped, never passed on.
+   */
+  public const LIBRARY_PATTERN = '#^(?:paragraphs_bundles/(?:widget|motion|collapse|focus|keyboard|autoplay|swipe)|paragraph_bundle_[a-z0-9_]+/paragraph-bundle-[a-z0-9-]+(?<!-admin))\z#';
 
   /**
    * Definitions by paragraph type and Pattern name, memoized for the request.
@@ -37,6 +52,7 @@ final class PatternRepository {
   public function __construct(
     private readonly ModuleExtensionList $moduleExtensionList,
     private readonly CacheBackendInterface $cache,
+    private readonly ModuleHandlerInterface $moduleHandler,
   ) {}
 
   /**
@@ -107,6 +123,26 @@ final class PatternRepository {
   }
 
   /**
+   * Returns the declared libraries of a Pattern whose module is installed.
+   *
+   * Checked here, on every call, and not in discover(): the definitions are
+   * cached, and installing a module does not clear that cache (ModuleInstaller
+   * clears library info and plugin definitions, not this entry), so a check
+   * stored with them would keep a bundle's library out after the bundle is
+   * installed. A shared `paragraphs_bundles/*` id always stays: this module
+   * depends on paragraphs_bundles.
+   *
+   * @param PatternDefinition $pattern
+   *   The definition.
+   *
+   * @return list<string>
+   *   Library ids, in declared order.
+   */
+  public function dependencies(array $pattern): array {
+    return array_values(array_filter($pattern['libraries'], fn (string $library): bool => $this->moduleHandler->moduleExists(strstr($library, '/', TRUE) ?: '')));
+  }
+
+  /**
    * Returns the names of the paragraph types the samples use.
    *
    * @return array<string, array{label: string, module: string, module_label: string}>
@@ -169,6 +205,7 @@ final class PatternRepository {
         'weight' => is_int($data['weight'] ?? NULL) ? $data['weight'] : 0,
         'css' => $this->assets($directory, $relative, 'css'),
         'js' => $this->assets($directory, $relative, 'js'),
+        'libraries' => $this->libraries($data['libraries'] ?? NULL),
       ];
     }
     foreach ($found as &$patterns) {
@@ -210,6 +247,20 @@ final class PatternRepository {
       ];
     }
     return $pictures;
+  }
+
+  /**
+   * Reads a Pattern's `libraries` list, keeping only allowed ids.
+   *
+   * @param mixed $raw
+   *   The `libraries` value of the pattern file.
+   *
+   * @return list<string>
+   *   Unique library ids matching LIBRARY_PATTERN, in declared order.
+   */
+  private function libraries(mixed $raw): array {
+    $libraries = array_filter(is_array($raw) ? $raw : [], static fn (mixed $library): bool => is_string($library) && preg_match(self::LIBRARY_PATTERN, $library) === 1);
+    return array_values(array_unique($libraries));
   }
 
   /**

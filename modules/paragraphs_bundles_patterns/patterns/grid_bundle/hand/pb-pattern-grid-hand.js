@@ -8,14 +8,18 @@
  * :focus-within flips. Without this script the cards turn as PB's default.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
+
   /**
    * Holds PB's pointer and focus sources back from a card's flip state.
    *
    * @param {HTMLElement} root
    *   The Pattern's root.
+   * @param {AbortSignal} signal
+   *   Removes the listeners when aborted.
    */
-  function holdClickOnly(root) {
+  function holdClickOnly(root, signal) {
     const stopForScene = (event) => {
       if (
         event.target instanceof Element &&
@@ -32,20 +36,24 @@
         event.stopPropagation();
       }
     };
-    root.addEventListener('pointerenter', stopForScene, true);
-    root.addEventListener('pointerleave', stopForScene, true);
-    root.addEventListener('focusin', stopForFaces, true);
-    root.addEventListener('focusout', stopForFaces, true);
+    const options = { capture: true, signal };
+    root.addEventListener('pointerenter', stopForScene, options);
+    root.addEventListener('pointerleave', stopForScene, options);
+    root.addEventListener('focusin', stopForFaces, options);
+    root.addEventListener('focusout', stopForFaces, options);
   }
 
-  Drupal.behaviors.pbPatternGridHand = {
-    attach(context) {
-      once('pb-pattern-grid-hand', '.pb-pattern--grid-hand', context).forEach(
-        (root) => {
-          holdClickOnly(root);
-          root.classList.add('pb-pattern-is-in');
-        },
+  Drupal.behaviors.pbPatternGridHand = attachWidgets({
+    onceId: 'pb-pattern-grid-hand',
+    selector: '.pb-pattern--grid-hand',
+    setup(root, signal) {
+      holdClickOnly(root, signal);
+      root.classList.add('pb-pattern-is-in');
+      signal.addEventListener(
+        'abort',
+        () => root.classList.remove('pb-pattern-is-in'),
+        { once: true },
       );
     },
-  };
-})(Drupal, once);
+  });
+})(Drupal);

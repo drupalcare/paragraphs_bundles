@@ -6,4 +6,4 @@ paragraph-bundle-image-background:
     js/paragraph-bundle-image-background.js: { }
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget

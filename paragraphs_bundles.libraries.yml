@@ -97,6 +97,7 @@ rolling-digits:
   dependencies:
     - core/drupal
     - core/once
+    - paragraphs_bundles/motion
 
 # SVG artwork printed by the pb_*_svg_* fields (PbSvgLibrary::build()).
 svg:
@@ -116,3 +117,62 @@ svg-picker:
     - core/drupalSettings
     - core/once
 
+
+# Shared front-end base, seven libraries: widget (lifecycle, debounce, CSS
+# url() values), motion (reduced motion, transitions), collapse, focus (trap,
+# inert background, focus hand-off), keyboard (roving keys), autoplay and
+# swipe. Bundles and patterns depend on these instead of keeping their own
+# copy. PbSharedJsContractTest fails when a front-end script re-implements
+# one, or uses a helper without depending on its library.
+widget:
+  js:
+    js/pb-widget.js: {}
+  dependencies:
+    - core/drupal
+    - core/once
+
+motion:
+  js:
+    js/pb-motion.js: {}
+  dependencies:
+    - core/drupal
+
+collapse:
+  css:
+    component:
+      css/pb-collapse.css: {}
+  js:
+    js/pb-collapse.js: {}
+  dependencies:
+    - core/drupal
+    - paragraphs_bundles/motion
+    - paragraphs_bundles/focus
+
+focus:
+  js:
+    js/pb-focus.js: {}
+  dependencies:
+    - core/drupal
+    - core/tabbable
+
+keyboard:
+  js:
+    js/pb-keyboard.js: {}
+  dependencies:
+    - core/drupal
+
+# Rotation with its holds (button, reduced motion, hover, focus, off-screen,
+# hidden tab) and the pb:slidechange / pb:timerrestart events.
+autoplay:
+  js:
+    js/pb-autoplay.js: {}
+  dependencies:
+    - core/drupal
+    - paragraphs_bundles/motion
+
+# Touch swipe on Pointer Events, without scroll hijack.
+swipe:
+  js:
+    js/pb-swipe.js: {}
+  dependencies:
+    - core/drupal

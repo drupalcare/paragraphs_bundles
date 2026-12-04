@@ -68,7 +68,8 @@ final class PbHeroTitleEscapingTest extends KernelTestBase {
    *   The markup and the build, whose #cache holds the bubbled metadata.
    */
   private function renderHero(array $values): array {
-    $paragraph = Paragraph::create(['type' => 'hero_bundle', 'pb_content_title' => 'Welcome'] + $values);
+    // The given values come first, so a title passed in replaces the default.
+    $paragraph = Paragraph::create($values + ['type' => 'hero_bundle', 'pb_content_title' => 'Welcome']);
     $paragraph->save();
     $build = $this->container->get('entity_type.manager')->getViewBuilder('paragraph')->view($paragraph);
     $html = (string) $this->container->get('renderer')->renderRoot($build);

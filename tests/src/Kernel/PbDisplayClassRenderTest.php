@@ -167,6 +167,18 @@ final class PbDisplayClassRenderTest extends KernelTestBase {
         ),
       );
       $asserted++;
+
+      // The modal's margin is left out of the panel so it can space the
+      // trigger: it must reach the outer wrapper instead of disappearing.
+      if ($type_id === 'modal_bundle') {
+        $margin = $resolver->className((string) $paragraph->get('pb_display_margin')->value);
+        $this->assertNotSame('', $margin);
+        $this->assertNotContains($margin, $expected);
+        $this->assertTrue(
+          $this->hasElementWithAllClasses($html, ['pb-modal', $margin]),
+          sprintf('Bundle modal_bundle renders its margin %s on the pb-modal wrapper.', $margin),
+        );
+      }
     }
 
     // Guard against the loop silently skipping everything.

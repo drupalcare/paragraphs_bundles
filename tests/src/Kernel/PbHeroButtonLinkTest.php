@@ -64,7 +64,8 @@ final class PbHeroButtonLinkTest extends KernelTestBase {
    *   Field values.
    */
   private function renderHero(array $values): string {
-    $paragraph = Paragraph::create(['type' => 'hero_bundle', 'pb_content_title' => 'Welcome'] + $values);
+    // The given values come first, so a title passed in replaces the default.
+    $paragraph = Paragraph::create($values + ['type' => 'hero_bundle', 'pb_content_title' => 'Welcome']);
     $paragraph->save();
     $build = $this->container->get('entity_type.manager')->getViewBuilder('paragraph')->view($paragraph);
     return (string) $this->container->get('renderer')->renderRoot($build);
@@ -107,7 +108,9 @@ final class PbHeroButtonLinkTest extends KernelTestBase {
       'type' => 'hero_bundle',
       'pb_content_link' => ['uri' => 'tel:+15125550142', 'title' => 'Call us'],
     ]);
-    $this->assertCount(0, $paragraph->validate());
+    // Only the link field is under test: the hero's required body and its
+    // image-or-SVG rule report on other fields of this bare paragraph.
+    $this->assertCount(0, $paragraph->validate()->getByField('pb_content_link'));
     $html = $this->renderHero(['pb_content_link' => ['uri' => 'tel:+15125550142', 'title' => 'Call us']]);
     $this->assertStringContainsString('href="tel:+15125550142"', $html);
   }

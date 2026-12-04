@@ -13,3 +13,8 @@ pictures:
     style: pb_image_grid
     responsive: false
     view_mode: pb_image_grid
+# Loaded before the script. The image grid library owns the viewer and the
+# Previous and Next buttons the thumbnails press.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraph_bundle_image_grid/paragraph-bundle-image-grid

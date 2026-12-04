@@ -15,14 +15,11 @@
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
 
-((Drupal, once) => {
-  const PB_VIDEO = '.paragraphs-bundles.pb-video';
-  const ONCE_PB_VIDEO = 'pb-paragraph-bundle-video';
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
+
   const BACKGROUND_CLASS = 'pb-video--background';
   const FILM_PLAYING_CLASS = 'is-film-playing';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const videoAbortControllers = new WeakMap();
 
   /**
    * Returns the ancestors whose aria-hidden state hides this paragraph.
@@ -171,7 +168,6 @@
 
     const breakpoint = parseInt(root.dataset.pbVideoBreakpoint || '0', 10);
     const wideEnough = window.matchMedia(`(min-width: ${breakpoint}px)`);
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const connection = navigator.connection || null;
 
     let attached = false;
@@ -179,7 +175,7 @@
 
     const allowed = () =>
       wideEnough.matches &&
-      !reducedMotion.matches &&
+      !motion.reducedMotion() &&
       !(connection && connection.saveData) &&
       !root.closest('[aria-hidden="true"]');
 
@@ -266,7 +262,7 @@
     }
 
     wideEnough.addEventListener('change', update, { signal });
-    reducedMotion.addEventListener('change', update, { signal });
+    motion.onReducedMotionChange(signal, update);
     if (connection && connection.addEventListener) {
       connection.addEventListener('change', update, { signal });
     }
@@ -277,38 +273,15 @@
   /**
    * @type {Drupal~behavior}
    */
-  Drupal.behaviors.paragraphBundleVideo = {
-    attach(context) {
-      once(ONCE_PB_VIDEO, PB_VIDEO, context).forEach((root) => {
-        const abortController = new AbortController();
-        videoAbortControllers.set(root, abortController);
-        if (root.classList.contains(BACKGROUND_CLASS)) {
-          initBackground(root, abortController.signal);
-        } else {
-          initPlayer(root, abortController.signal);
-        }
-      });
-    },
-
-    /**
-     * @param {Document|HTMLElement} context
-     *   The detached context.
-     * @param {object} settings
-     *   The drupalSettings.
-     * @param {string} trigger
-     *   The detach trigger.
-     */
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
+  Drupal.behaviors.paragraphBundleVideo = attachWidgets({
+    onceId: 'pb-paragraph-bundle-video',
+    selector: '.paragraphs-bundles.pb-video',
+    setup: (root, signal) => {
+      if (root.classList.contains(BACKGROUND_CLASS)) {
+        initBackground(root, signal);
+      } else {
+        initPlayer(root, signal);
       }
-      once.remove(ONCE_PB_VIDEO, PB_VIDEO, context).forEach((root) => {
-        const abortController = videoAbortControllers.get(root);
-        if (abortController) {
-          abortController.abort();
-          videoAbortControllers.delete(root);
-        }
-      });
     },
-  };
-})(Drupal, once);
+  });
+})(Drupal);

@@ -56,6 +56,11 @@
  */
 :where(.pb-pattern > .pb-ui-inner) {
   --pb-pattern-edge-room: max(0px, (100vw - 100cqi - 1.25rem) * 1000);
+
+  /* --pb-bg is set on a paragraph only when an editor picks a ground, and is
+     reset on nested paragraphs. Saved here, a Pattern's panel can sit on the
+     editor's ground, and on its own default when there is none. */
+  --pb-pattern-editor-bg: var(--pb-bg, transparent);
 }
 
 /*
@@ -101,13 +106,6 @@
   border: 0;
 }
 
-/* --pb-bg is set on a paragraph only when an editor picks a ground, and is
-   reset on nested paragraphs. Saved here, a Pattern's panel can sit on the
-   editor's ground, and on its own default when there is none. */
-:where(.pb-pattern > .pb-ui-inner) {
-  --pb-pattern-editor-bg: var(--pb-bg, transparent);
-}
-
 /* A linked block holds a title and whole paragraphs, so a theme's link underline
    would run under all of it. A Pattern marks its links in its own file. */
 .pb-pattern a.pb-ui-link {
@@ -124,12 +122,18 @@
   margin-inline: 0;
 }
 
-/* Hero Patterns place the photo with position: absolute against
-   .pb-u-image-full. For a user who can see contextual links, core adds
+/* Many Patterns (heroes, carousels, slideshows, grids, overlays, tabs and
+   more) place a photo with position: absolute against the Pattern's own image
+   frame. For a user who can see contextual links, core adds
    .contextual-region (position: relative) to the media wrapper in between;
-   the photo then sizes against that zero-height wrapper and disappears.
-   The wrapper stays static so the photo keeps its box; the contextual
-   button still anchors to .pb-u-image-full. */
-.paragraphs-bundles.pb-hero.pb-pattern .pb-u-image-full .contextual-region {
+   the photo then sizes against that zero-height wrapper and disappears, so an
+   editor sees empty slides and cards that visitors see filled. The media
+   wrapper (found by core's own contextual placeholder for a media entity,
+   since core and stable9 media templates print no class) stays static in
+   every Pattern, so the photo keeps the frame's box;
+   the contextual button anchors to the nearest positioned frame instead.
+   Measured 2026-12-03 on node/53 (Dockrail): images 0 px tall with the
+   region, full height without it. */
+.paragraphs-bundles.pb-pattern .contextual-region:has(> [data-contextual-id^="media:"]) {
   position: static;
 }

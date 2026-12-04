@@ -6,8 +6,8 @@ paragraph-bundle-layout:
     js/paragraph-bundle-layout.js: { }
   dependencies:
     - core/drupal
-    - core/drupal.announce
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/focus
 
 paragraph-bundle-layout-pb__576:
   css:

@@ -7,4 +7,7 @@ paragraph-bundle-image-grid:
   dependencies:
     - core/drupal
     - core/drupal.announce
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/motion
+    - paragraphs_bundles/focus
+    - paragraphs_bundles/keyboard

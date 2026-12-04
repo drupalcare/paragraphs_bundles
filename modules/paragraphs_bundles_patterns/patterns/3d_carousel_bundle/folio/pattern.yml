@@ -14,3 +14,8 @@ settings:
   pb_content_3dcar_sheight: '400'
   pb_display_3d_caro_breakpoints: pb__768
   pb_display_3d_play_stop: ~
+# Loaded before the script. The 3D carousel library builds the ring and, for
+# a script that listens, fires pb:slidechange and pb:timerrestart on it.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraph_bundle_3d_carousel/paragraph-bundle-3d-carousel

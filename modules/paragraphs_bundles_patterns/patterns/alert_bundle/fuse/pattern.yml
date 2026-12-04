@@ -7,3 +7,8 @@ placement: inner-padding
 serves: [government, healthcare, events]
 needs:
   - 'Choose Countdown as the dismissal type and enter its seconds.'
+# Loaded before the script. The alert library runs the countdown and writes
+# the aria-pressed and pb-is-closed state this script reads.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraph_bundle_alert/paragraph-bundle-alert

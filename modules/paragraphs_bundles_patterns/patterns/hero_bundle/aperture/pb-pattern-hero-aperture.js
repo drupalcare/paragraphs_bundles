@@ -4,10 +4,12 @@
  *
  * Without this script the photo and title show normally. The heading keeps
  * its full text as the accessible name; the built word spans are hidden from
- * assistive technology.
+ * assistive technology. With reduced motion on, the photo opens at once and
+ * the title is not split.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
   const RTL_LETTER =
     /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
   const FIRST_LETTER = /\p{L}/u;
@@ -17,6 +19,9 @@
    *
    * @param {HTMLElement} title
    *   The `.pb-content__title` element.
+   *
+   * @return {Function}
+   *   Puts the title back as it was.
    */
   function splitWords(title) {
     const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
@@ -28,18 +33,21 @@
     }
     const text = title.textContent.trim();
     if (!nodes.length || !text) {
-      return;
+      return () => {};
     }
     title.setAttribute('aria-label', text);
     // Word boxes run in the page's direction, so English on an Arabic page
     // printed back to front. The pieces follow the text's own direction.
+    let setDir = false;
     const first = text.match(FIRST_LETTER);
     if (first) {
       const textDir = RTL_LETTER.test(first[0]) ? 'rtl' : 'ltr';
       if (window.getComputedStyle(title).direction !== textDir) {
         title.setAttribute('dir', textDir);
+        setDir = true;
       }
     }
+    const replaced = [];
     let index = 0;
     nodes.forEach((node) => {
       const fragment = document.createDocumentFragment();
@@ -58,41 +66,78 @@
         word.append(inner);
         fragment.append(word);
       });
+      const pieces = Array.from(fragment.childNodes);
       node.replaceWith(fragment);
+      replaced.push({ node, pieces });
     });
+
+    return () => {
+      replaced.forEach(({ node, pieces }) => {
+        pieces[0].before(node);
+        pieces.forEach((piece) => piece.remove());
+      });
+      title.removeAttribute('aria-label');
+      if (setDir) {
+        title.removeAttribute('dir');
+      }
+    };
   }
 
-  Drupal.behaviors.pbPatternHeroAperture = {
-    attach(context) {
-      once(
-        'pb-pattern-hero-aperture',
-        '.pb-pattern--hero-aperture',
-        context,
-      ).forEach((root) => {
-        const title = root.querySelector('.pb-content__title');
-        const reduced = window.matchMedia(
-          '(prefers-reduced-motion: reduce)',
-        ).matches;
-        if (title && !reduced) {
-          splitWords(title);
-        }
-        root.setAttribute('data-pb-pattern-ready', '');
-        const open = () => root.classList.add('pb-pattern-is-open');
-        if (reduced || !('IntersectionObserver' in window)) {
+  /**
+   * Sets up one Aperture instance.
+   *
+   * @param {HTMLElement} root
+   *   The Pattern's root.
+   * @param {AbortSignal} signal
+   *   Aborted when the root is detached.
+   */
+  const setup = (root, signal) => {
+    const title = root.querySelector('.pb-content__title');
+    const restoreTitle =
+      title && !motion.reducedMotion() ? splitWords(title) : () => {};
+    root.setAttribute('data-pb-pattern-ready', '');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
           open();
-          return;
         }
-        const observer = new IntersectionObserver(
-          (entries) => {
-            if (entries[0].isIntersecting) {
-              open();
-              observer.disconnect();
-            }
-          },
-          { threshold: 0.2 },
-        );
-        observer.observe(root);
-      });
-    },
+      },
+      { threshold: 0.2 },
+    );
+    const open = () => {
+      observer.disconnect();
+      root.classList.add('pb-pattern-is-open');
+    };
+
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect();
+        restoreTitle();
+        root.classList.remove('pb-pattern-is-open');
+        root.removeAttribute('data-pb-pattern-ready');
+      },
+      { once: true },
+    );
+
+    // Reduced motion turned on before the photo came into view: open it now.
+    motion.onReducedMotionChange(signal, (reduced) => {
+      if (reduced) {
+        open();
+      }
+    });
+
+    if (motion.reducedMotion()) {
+      open();
+      return;
+    }
+    observer.observe(root);
   };
-})(Drupal, once);
+
+  Drupal.behaviors.pbPatternHeroAperture = attachWidgets({
+    onceId: 'pb-pattern-hero-aperture',
+    selector: '.pb-pattern--hero-aperture',
+    setup,
+  });
+})(Drupal);

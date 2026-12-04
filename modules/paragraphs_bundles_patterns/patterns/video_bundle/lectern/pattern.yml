@@ -13,3 +13,6 @@ pictures:
     style: pb_original_size
     responsive: false
     view_mode: pb_media_original_size
+# The transcript is a native disclosure; the video library is not needed.
+libraries:
+  - paragraphs_bundles/widget

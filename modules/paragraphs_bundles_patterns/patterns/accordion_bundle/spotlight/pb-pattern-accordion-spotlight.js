@@ -1,22 +1,21 @@
 /**
  * @param Drupal
- * @param once
  * @file
  * Pattern Spotlight for the Accordion: the bottom bar and one open panel.
  *
- * Opening and closing always go through PB's button. The closed panes keep
- * their photo painted, so an inline display none written after a close is
- * removed and the closed pane is made inert.
+ * Opening and closing always go through PB's button, so PB keeps its ARIA and
+ * its collapse; the collapse (paragraphs_bundles/collapse) also keeps a closed
+ * pane inert. The photos stay painted by pb-pattern-accordion-spotlight.css,
+ * which places them from the item, not the pane.
+ *
+ * Runs after PB's accordion: pattern.yml declares the accordion library, so
+ * its behavior is attached first in the same pass.
  */
 
-((Drupal, once) => {
-  const SELECTOR = '.pb-pattern--accordion-spotlight';
-  const ONCE_ID = 'pb-pattern-accordion-spotlight';
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
   const BUTTON =
     ':scope > .pb-accordion__item > .pb-accordion__heading > .pb-accordion__button';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
 
   /**
    * Builds one Spotlight instance.
@@ -36,11 +35,6 @@
     if (total < 2) {
       return;
     }
-    const panes = buttons.map((button) =>
-      button
-        .closest('.pb-accordion__item')
-        .querySelector(':scope > .pb-accordion__pane'),
-    );
     const isOpen = (button) => button.getAttribute('aria-expanded') === 'true';
     const current = () => buttons.findIndex(isOpen);
     const pad = (n) =>
@@ -51,24 +45,6 @@
 
     // A panel that opens must not rewrite the address.
     buttons.forEach((button) => button.removeAttribute('data-fragment'));
-
-    // Keep the photo painted: PB writes display none when a pane has shut.
-    const paint = (pane) => {
-      if (pane.style.display === 'none') {
-        pane.style.removeProperty('display');
-      }
-      pane.inert = pane.getAttribute('aria-hidden') === 'true';
-    };
-    panes.forEach(paint);
-    const paneObserver = new MutationObserver((records) => {
-      records.forEach((record) => paint(record.target));
-    });
-    panes.forEach((pane) =>
-      paneObserver.observe(pane, {
-        attributes: true,
-        attributeFilter: ['style', 'aria-hidden'],
-      }),
-    );
 
     // One open at a time: PB has no setting for it, so close the others.
     sections.addEventListener(
@@ -170,37 +146,16 @@
     signal.addEventListener(
       'abort',
       () => {
-        paneObserver.disconnect();
         stateObserver.disconnect();
         nav.remove();
-        panes.forEach((pane) => {
-          pane.inert = false;
-        });
       },
       { once: true },
     );
   };
 
-  Drupal.behaviors.pbPatternAccordionSpotlight = {
-    attach(context) {
-      once(ONCE_ID, SELECTOR, context).forEach((root) => {
-        const controller = new AbortController();
-        controllers.set(root, controller);
-        requestAnimationFrame(() => {
-          if (!controller.signal.aborted) {
-            setup(root, controller.signal);
-          }
-        });
-      });
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once.remove(ONCE_ID, SELECTOR, context).forEach((root) => {
-        controllers.get(root)?.abort();
-        controllers.delete(root);
-      });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternAccordionSpotlight = attachWidgets({
+    onceId: 'pb-pattern-accordion-spotlight',
+    selector: '.pb-pattern--accordion-spotlight',
+    setup,
+  });
+})(Drupal);

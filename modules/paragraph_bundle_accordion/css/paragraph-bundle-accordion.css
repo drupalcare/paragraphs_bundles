@@ -129,17 +129,39 @@
    Accordion Pane
    ========================================================================== */
 
-.paragraphs-bundles.pb-accordion .pb-is-inactive > .pb-accordion__pane {
+/* Before the script runs, the server-rendered classes decide what shows. Once
+ * it runs, the pane carries data-pb-collapse and the shared collapse
+ * (css/pb-collapse.css in the parent module) closes it with height 0 and
+ * inert, never display: none, so it can reopen from wherever it is. */
+.paragraphs-bundles.pb-accordion .pb-is-inactive > .pb-accordion__pane:not([data-pb-collapse]) {
   display: none;
 }
 
+/* No vertical padding on the pane, so a closed pane is 0 tall. No overflow
+ * here: css/pb-collapse.css clips the pane only while it is closed or moving. */
 .paragraphs-bundles.pb-accordion .pb-is-active .pb-accordion__pane {
-  overflow: hidden;
   width: 100%;
   min-width: 0;
   margin: 0;
   margin-block-end: var(--pb-px10);
   padding: 0 var(--pb-px16);
+}
+
+/* The bottom margin goes with the height, so a closing pane does not jump by
+ * it at the end; the duration and easing are the collapse's own. */
+.paragraphs-bundles.pb-accordion .pb-accordion__pane[data-pb-collapse] {
+  transition-property: height, margin-block-end;
+}
+
+.paragraphs-bundles.pb-accordion .pb-accordion__pane:is([data-pb-collapse="closed"], [data-pb-collapse="closing"]) {
+  margin-block-end: 0;
+}
+
+/* The "Animated Tab" option (a pb-u-animate--* class on the pane) replays on
+ * every open: it is off while the pane is closed, and switching it back on
+ * restarts it. */
+.paragraphs-bundles.pb-accordion .pb-accordion__pane[data-pb-collapse="closed"] {
+  animation: none;
 }
 
 /* ==========================================================================
@@ -285,9 +307,16 @@
   }
 }
 
+/* Closed panes print open: before the script runs here, after it in
+ * css/pb-collapse.css. */
 @media print {
-  .paragraphs-bundles.pb-accordion .pb-is-inactive > .pb-accordion__pane {
+  .paragraphs-bundles.pb-accordion .pb-is-inactive > .pb-accordion__pane:not([data-pb-collapse]) {
     display: block;
+  }
+
+  /* The side padding is otherwise set for open panes only. */
+  .paragraphs-bundles.pb-accordion .pb-is-inactive > .pb-accordion__pane {
+    padding: 0 var(--pb-px16);
   }
 
   .paragraphs-bundles.pb-accordion .pb-grid__expand-button {

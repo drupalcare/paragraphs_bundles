@@ -55,7 +55,7 @@
 }
 
 /* The photo stays painted while closed: it is placed from the item, so the
-   pane's collapse and PB's inline height never touch it. */
+   height PB's collapse sets on the pane never clips it. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-accordion__item.pb-ui-row > .pb-accordion__pane {
   position: static;
   display: block;

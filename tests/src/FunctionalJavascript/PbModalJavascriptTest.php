@@ -7,6 +7,7 @@ namespace Drupal\Tests\paragraphs_bundles\FunctionalJavascript;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\Tests\paragraphs_bundles\Traits\AxeTestTrait;
+use Drupal\Tests\paragraphs_bundles\Traits\ParagraphHostTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -25,6 +26,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class PbModalJavascriptTest extends WebDriverTestBase {
 
   use AxeTestTrait;
+  use ParagraphHostTrait;
 
   /**
    * {@inheritdoc}
@@ -126,27 +128,6 @@ final class PbModalJavascriptTest extends WebDriverTestBase {
 
     // No serious/critical accessibility violations in the rendered widget.
     $this->assertNoAxeViolations('.pb-modal');
-  }
-
-  /**
-   * Finds a node type + field that references paragraphs.
-   *
-   * @return array{0: string|null, 1: string|null}
-   *   The node bundle and paragraphs reference field name, or [NULL, NULL].
-   */
-  private function discoverParagraphHost(): array {
-    $bundleInfo = $this->container->get('entity_type.bundle.info')
-      ->getBundleInfo('node');
-    $fieldManager = $this->container->get('entity_field.manager');
-    foreach (array_keys($bundleInfo) as $nodeBundle) {
-      foreach ($fieldManager->getFieldDefinitions('node', $nodeBundle) as $name => $def) {
-        if ($def->getType() === 'entity_reference_revisions'
-          && $def->getSetting('target_type') === 'paragraph') {
-          return [$nodeBundle, $name];
-        }
-      }
-    }
-    return [NULL, NULL];
   }
 
 }

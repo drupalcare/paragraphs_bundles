@@ -2,18 +2,17 @@
  * @file
  * Pattern Ledger: page counter and progress line for the rail.
  *
- * PB's carousel has no slide-changed event. The script reads PB's own state
- * (pb-is-active on the slides, the Pause button) and never writes it. The
- * line's fill is a CSS animation; the class restarts it on a slide change.
- * Keyboard and swipe moves do not restart PB's timer, so a double press of
- * Pause restarts it and the line stays honest. PB's script is untouched.
+ * The script follows PB's carousel through its events and never writes PB's
+ * state: `pb:slidechange` {index, total} writes the two counter cells and
+ * restarts the line, and `pb:timerrestart` restarts the line whenever PB's
+ * rotation timer starts again, so the line stays in step with the timer. The
+ * line's fill is a CSS animation; the class restarts it.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-((Drupal, once) => {
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
 
   /**
    * Restarts the CSS animation that draws the line.
@@ -28,16 +27,18 @@
   };
 
   /**
-   * Writes the page counter from PB's active slides.
+   * Writes the first page counter from PB's active slides.
+   *
+   * PB reported its first page before this script attached, so the starting
+   * value is read from the slides once; every later value comes from
+   * pb:slidechange.
    *
    * @param {HTMLElement} track
    *   The slides element.
    * @param {{current: HTMLElement, total: HTMLElement}} cells
    *   The number elements.
-   * @param {{perPage: number}} state
-   *   Slides per page, kept across calls for a short last page.
    */
-  const writeCounter = (track, cells, state) => {
+  const writeFirstCounter = (track, cells) => {
     const slides = [...track.children].filter((el) =>
       el.classList.contains('pb-carousel__slide'),
     );
@@ -45,32 +46,31 @@
     if (!active.length) {
       return;
     }
+    const perPage = active.length;
+    const pages = Math.ceil(slides.length / perPage);
     const first = slides.indexOf(active[0]);
-    if (first === 0 || state.perPage === 0) {
-      state.perPage = active.length;
-    }
-    const pages = Math.ceil(slides.length / state.perPage);
-    const current = Math.min(Math.floor(first / state.perPage) + 1, pages);
-    cells.current.textContent = String(current);
+    cells.current.textContent = String(
+      Math.min(Math.floor(first / perPage) + 1, pages),
+    );
     cells.total.textContent = String(pages);
   };
 
   /**
-   * Wires one Ledger.
+   * Sets up one Ledger.
    *
    * @param {HTMLElement} root
    *   The pattern root.
+   * @param {AbortSignal} signal
+   *   The widget's signal from attachWidgets().
    */
-  const wire = (root) => {
+  const setup = (root, signal) => {
     const track = root.querySelector('.pb-carousel__slides');
     const bar = root.querySelector('.pb-carousel__options-bar');
     const play = root.querySelector('.pb-carousel__play-pause');
-    if (!track || !bar || !play) {
+    const viewport = root.querySelector('.pb-carousel__viewport');
+    if (!track || !bar || !play || !viewport) {
       return;
     }
-    const controller = new AbortController();
-    controllers.set(root, controller);
-    const { signal } = controller;
 
     // Decorative copy: PB's announcer already tells screen readers the page.
     const counter = document.createElement('span');
@@ -97,35 +97,41 @@
     );
 
     const cells = { current, total };
-    const state = { perPage: 0 };
-    const observer = new MutationObserver((records) => {
-      if (records.some((record) => record.target.parentElement === track)) {
-        restartLine(root);
-        writeCounter(track, cells, state);
-      }
-    });
-    observer.observe(track, {
-      attributes: true,
-      attributeFilter: ['class'],
-      subtree: true,
-    });
-    signal.addEventListener('abort', () => observer.disconnect());
     restartLine(root);
-    writeCounter(track, cells, state);
+    writeFirstCounter(track, cells);
 
-    const viewport = root.querySelector('.pb-carousel__viewport');
-    if (viewport) {
-      const io = new IntersectionObserver(
-        (entries) =>
-          root.classList.toggle(
-            'pb-pattern-is-held',
-            !entries[0].isIntersecting,
-          ),
-        { threshold: 0.3 },
-      );
-      io.observe(viewport);
-      signal.addEventListener('abort', () => io.disconnect());
-    }
+    // Only this pattern's own carousel counts, never one nested in a slide.
+    root.addEventListener(
+      'pb:slidechange',
+      (event) => {
+        if (event.target !== viewport) {
+          return;
+        }
+        const { index, total: pages } = event.detail;
+        current.textContent = String(index + 1);
+        total.textContent = String(pages);
+        restartLine(root);
+      },
+      { signal },
+    );
+    root.addEventListener(
+      'pb:timerrestart',
+      (event) => {
+        if (event.target === viewport) {
+          restartLine(root);
+        }
+      },
+      { signal },
+    );
+
+    // The line stops while PB's rotation is held: off screen or tab hidden.
+    const io = new IntersectionObserver(
+      (entries) =>
+        root.classList.toggle('pb-pattern-is-held', !entries[0].isIntersecting),
+      { threshold: 0.3 },
+    );
+    io.observe(viewport);
+    signal.addEventListener('abort', () => io.disconnect(), { once: true });
 
     document.addEventListener(
       'visibilitychange',
@@ -133,40 +139,11 @@
       { signal },
     );
 
-    const activeIndex = () =>
-      [...track.children].findIndex((el) =>
-        el.classList.contains('pb-is-active'),
-      );
-    let before = null;
-    const note = () => {
-      before = activeIndex();
-    };
-    const settle = () => {
-      setTimeout(() => {
-        const moved = before !== null && activeIndex() !== before;
-        before = null;
-        if (
-          moved &&
-          !play.classList.contains('pb-is-paused') &&
-          !root.querySelector('.pb-carousel__wrapper:hover')
-        ) {
-          play.click();
-          play.click();
-        }
-      }, 0);
-    };
-    ['click', 'keydown', 'touchstart'].forEach((type) =>
-      root.addEventListener(type, note, { capture: true, signal }),
-    );
-    ['click', 'keydown', 'touchend'].forEach((type) =>
-      root.addEventListener(type, settle, { signal }),
-    );
-
     // Keyboard focus inside the carousel holds PB's rotation until focus
-    // leaves, so the line stops too. This mirrors PB's own rule in
-    // paragraph-bundle-carousel.js: a real press of Play while focus is
-    // inside lifts the hold until focus leaves; a synthetic click (the double
-    // press above) does not.
+    // leaves, so the line stops too. This mirrors the shared autoplay rule
+    // (paragraphs_bundles/autoplay): a trusted press of Play while focus is
+    // inside lifts the hold until focus leaves; a script calling
+    // play.click() does not.
     let focusInside = false;
     let playRequested = false;
     const syncFocusHold = () => {
@@ -204,6 +181,9 @@
         const trusted = event.isTrusted;
         // Read PB's button after every click handler has run.
         setTimeout(() => {
+          if (signal.aborted) {
+            return;
+          }
           playRequested = trusted && !play.classList.contains('pb-is-paused');
           syncFocusHold();
         }, 0);
@@ -211,39 +191,24 @@
       { signal },
     );
 
-    signal.addEventListener('abort', () => {
-      counter.remove();
-      progress.remove();
-      root.classList.remove(
-        'pb-pattern-is-running',
-        'pb-pattern-is-held',
-        'pb-pattern-is-focus-held',
-      );
-    });
+    signal.addEventListener(
+      'abort',
+      () => {
+        counter.remove();
+        progress.remove();
+        root.classList.remove(
+          'pb-pattern-is-running',
+          'pb-pattern-is-held',
+          'pb-pattern-is-focus-held',
+        );
+      },
+      { once: true },
+    );
   };
 
-  Drupal.behaviors.pbPatternCarouselLedger = {
-    attach(context) {
-      once(
-        'pb-pattern-carousel-ledger',
-        '.pb-pattern--carousel-ledger',
-        context,
-      ).forEach(wire);
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once
-        .remove(
-          'pb-pattern-carousel-ledger',
-          '.pb-pattern--carousel-ledger',
-          context,
-        )
-        .forEach((root) => {
-          controllers.get(root)?.abort();
-          controllers.delete(root);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternCarouselLedger = attachWidgets({
+    onceId: 'pb-pattern-carousel-ledger',
+    selector: '.pb-pattern--carousel-ledger',
+    setup,
+  });
+})(Drupal);

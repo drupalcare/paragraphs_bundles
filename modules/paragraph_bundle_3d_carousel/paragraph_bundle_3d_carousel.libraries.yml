@@ -26,7 +26,12 @@ paragraph-bundle-3d-carousel:
     js/paragraph-bundle-3d-carousel.js: { }
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/motion
+    - paragraphs_bundles/keyboard
+    - paragraphs_bundles/autoplay
+    - paragraphs_bundles/swipe
+    # The template marks the slide counter with data-pb-digits.
     - paragraphs_bundles/rolling-digits
 
 paragraph-bundle-3d-carousel-ring:

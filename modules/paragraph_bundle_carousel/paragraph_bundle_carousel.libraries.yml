@@ -6,7 +6,10 @@ paragraph-bundle-carousel:
     js/paragraph-bundle-carousel.js: { }
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/keyboard
+    - paragraphs_bundles/autoplay
+    - paragraphs_bundles/swipe
 
 paragraph-bundle-carousel-pb__576:
   css:

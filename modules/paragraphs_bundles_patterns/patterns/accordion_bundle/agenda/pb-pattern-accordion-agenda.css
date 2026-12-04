@@ -133,8 +133,9 @@
   column-gap: var(--pb-px20);
 }
 
-/* Open items only: on a closed item this would beat PB's display: none and
-   show a pane that is aria-hidden, with links keyboard focus can reach. */
+/* Open items only: before the script runs, a closed pane is hidden by PB's
+   display: none, which this would beat. PB drops pb-is-active only after a
+   close has finished, so the grid stays while the pane shuts. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__item.pb-ui-row.pb-is-active > .pb-accordion__pane:has(> :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow)) {
   display: grid;
 }
@@ -171,7 +172,8 @@
   line-height: 1.6;
 }
 
-/* PB's slide script writes padding-bottom: 0 inline on the pane. */
+/* The pane has no vertical padding (a closed pane is 0 tall), so the space
+   under the words comes from the last child. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__pane > :last-child {
   margin-block-end: var(--pb-px28);
 }

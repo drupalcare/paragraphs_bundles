@@ -6,6 +6,7 @@ namespace Drupal\Tests\paragraphs_bundles_ai\FunctionalJavascript;
 
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\paragraphs\Entity\Paragraph;
+use Drupal\Tests\paragraphs_bundles\Traits\ParagraphHostTrait;
 use Drupal\Tests\paragraphs_bundles_ai\Traits\AiCoreSupportTrait;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class PbAiPromptVariantsTest extends WebDriverTestBase {
 
   use AiCoreSupportTrait;
+  use ParagraphHostTrait;
 
   /**
    * {@inheritdoc}
@@ -233,30 +235,6 @@ final class PbAiPromptVariantsTest extends WebDriverTestBase {
     self::assertNotSame('', $childId, 'The fixture has a section inside a section.');
     self::assertSame($parentId, $onParent);
     self::assertSame($parentId, $onChild, 'Hovering the child still shows the outer section.');
-  }
-
-  /**
-   * Finds a node type + field that references paragraphs.
-   *
-   * Lifted from PbSlideshowJavascriptTest so both tests discover the host the
-   * same way rather than hard-coding a bundle this module does not own.
-   *
-   * @return array{0: string|null, 1: string|null}
-   *   The node bundle and paragraphs reference field name, or [NULL, NULL].
-   */
-  private function discoverParagraphHost(): array {
-    $bundleInfo = $this->container->get('entity_type.bundle.info')
-      ->getBundleInfo('node');
-    $fieldManager = $this->container->get('entity_field.manager');
-    foreach (array_keys($bundleInfo) as $nodeBundle) {
-      foreach ($fieldManager->getFieldDefinitions('node', $nodeBundle) as $name => $def) {
-        if ($def->getType() === 'entity_reference_revisions'
-          && $def->getSetting('target_type') === 'paragraph') {
-          return [$nodeBundle, $name];
-        }
-      }
-    }
-    return [NULL, NULL];
   }
 
 }

@@ -1,0 +1,6 @@
+name: 'Paragraph Bundle Patterns Test'
+type: module
+description: 'Test fixture: a bundle-shaped module and fixture Patterns for PatternLibraryDependencyTest.'
+package: Testing
+hidden: true
+core_version_requirement: ^11.3 || ^12

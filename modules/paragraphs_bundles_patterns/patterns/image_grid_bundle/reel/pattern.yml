@@ -13,3 +13,8 @@ pictures:
     style: pb_original_size
     responsive: false
     view_mode: pb_media_original_picture
+# Loaded before the script. The image grid library owns the viewer and the
+# Previous and Next buttons the story bars press.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraph_bundle_image_grid/paragraph-bundle-image-grid

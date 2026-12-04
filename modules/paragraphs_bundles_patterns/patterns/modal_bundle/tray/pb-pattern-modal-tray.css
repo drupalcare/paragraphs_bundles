@@ -45,10 +45,47 @@
   overflow-y: auto;
   box-sizing: border-box;
   max-height: var(--pb-pattern-tray-max);
+
+  --pb-bg: initial;
+  --pb-pattern-panel-tx: color-mix(in sRGB, var(--pb-tx) 100%, var(--pb-bg) 0%);
+  --pb-pattern-panel-tx-h: color-mix(in sRGB, var(--pb-tx-h) 100%, var(--pb-bg-h, var(--pb-bg)) 0%);
+  --pb-pattern-panel-tx-hbg: color-mix(in sRGB, var(--pb-tx-h) 100%, var(--pb-bg-h) 0%);
+  --pb-pattern-panel-tx-auto: color(from var(--pb-bg-h) srgb-linear clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1) clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1) clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1));
+
   color: var(--pb-tx, var(--pb-pattern-ink));
   background-color: var(--pb-bg, var(--pb-pattern-surface));
   box-shadow: 0 -0.75rem 2.5rem -0.75rem color-mix(in sRGB, var(--pb-pattern-shadow) 45%, transparent);
   overscroll-behavior: contain;
+}
+
+/* The editor's Text color reaches the panel's words only together with this
+   modal's own Background, and its Text hover color only together with the
+   Background hover or the Background. --pb-bg is reset above so an outer
+   section's Background is never read here. --pb-pattern-panel-tx names
+   --pb-bg without a fallback, so with no Background it is invalid and the
+   words take this Pattern's own ink, which is drawn for its own ground. The
+   id-scoped rule sets --pb-tx on the panel itself, so the reset sits on the
+   header, body and footer, not on their contents: nested paragraphs keep
+   their own colors. When this modal's Background hover and Text hover are
+   both set, hovering moves the panel's text token --pb-tx to the Text hover
+   color, so content without its own Text color stays readable on the new
+   ground; a nested paragraph that sets its own Text color, or its own hover,
+   keeps it. Otherwise hover changes color only. When this modal's Background
+   hover is set without a Text hover and the panel shows this Pattern's own
+   ink, hovering sets the text token to black or white, whichever has the
+   higher WCAG contrast on the Background hover; the threshold 0.1797 keeps
+   both at least 4.5:1. Links and the close button read the gated --pb-tx-h. */
+.paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > :is(.pb-modal__header, .pb-modal__body, .pb-modal__footer) {
+  --pb-tx: var(--pb-pattern-panel-tx, var(--pb-pattern-ink));
+  --pb-tx-h: var(--pb-pattern-panel-tx-h);
+
+  color: var(--pb-tx);
+}
+
+.paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner:hover > :is(.pb-modal__header, .pb-modal__body, .pb-modal__footer) {
+  --pb-tx: var(--pb-pattern-panel-tx-hbg, var(--pb-pattern-panel-tx, var(--pb-pattern-panel-tx-auto, var(--pb-pattern-ink))));
+
+  color: var(--pb-tx-h, var(--pb-tx));
 }
 
 /* The header sits inside the scrolling panel so the arrow keys scroll it from

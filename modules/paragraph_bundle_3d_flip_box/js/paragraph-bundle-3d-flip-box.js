@@ -22,16 +22,22 @@
  *
  * Focus never turns away the face that holds it. Focus on the back face keeps
  * the back up (so a pointer leaving cannot make the focused link inert), and
- * focus on the front face keeps the front up against a hover. The old rule,
- * "any focus in the faces shows the back", made the front inert while a front
- * link had focus, so focus dropped and front links were unreachable by
- * keyboard.
+ * focus on the front face keeps the front up against a hover. When the button
+ * turns away the face that still holds focus (a press that does not move focus
+ * to the button first), focus moves to the button before that face becomes
+ * inert, so it never drops to the page.
+ *
+ * Built on the Paragraphs Bundles shared base: attachWidgets() owns the
+ * once() id and the per-box lifecycle, and focus.moveFocusOutOfClosingRegion()
+ * owns the focus hand-off.
  */
 // The Drupal standard sniffs JavaScript with PHP rules; `false` is not a PHP
 // constant here. Same exemption as the other bundle behaviours.
 // phpcs:disable Drupal.NamingConventions.UpperCaseConstant
 // phpcs:disable Generic.PHP.UpperCaseConstant
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, focus } = Drupal.paragraphsBundles;
+
   /**
    * Applies the presented-face state to one flip box.
    *
@@ -47,11 +53,14 @@
     const up = showBack ? box.back : box.front;
     const down = showBack ? box.front : box.back;
 
-    // Order matters: release the face coming up before isolating the one
-    // going down, so focus inside the box is never momentarily inside an
-    // inert subtree.
+    // Order matters: release the face coming up, hand focus to the button if
+    // it is still inside the face going down, then isolate that face. Focus
+    // is never inside an inert subtree. The hand-off fires focusout, which
+    // re-enters sync() with the same result: only a press can put the focused
+    // face down, and the press still decides the face.
     up.removeAttribute('inert');
     up.removeAttribute('aria-hidden');
+    focus.moveFocusOutOfClosingRegion(down, box.toggle);
     down.setAttribute('inert', '');
     down.setAttribute('aria-hidden', 'true');
 
@@ -82,12 +91,33 @@
   }
 
   /**
+   * Puts one flip box back as the server rendered it, so a re-attach starts
+   * clean.
+   *
+   * @param {object} box
+   *   Box state, as passed to sync().
+   */
+  function restore(box) {
+    [box.front, box.back].forEach((face) => {
+      face.removeAttribute('inert');
+      face.removeAttribute('aria-hidden');
+    });
+    box.scene.classList.remove('pb-is-flipped', 'pb-is-showing-back');
+    box.toggle.hidden = true;
+    if (box.label && box.label.dataset.pbLabelFront) {
+      box.label.textContent = box.label.dataset.pbLabelFront;
+    }
+  }
+
+  /**
    * Wires one flip box.
    *
    * @param {HTMLElement} scene
    *   The `.pb-3d-flip-box__scene` element.
+   * @param {AbortSignal} signal
+   *   Aborted when the box is detached; removes every listener added here.
    */
-  function initFlipBox(scene) {
+  function initFlipBox(scene, signal) {
     const faces = scene.querySelector('.pb-3d-flip-box__inner');
     const front = scene.querySelector('.pb-3d-flip-box__front');
     const back = scene.querySelector('.pb-3d-flip-box__back');
@@ -114,51 +144,71 @@
 
     toggle.hidden = false;
 
-    toggle.addEventListener('click', () => {
-      box.pressed = !box.pressed;
-      sync(box);
-    });
+    toggle.addEventListener(
+      'click',
+      () => {
+        box.pressed = !box.pressed;
+        sync(box);
+      },
+      { signal },
+    );
 
     // The pointer sources mirror the CSS `:hover` rule. Without them a mouse
     // user hovering the box would see the back face and be unable to click
     // anything on it, which is worse than the defect being fixed.
-    scene.addEventListener('pointerenter', () => {
-      box.hovered = true;
-      sync(box);
-    });
-    scene.addEventListener('pointerleave', () => {
-      box.hovered = false;
-      sync(box);
-    });
+    scene.addEventListener(
+      'pointerenter',
+      () => {
+        box.hovered = true;
+        sync(box);
+      },
+      { signal },
+    );
+    scene.addEventListener(
+      'pointerleave',
+      () => {
+        box.hovered = false;
+        sync(box);
+      },
+      { signal },
+    );
 
     // Focus is tracked on the faces wrapper, not the scene: the toggle lives
     // in the scene, and treating focus on it as "show the back" would make
     // the button fight its own state. The face that holds focus is recorded,
     // so sync() never makes it inert.
-    faces.addEventListener('focusin', (event) => {
-      if (back.contains(event.target)) {
-        box.focusedFace = 'back';
-      } else if (front.contains(event.target)) {
-        box.focusedFace = 'front';
-      }
-      sync(box);
-    });
-    faces.addEventListener('focusout', (event) => {
-      if (faces.contains(event.relatedTarget)) {
-        return;
-      }
-      box.focusedFace = null;
-      sync(box);
-    });
+    faces.addEventListener(
+      'focusin',
+      (event) => {
+        if (back.contains(event.target)) {
+          box.focusedFace = 'back';
+        } else if (front.contains(event.target)) {
+          box.focusedFace = 'front';
+        }
+        sync(box);
+      },
+      { signal },
+    );
+    faces.addEventListener(
+      'focusout',
+      (event) => {
+        if (faces.contains(event.relatedTarget)) {
+          return;
+        }
+        box.focusedFace = null;
+        sync(box);
+      },
+      { signal },
+    );
+
+    signal.addEventListener('abort', () => restore(box), { once: true });
 
     sync(box);
   }
 
-  Drupal.behaviors.pb3dFlipBox = {
-    attach(context) {
-      once('pb3dFlipBox', '.pb-3d-flip-box__scene', context).forEach(
-        initFlipBox,
-      );
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pb3dFlipBox = attachWidgets({
+    onceId: 'pb3dFlipBox',
+    selector: '.pb-3d-flip-box__scene',
+    setup: initFlipBox,
+  });
+})(Drupal);

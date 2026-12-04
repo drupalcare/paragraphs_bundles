@@ -1,15 +1,15 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Mosaic for the Image Grid: the photo grows into the viewer.
  *
  * PB owns the viewer. This script only adds to it, so opening, closing, focus
  * and the focus trap stay PB's. PB writes the shown photo into the viewer as a
  * copy of its section, so the copy's paragraph class says which is showing.
+ * The viewer's aria-hidden attribute alone says whether it is open.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
   const SECTION = '.pb-image-grid-section';
 
   /**
@@ -33,14 +33,16 @@
    *
    * @param {HTMLElement} lightbox - PB's viewer.
    * @param {number} total - How many photos there are.
+   * @param {AbortSignal} signal - Removes the line when aborted.
    *
    * @return {function(number): void} Writes the current number.
    */
-  const addCounter = (lightbox, total) => {
+  const addCounter = (lightbox, total, signal) => {
     const counter = document.createElement('p');
     counter.className = 'pb-pattern-counter';
     counter.setAttribute('aria-live', 'polite');
     lightbox.append(counter);
+    signal.addEventListener('abort', () => counter.remove(), { once: true });
     return (index) => {
       counter.textContent =
         index < 0
@@ -57,8 +59,9 @@
    *
    * @param {HTMLElement} content - PB's viewer content element.
    * @param {DOMRect} first - Where the tile's photo sits on screen.
+   * @param {AbortSignal} signal - Skips the grow when aborted meanwhile.
    */
-  const grow = (content, first) => {
+  const grow = (content, first, signal) => {
     const image = content.querySelector('img');
     if (!image || first.width === 0 || typeof image.animate !== 'function') {
       return;
@@ -66,6 +69,9 @@
     image
       .decode()
       .then(() => {
+        if (signal.aborted) {
+          return;
+        }
         const last = image.getBoundingClientRect();
         if (last.width === 0 || last.height === 0) {
           return;
@@ -94,8 +100,10 @@
    * Sets up one pattern instance.
    *
    * @param {HTMLElement} root - The pattern's outer element.
+   * @param {AbortSignal} signal - Removes the listener, the counter and the
+   *   observer when aborted.
    */
-  const init = (root) => {
+  const setup = (root, signal) => {
     const wrapper = root.querySelector('.pb-image-grid__wrapper');
     const lightbox = wrapper && wrapper.querySelector('.pb-grid__lightbox');
     const content =
@@ -110,7 +118,7 @@
       return;
     }
 
-    const writeCounter = addCounter(lightbox, sections.length);
+    const writeCounter = addCounter(lightbox, sections.length, signal);
 
     // PB stops the click on the button, so this listens on the way down.
     wrapper.addEventListener(
@@ -126,32 +134,36 @@
         if (
           !photo ||
           lightbox.getAttribute('aria-hidden') === 'false' ||
-          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          motion.reducedMotion()
         ) {
           return;
         }
         const first = photo.getBoundingClientRect();
         // PB opens the viewer in this same click; the frame after it is ready.
-        requestAnimationFrame(() => grow(content, first));
+        requestAnimationFrame(() => {
+          if (!signal.aborted) {
+            grow(content, first, signal);
+          }
+        });
       },
-      true,
+      { capture: true, signal },
     );
 
-    new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
       writeCounter(shownIndex(content, sections));
-    }).observe(content, { childList: true });
+    });
+    observer.observe(content, { childList: true });
+    signal.addEventListener('abort', () => observer.disconnect(), {
+      once: true,
+    });
   };
 
   /**
    * @type {Drupal~behavior}
    */
-  Drupal.behaviors.pbPatternImageGridMosaic = {
-    attach(context) {
-      once(
-        'pb-pattern-image-grid-mosaic',
-        '.paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic',
-        context,
-      ).forEach(init);
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternImageGridMosaic = attachWidgets({
+    onceId: 'pb-pattern-image-grid-mosaic',
+    selector: '.paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic',
+    setup,
+  });
+})(Drupal);

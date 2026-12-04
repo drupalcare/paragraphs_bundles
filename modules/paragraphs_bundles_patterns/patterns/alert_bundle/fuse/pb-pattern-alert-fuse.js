@@ -4,10 +4,13 @@
  *
  * PB's alert script owns the timer and closes the alert. This file only gives
  * the line its duration and mirrors the Pause button, which PB reports through
- * aria-pressed. It closes nothing and changes no timing.
+ * aria-pressed. It closes nothing and changes no timing. The lifecycle comes
+ * from the shared base (paragraphs_bundles/widget).
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
+
   const SELECTOR = '.pb-pattern--alert-fuse[data-dismissal-type="countdown"]';
   const ONCE_ID = 'pb-pattern-alert-fuse';
   const RUNNING = 'pb-pattern-fuse--running';
@@ -16,9 +19,6 @@
   // A child path: an alert's body may hold another alert with its own Pause.
   const PAUSE_BUTTON =
     ':scope > .pb-ui-inner > .pb-alert--top > .pb-alert__countdown > [data-pb-countdown-pause]';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
 
   /**
    * Starts the line for one alert.
@@ -66,22 +66,9 @@
     );
   };
 
-  Drupal.behaviors.pbPatternAlertFuse = {
-    attach(context) {
-      once(ONCE_ID, SELECTOR, context).forEach((root) => {
-        const controller = new AbortController();
-        controllers.set(root, controller);
-        setup(root, controller.signal);
-      });
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once.remove(ONCE_ID, SELECTOR, context).forEach((root) => {
-        controllers.get(root)?.abort();
-        controllers.delete(root);
-      });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternAlertFuse = attachWidgets({
+    onceId: ONCE_ID,
+    selector: SELECTOR,
+    setup,
+  });
+})(Drupal);

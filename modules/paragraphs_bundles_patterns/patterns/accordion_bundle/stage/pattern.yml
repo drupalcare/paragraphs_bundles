@@ -16,3 +16,9 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
+# Loaded before the script. The accordion library drives every pane the
+# script opens or closes through PB's buttons.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraphs_bundles/motion
+  - paragraph_bundle_accordion/paragraph-bundle-accordion

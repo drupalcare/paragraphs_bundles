@@ -4,8 +4,8 @@
  *
  * Whatever the editor can set on the bundle (colors, padding, border, radius)
  * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The photo sits in the pane; the pane stays painted while closed and the
- * script removes the inline display PB writes when a pane has shut.
+ * The photo sits in the pane; the pane stays painted while closed (the rules
+ * below), and PB's collapse sets only its height, never its display.
  */
 
 :where(.pb-pattern--accordion-cards > .pb-ui-inner) {
@@ -166,7 +166,8 @@
   padding-inline: clamp(24px, 4cqi, 56px);
 }
 
-/* PB's slide script writes padding-bottom: 0 inline on the pane. */
+/* The pane has no vertical padding (a closed pane is 0 tall), so the space
+   under the words comes from the last child. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__pane > :last-child {
   margin-block-end: var(--pb-px24);
 }

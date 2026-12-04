@@ -6,22 +6,23 @@
  * (data-pb-pattern-label, printed by CSS) and an accessible name that starts
  * with that name, "Consulting, slide 1 of 4", so the visible name is part of
  * the accessible name (WCAG 2.5.3). The open tab's bar is a CSS animation
- * that this script restarts whenever PB restarts its own timer: a slide
- * change, leaving the slides with the pointer, resuming, and coming back into
- * view. It is held while PB's timer is stopped: paused, pointer over the
- * slides, off screen or in a hidden tab.
+ * that follows PB's own events, fired on the stage by the shared autoplay
+ * (paragraphs_bundles/autoplay): `pb:slidechange` {index, total} names the
+ * open tab and restarts the bar, for timer ticks and visitor moves alike, and
+ * `pb:timerrestart` restarts it whenever PB starts its timer again: after a
+ * visitor's move, leaving the slides with the pointer, resuming, and coming
+ * back into view. The bar is held while PB's timer is stopped: paused,
+ * pointer over the slides, off screen or in a hidden tab.
  *
- * PB's slideshow has no slide-changed event, so the script watches
- * `pb-is-active` with a MutationObserver, as Orbit dock does. It reads PB's
- * state and never changes it; PB's script is untouched. On detach every
- * attribute it wrote is restored.
+ * It reads PB's state and never changes it; PB's script is untouched. The
+ * lifecycle comes from the shared base (paragraphs_bundles/widget). On detach
+ * every attribute it wrote is restored.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-((Drupal, once) => {
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
 
   /**
    * Pads a slide number to two digits.
@@ -39,8 +40,10 @@
    *
    * @param {HTMLElement} root
    *   The pattern root.
+   * @param {AbortSignal} signal
+   *   The widget's signal from attachWidgets().
    */
-  const wire = (root) => {
+  const setup = (root, signal) => {
     const stage = root.querySelector('.pb-slideshow__stage');
     const nav = stage?.querySelector(':scope > .pb-slideshow__nav');
     const slidesBox = stage?.querySelector(':scope > .pb-slideshow__slides');
@@ -56,9 +59,6 @@
     const slides = Array.from(
       slidesBox.querySelectorAll(':scope > .pb-slideshow__slide'),
     );
-    const controller = new AbortController();
-    controllers.set(root, controller);
-    const { signal } = controller;
     const total = buttons.length;
 
     // Names: the Slide Title, or the padded number when a slide has none.
@@ -92,10 +92,13 @@
       return name || pad(index + 1);
     });
 
-    const showCurrent = () => {
-      const index = buttons.findIndex((button) =>
-        button.classList.contains('pb-is-active'),
-      );
+    /**
+     * Shows the open tab's name above the bar.
+     *
+     * @param {number} index
+     *   The open slide, from 0.
+     */
+    const showCurrent = (index) => {
       nav.setAttribute('data-pb-pattern-current', names[index] ?? names[0]);
     };
 
@@ -115,7 +118,10 @@
     };
 
     /**
-     * Holds or releases the bar for one reason; the last release restarts it.
+     * Holds or releases the bar for one reason.
+     *
+     * Releasing never restarts the bar: PB fires pb:timerrestart when its
+     * timer really starts again, which may be later (still off screen).
      *
      * @param {string} reason
      *   Why PB's timer is stopped.
@@ -123,30 +129,34 @@
      *   TRUE to hold, FALSE to release.
      */
     const hold = (reason, on) => {
-      const was = holds.size > 0;
       if (on) {
         holds.add(reason);
       } else {
         holds.delete(reason);
       }
       root.classList.toggle('pb-pattern-is-held', holds.size > 0);
-      if (was && holds.size === 0) {
-        restart();
-      }
     };
 
-    const slideObserver = new MutationObserver((records) => {
-      if (records.some((record) => record.target.parentElement === slidesBox)) {
-        showCurrent();
-        restart();
-      }
-    });
-    slideObserver.observe(slidesBox, {
-      attributes: true,
-      attributeFilter: ['class'],
-      subtree: true,
-    });
-    signal.addEventListener('abort', () => slideObserver.disconnect());
+    // Only this pattern's own slideshow counts, never one nested in a slide.
+    stage.addEventListener(
+      'pb:slidechange',
+      (event) => {
+        if (event.target === stage) {
+          showCurrent(event.detail.index);
+          restart();
+        }
+      },
+      { signal },
+    );
+    stage.addEventListener(
+      'pb:timerrestart',
+      (event) => {
+        if (event.target === stage) {
+          restart();
+        }
+      },
+      { signal },
+    );
 
     const play = nav.querySelector(':scope > .pb-nav__play');
     if (play) {
@@ -169,15 +179,6 @@
     slidesBox.addEventListener('mouseleave', () => hold('pointer', false), {
       signal,
     });
-    slidesBox.addEventListener(
-      'touchend',
-      () => {
-        if (holds.size === 0) {
-          restart();
-        }
-      },
-      { signal },
-    );
 
     // Matches PB's own visibility test for the stage (more than 20 percent).
     const io = new IntersectionObserver(
@@ -199,33 +200,18 @@
       root.classList.remove('pb-pattern-is-running', 'pb-pattern-is-held');
     });
 
+    // The first render fires no pb:slidechange (paragraph-bundle-slideshow.js
+    // creates its rotation after it), so the open tab is read once here.
     root.classList.toggle('pb-pattern-is-held', holds.size > 0);
-    showCurrent();
+    showCurrent(
+      buttons.findIndex((button) => button.classList.contains('pb-is-active')),
+    );
     restart();
   };
 
-  Drupal.behaviors.pbPatternSlideshowPillar = {
-    attach(context) {
-      once(
-        'pb-pattern-slideshow-pillar',
-        '.pb-pattern--slideshow-pillar',
-        context,
-      ).forEach(wire);
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once
-        .remove(
-          'pb-pattern-slideshow-pillar',
-          '.pb-pattern--slideshow-pillar',
-          context,
-        )
-        .forEach((root) => {
-          controllers.get(root)?.abort();
-          controllers.delete(root);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternSlideshowPillar = attachWidgets({
+    onceId: 'pb-pattern-slideshow-pillar',
+    selector: '.pb-pattern--slideshow-pillar',
+    setup,
+  });
+})(Drupal);

@@ -213,6 +213,7 @@ class PbCssColourInheritanceContractTest extends TestCase {
       '.x .pb-parallax__text { color: var(--pb-tx); border-color: var(--pb-br); }',
       '.x .field { border-color: var(--pb-br); background-color: var(--pb-bg); }',
       '.x .pb-divider { color: red; }',
+      '.x .pb-modal__inner:hover > :is(.pb-modal__header, .pb-modal__body) { color: var(--pb-tx-h, var(--pb-tx)); }',
     ];
     foreach ($good as $css) {
       $this->assertSame([], $this->violations($css), 'Allowed: ' . $css);

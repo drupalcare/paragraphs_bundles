@@ -7,7 +7,8 @@ paragraph-bundle-alert:
   dependencies:
     - core/drupal
     - core/drupal.announce
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/focus
     - paragraphs_bundles/rolling-digits
 
 paragraph-bundle-alert-admin:

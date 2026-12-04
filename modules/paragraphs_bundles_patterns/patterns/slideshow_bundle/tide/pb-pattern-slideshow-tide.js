@@ -1,6 +1,4 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Tide: visible control words and the photo drift for the Slideshow.
  *
@@ -16,17 +14,19 @@
  * clear of them on the same line. The drift runs only while PB's slideshow
  * plays on its own (a slide time and a Pause button exist), and is held
  * while it is paused or the tab is hidden, so moving content can always be
- * stopped (WCAG 2.2.2).
+ * stopped (WCAG 2.2.2). Reduced motion is the stylesheet's: its
+ * reduced-motion media query turns the drift off, and follows a change made
+ * during the visit, so this script does not read the preference.
  *
  * The script reads PB's state and never changes it; PB's script is
- * untouched. On detach every attribute it wrote is removed.
+ * untouched. On detach every attribute it wrote is removed. The lifecycle comes
+ * from the shared base (paragraphs_bundles/widget).
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-((Drupal, once) => {
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
 
   /**
    * Writes an attribute and removes it again on abort.
@@ -50,15 +50,14 @@
    *
    * @param {HTMLElement} root
    *   The pattern root.
+   * @param {AbortSignal} signal
+   *   The widget's signal from attachWidgets().
    */
-  const wire = (root) => {
+  const setup = (root, signal) => {
     const stage = root.querySelector('.pb-slideshow__stage');
     if (!stage) {
       return;
     }
-    const controller = new AbortController();
-    controllers.set(root, controller);
-    const { signal } = controller;
 
     const nav = stage.querySelector(':scope > .pb-slideshow__nav');
     const arrows = stage.querySelector(':scope > .pb-slideshow__arrows');
@@ -152,28 +151,9 @@
     });
   };
 
-  Drupal.behaviors.pbPatternSlideshowTide = {
-    attach(context) {
-      once(
-        'pb-pattern-slideshow-tide',
-        '.pb-pattern--slideshow-tide',
-        context,
-      ).forEach(wire);
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once
-        .remove(
-          'pb-pattern-slideshow-tide',
-          '.pb-pattern--slideshow-tide',
-          context,
-        )
-        .forEach((root) => {
-          controllers.get(root)?.abort();
-          controllers.delete(root);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternSlideshowTide = attachWidgets({
+    onceId: 'pb-pattern-slideshow-tide',
+    selector: '.pb-pattern--slideshow-tide',
+    setup,
+  });
+})(Drupal);

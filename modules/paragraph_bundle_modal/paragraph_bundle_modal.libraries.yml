@@ -7,4 +7,5 @@ paragraph-bundle-modal:
   dependencies:
     - core/drupal
     - core/drupal.announce
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/focus

@@ -6,7 +6,8 @@
  * switches on when the displayed photo has enough pixels to enlarge.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, cssUrl } = Drupal.paragraphsBundles;
   const FINE_POINTER = '(hover: hover) and (pointer: fine)';
   const MIN_RATIO = 1.4;
   const MAX_ZOOM = 3;
@@ -14,9 +15,12 @@
   /**
    * Sets up one pattern instance.
    *
-   * @param {HTMLElement} root - The pattern's outer element.
+   * @param {HTMLElement} root
+   *   The pattern's outer element.
+   * @param {AbortSignal} signal
+   *   Removes the lens and its listeners when aborted.
    */
-  const init = (root) => {
+  const setup = (root, signal) => {
     const wrapper = root.querySelector('.pb-image__wrapper');
     const image = wrapper && wrapper.querySelector('img');
     if (!image) {
@@ -27,6 +31,7 @@
     lens.className = 'pb-pattern-loupe';
     lens.setAttribute('aria-hidden', 'true');
     wrapper.append(lens);
+    signal.addEventListener('abort', () => lens.remove(), { once: true });
 
     let active = false;
 
@@ -75,37 +80,42 @@
       lens.style.backgroundPosition = `${size / 2 - x * zoom}px ${size / 2 - y * zoom}px`;
     };
 
-    wrapper.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'touch' || !canMagnify()) {
-        return;
-      }
-      active = true;
-      lens.style.backgroundImage = `url("${image.currentSrc.replace(/["\\]/g, '\\$&')}")`;
-      place(event);
-    });
-
-    wrapper.addEventListener('pointermove', (event) => {
-      if (active) {
+    wrapper.addEventListener(
+      'pointerenter',
+      (event) => {
+        if (event.pointerType === 'touch' || !canMagnify()) {
+          return;
+        }
+        active = true;
+        lens.style.backgroundImage = cssUrl(image.currentSrc);
         place(event);
-      }
-    });
+      },
+      { signal },
+    );
 
-    wrapper.addEventListener('pointerleave', () => {
-      active = false;
-      lens.classList.remove('pb-is-active');
-    });
+    wrapper.addEventListener(
+      'pointermove',
+      (event) => {
+        if (active) {
+          place(event);
+        }
+      },
+      { signal },
+    );
+
+    wrapper.addEventListener(
+      'pointerleave',
+      () => {
+        active = false;
+        lens.classList.remove('pb-is-active');
+      },
+      { signal },
+    );
   };
 
-  /**
-   * @type {Drupal~behavior}
-   */
-  Drupal.behaviors.pbPatternImageLoupe = {
-    attach(context) {
-      once(
-        'pb-pattern-image-loupe',
-        '.paragraphs-bundles.pb-image.pb-pattern--image-loupe',
-        context,
-      ).forEach(init);
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternImageLoupe = attachWidgets({
+    onceId: 'pb-pattern-image-loupe',
+    selector: '.paragraphs-bundles.pb-image.pb-pattern--image-loupe',
+    setup,
+  });
+})(Drupal);

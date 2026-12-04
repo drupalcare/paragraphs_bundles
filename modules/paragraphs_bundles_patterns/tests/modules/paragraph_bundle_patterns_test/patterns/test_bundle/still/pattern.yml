@@ -1,0 +1,6 @@
+# Fixture for PatternLibraryDependencyTest: no script, so the declared
+# library must not reach the Pattern library's dependencies.
+label: 'Still'
+description: 'A Pattern without a script.'
+libraries:
+  - paragraphs_bundles/widget

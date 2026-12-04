@@ -50,6 +50,15 @@ final class PbDisplayClassResolver implements PbDisplayClassResolverInterface {
       'pb_display_shadow',
       'pb_display_hero',
     ],
+    // Margin goes on the outer `.pb-modal` wrapper, the only part in the page
+    // flow, so it spaces the trigger button; the dialog panel takes the rest.
+    'modal_bundle' => [
+      'pb_display_width',
+      'pb_display_border',
+      'pb_display_border_radius',
+      'pb_display_padding',
+      'pb_display_shadow',
+    ],
     // The background image owns the box; only width and padding apply.
     'image_background_bundle' => [
       'pb_display_width',

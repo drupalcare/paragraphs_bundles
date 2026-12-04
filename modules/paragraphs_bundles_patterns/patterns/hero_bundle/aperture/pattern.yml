@@ -13,3 +13,7 @@ pictures:
     style: pb_responsive_image_wide
     responsive: true
     view_mode: pb_media_responsive_wide
+# Loaded before the script.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraphs_bundles/motion

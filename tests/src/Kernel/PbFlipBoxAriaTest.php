@@ -160,7 +160,13 @@ final class PbFlipBoxAriaTest extends KernelTestBase {
       preg_grep('#paragraph-bundle-3d-flip-box\.js$#', $files),
       'The flip box library ships its behaviour.',
     );
-    $this->assertContains('core/once', $library['dependencies'] ?? []);
+    // The behaviour attaches once per box through the shared widget lifecycle
+    // (attachWidgets), which brings core/once with it.
+    $this->assertContains('paragraphs_bundles/widget', $library['dependencies'] ?? []);
+    $widget = $this->container->get('library.discovery')
+      ->getLibraryByName('paragraphs_bundles', 'widget');
+    $this->assertIsArray($widget);
+    $this->assertContains('core/once', $widget['dependencies'] ?? []);
   }
 
 }

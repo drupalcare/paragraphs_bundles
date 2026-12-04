@@ -21,3 +21,7 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
+libraries:
+  - paragraphs_bundles/widget
+  - paragraphs_bundles/motion
+  - paragraph_bundle_carousel/paragraph-bundle-carousel

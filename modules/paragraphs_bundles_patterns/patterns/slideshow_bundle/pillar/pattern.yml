@@ -18,3 +18,8 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
+# Loaded before the script. The slideshow library fires pb:slidechange and
+# pb:timerrestart on the stage, which drive the tab name and the timer bar.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraph_bundle_slideshow/paragraph-bundle-slideshow

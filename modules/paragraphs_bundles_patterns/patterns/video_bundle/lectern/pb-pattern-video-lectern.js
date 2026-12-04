@@ -1,22 +1,20 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Lectern: opens the transcript on a wide region.
  *
  * A phone keeps it closed. The transcript text scrolls inside its panel, so a
  * panel that actually scrolls is made focusable for the keyboard. Without this
- * script the transcript still opens and closes as a normal disclosure.
+ * script the transcript still opens and closes as a normal disclosure. The
+ * lifecycle comes from the shared base (paragraphs_bundles/widget).
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
+
   const ONCE_ID = 'pb-pattern-video-lectern';
   const ROOT = '.pb-pattern--video-lectern';
   // The same width as the @container rule in the CSS, in the same unit.
   const WIDE_REM = 44;
-
-  /** @type {WeakMap<HTMLElement, Function>} */
-  const cleanups = new WeakMap();
 
   /**
    * @param {HTMLElement} root
@@ -34,8 +32,10 @@
   /**
    * @param {HTMLElement} root
    *   The paragraph.
+   * @param {AbortSignal} signal
+   *   The widget's signal from attachWidgets().
    */
-  const init = (root) => {
+  const setup = (root, signal) => {
     const details = root.querySelector(
       ':scope > .pb-video__inner > .pb-video__transcript',
     );
@@ -63,45 +63,26 @@
       }
     };
 
-    const controller = new AbortController();
-    details.addEventListener('toggle', update, { signal: controller.signal });
+    details.addEventListener('toggle', update, { signal });
     const observer = new ResizeObserver(update);
     observer.observe(root);
     observer.observe(panel);
 
-    cleanups.set(root, () => {
-      controller.abort();
-      observer.disconnect();
-      panel.removeAttribute('tabindex');
-      panel.removeAttribute('role');
-      panel.removeAttribute('aria-label');
-    });
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect();
+        panel.removeAttribute('tabindex');
+        panel.removeAttribute('role');
+        panel.removeAttribute('aria-label');
+      },
+      { once: true },
+    );
   };
 
-  /**
-   * @type {Drupal~behavior}
-   */
-  Drupal.behaviors.pbPatternVideoLectern = {
-    attach(context) {
-      once(ONCE_ID, ROOT, context).forEach(init);
-    },
-
-    /**
-     * @param {Document|HTMLElement} context
-     *   The detached context.
-     * @param {object} settings
-     *   The drupalSettings.
-     * @param {string} trigger
-     *   The detach trigger.
-     */
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once.remove(ONCE_ID, ROOT, context).forEach((root) => {
-        cleanups.get(root)?.();
-        cleanups.delete(root);
-      });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternVideoLectern = attachWidgets({
+    onceId: ONCE_ID,
+    selector: ROOT,
+    setup,
+  });
+})(Drupal);

@@ -2,20 +2,18 @@
  * @file
  * Pattern Swatch: magnetic arrows and the ring around Pause.
  *
- * PB's carousel has no slide-changed event. The script reads PB's own state
- * (pb-is-active on the slides, the Pause button) and never writes it. The
- * ring's fill is a CSS animation; the class restarts it on a slide change.
- * Keyboard, dot and swipe moves do not restart PB's timer, so a double press
- * of Pause restarts it and the ring stays honest. PB's script is untouched.
+ * The script follows PB's carousel through its events and never writes PB's
+ * state: `pb:slidechange` and `pb:timerrestart` restart the ring, so it stays
+ * in step with PB's rotation timer. The ring's fill is a CSS animation; the
+ * class restarts it. The arrows lean towards a fine pointer, never under
+ * reduced motion (paragraphs_bundles/motion).
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-((Drupal, once) => {
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /**
    * Restarts the CSS animation that draws the ring.
@@ -30,6 +28,17 @@
   };
 
   /**
+   * Puts one arrow back in its resting place.
+   *
+   * @param {HTMLElement} button
+   *   The arrow button.
+   */
+  const resetArrow = (button) => {
+    button.style.setProperty('--pb-pattern-mx', '0px');
+    button.style.setProperty('--pb-pattern-my', '0px');
+  };
+
+  /**
    * Wires the arrows of one Swatch: they lean towards the pointer.
    *
    * @param {HTMLElement} root
@@ -38,55 +47,69 @@
    *   Stops the listeners.
    */
   const wireArrows = (root, signal) => {
-    root
-      .querySelectorAll('.pb-carousel__options-bar .pb-ui-btn')
-      .forEach((button) => {
-        const reset = () => {
-          button.style.setProperty('--pb-pattern-mx', '0px');
-          button.style.setProperty('--pb-pattern-my', '0px');
-        };
-        button.addEventListener(
-          'pointermove',
-          (event) => {
-            if (reduced.matches || !fine.matches) {
-              return;
-            }
-            const box = button.getBoundingClientRect();
-            const x =
-              (event.clientX - box.left - box.width / 2) / (box.width / 2);
-            const y =
-              (event.clientY - box.top - box.height / 2) / (box.height / 2);
-            button.style.setProperty(
-              '--pb-pattern-mx',
-              `${(x * 8).toFixed(1)}px`,
-            );
-            button.style.setProperty(
-              '--pb-pattern-my',
-              `${(y * 8).toFixed(1)}px`,
-            );
-          },
-          { signal },
-        );
-        button.addEventListener('pointerleave', reset, { signal });
+    const buttons = [
+      ...root.querySelectorAll('.pb-carousel__options-bar .pb-ui-btn'),
+    ];
+    buttons.forEach((button) => {
+      button.addEventListener(
+        'pointermove',
+        (event) => {
+          if (motion.reducedMotion() || !fine.matches) {
+            return;
+          }
+          const box = button.getBoundingClientRect();
+          const x =
+            (event.clientX - box.left - box.width / 2) / (box.width / 2);
+          const y =
+            (event.clientY - box.top - box.height / 2) / (box.height / 2);
+          button.style.setProperty(
+            '--pb-pattern-mx',
+            `${(x * 8).toFixed(1)}px`,
+          );
+          button.style.setProperty(
+            '--pb-pattern-my',
+            `${(y * 8).toFixed(1)}px`,
+          );
+        },
+        { signal },
+      );
+      button.addEventListener('pointerleave', () => resetArrow(button), {
+        signal,
       });
+    });
+
+    // Reduced motion switched on while an arrow leans: put it back at once.
+    motion.onReducedMotionChange(signal, (reduced) => {
+      if (reduced) {
+        buttons.forEach(resetArrow);
+      }
+    });
+    signal.addEventListener(
+      'abort',
+      () =>
+        buttons.forEach((button) => {
+          button.style.removeProperty('--pb-pattern-mx');
+          button.style.removeProperty('--pb-pattern-my');
+        }),
+      { once: true },
+    );
   };
 
   /**
-   * Wires one Swatch.
+   * Sets up one Swatch.
    *
    * @param {HTMLElement} root
    *   The pattern root.
+   * @param {AbortSignal} signal
+   *   The widget's signal from attachWidgets().
    */
-  const wire = (root) => {
-    const controller = new AbortController();
-    controllers.set(root, controller);
-    const { signal } = controller;
-
+  const setup = (root, signal) => {
     wireArrows(root, signal);
 
     const track = root.querySelector('.pb-carousel__slides');
     const play = root.querySelector('.pb-carousel__play-pause');
-    if (!track || !play) {
+    const viewport = root.querySelector('.pb-carousel__viewport');
+    if (!track || !play || !viewport) {
       return;
     }
 
@@ -100,32 +123,25 @@
       root.style.setProperty('--pb-pattern-gap', gap);
     }
 
-    const observer = new MutationObserver((records) => {
-      if (records.some((record) => record.target.parentElement === track)) {
-        restartRing(root);
-      }
-    });
-    observer.observe(track, {
-      attributes: true,
-      attributeFilter: ['class'],
-      subtree: true,
-    });
-    signal.addEventListener('abort', () => observer.disconnect());
     restartRing(root);
 
-    const viewport = root.querySelector('.pb-carousel__viewport');
-    if (viewport) {
-      const io = new IntersectionObserver(
-        (entries) =>
-          root.classList.toggle(
-            'pb-pattern-is-held',
-            !entries[0].isIntersecting,
-          ),
-        { threshold: 0.3 },
-      );
-      io.observe(viewport);
-      signal.addEventListener('abort', () => io.disconnect());
-    }
+    // Only this pattern's own carousel counts, never one nested in a slide.
+    const onCarouselEvent = (event) => {
+      if (event.target === viewport) {
+        restartRing(root);
+      }
+    };
+    root.addEventListener('pb:slidechange', onCarouselEvent, { signal });
+    root.addEventListener('pb:timerrestart', onCarouselEvent, { signal });
+
+    // The ring stops while PB's rotation is held: off screen or tab hidden.
+    const io = new IntersectionObserver(
+      (entries) =>
+        root.classList.toggle('pb-pattern-is-held', !entries[0].isIntersecting),
+      { threshold: 0.3 },
+    );
+    io.observe(viewport);
+    signal.addEventListener('abort', () => io.disconnect(), { once: true });
 
     document.addEventListener(
       'visibilitychange',
@@ -133,40 +149,11 @@
       { signal },
     );
 
-    const activeIndex = () =>
-      [...track.children].findIndex((el) =>
-        el.classList.contains('pb-is-active'),
-      );
-    let before = null;
-    const note = () => {
-      before = activeIndex();
-    };
-    const settle = () => {
-      setTimeout(() => {
-        const moved = before !== null && activeIndex() !== before;
-        before = null;
-        if (
-          moved &&
-          !play.classList.contains('pb-is-paused') &&
-          !root.querySelector('.pb-carousel__wrapper:hover')
-        ) {
-          play.click();
-          play.click();
-        }
-      }, 0);
-    };
-    ['click', 'keydown', 'touchstart'].forEach((type) =>
-      root.addEventListener(type, note, { capture: true, signal }),
-    );
-    ['click', 'keydown', 'touchend'].forEach((type) =>
-      root.addEventListener(type, settle, { signal }),
-    );
-
     // Keyboard focus inside the carousel holds PB's rotation until focus
-    // leaves, so the line stops too. This mirrors PB's own rule in
-    // paragraph-bundle-carousel.js: a real press of Play while focus is
-    // inside lifts the hold until focus leaves; a synthetic click (the double
-    // press above) does not.
+    // leaves, so the ring stops too. This mirrors the shared autoplay rule
+    // (paragraphs_bundles/autoplay): a trusted press of Play while focus is
+    // inside lifts the hold until focus leaves; a script calling
+    // play.click() does not.
     let focusInside = false;
     let playRequested = false;
     const syncFocusHold = () => {
@@ -204,6 +191,9 @@
         const trusted = event.isTrusted;
         // Read PB's button after every click handler has run.
         setTimeout(() => {
+          if (signal.aborted) {
+            return;
+          }
           playRequested = trusted && !play.classList.contains('pb-is-paused');
           syncFocusHold();
         }, 0);
@@ -211,37 +201,22 @@
       { signal },
     );
 
-    signal.addEventListener('abort', () => {
-      root.classList.remove(
-        'pb-pattern-is-running',
-        'pb-pattern-is-held',
-        'pb-pattern-is-focus-held',
-      );
-    });
+    signal.addEventListener(
+      'abort',
+      () => {
+        root.classList.remove(
+          'pb-pattern-is-running',
+          'pb-pattern-is-held',
+          'pb-pattern-is-focus-held',
+        );
+      },
+      { once: true },
+    );
   };
 
-  Drupal.behaviors.pbPatternCarouselSwatch = {
-    attach(context) {
-      once(
-        'pb-pattern-carousel-swatch',
-        '.pb-pattern--carousel-swatch',
-        context,
-      ).forEach(wire);
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once
-        .remove(
-          'pb-pattern-carousel-swatch',
-          '.pb-pattern--carousel-swatch',
-          context,
-        )
-        .forEach((root) => {
-          controllers.get(root)?.abort();
-          controllers.delete(root);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternCarouselSwatch = attachWidgets({
+    onceId: 'pb-pattern-carousel-swatch',
+    selector: '.pb-pattern--carousel-swatch',
+    setup,
+  });
+})(Drupal);

@@ -7,6 +7,7 @@ namespace Drupal\Tests\paragraphs_bundles\FunctionalJavascript;
 use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\Tests\paragraphs_bundles\Traits\AxeTestTrait;
+use Drupal\Tests\paragraphs_bundles\Traits\ParagraphHostTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 final class PbCarouselJavascriptTest extends WebDriverTestBase {
 
   use AxeTestTrait;
+  use ParagraphHostTrait;
 
   /**
    * {@inheritdoc}
@@ -177,7 +179,7 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
     // The toggle renders and starts in the playing state.
     $toggle = $assert->waitForElement('css', '.pb-carousel__play-pause');
     $this->assertNotNull($toggle, 'The play/pause toggle rendered.');
-    // The control's label names what pressing does (Pause/Play slideshow), so
+    // The control's label names what pressing does (Pause/Play carousel), so
     // it carries no aria-pressed: both together read as "Play, pressed"
     // (decision FE, planning/vvj-pb-a11y-fix-FE-2026-11-12.md).
     $this->assertJsCondition(
@@ -187,7 +189,7 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
       "document.querySelector('.pb-carousel__play-pause').classList.contains('pb-is-playing')",
     );
     $this->assertJsCondition(
-      "document.querySelector('.pb-carousel__play-pause').getAttribute('aria-label') === 'Pause slideshow'",
+      "document.querySelector('.pb-carousel__play-pause').getAttribute('aria-label') === 'Pause carousel'",
     );
 
     // Clicking pauses autoplay, and the label now offers to play.
@@ -196,7 +198,7 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
       "document.querySelector('.pb-carousel__play-pause').classList.contains('pb-is-paused')",
     );
     $this->assertJsCondition(
-      "document.querySelector('.pb-carousel__play-pause').getAttribute('aria-label') === 'Play slideshow'",
+      "document.querySelector('.pb-carousel__play-pause').getAttribute('aria-label') === 'Play carousel'",
     );
 
     // Clicking again resumes.
@@ -205,7 +207,7 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
       "document.querySelector('.pb-carousel__play-pause').classList.contains('pb-is-playing')",
     );
     $this->assertJsCondition(
-      "document.querySelector('.pb-carousel__play-pause').getAttribute('aria-label') === 'Pause slideshow'",
+      "document.querySelector('.pb-carousel__play-pause').getAttribute('aria-label') === 'Pause carousel'",
     );
     $this->assertJsCondition(
       "document.querySelector('.pb-carousel__play-pause').hasAttribute('aria-pressed') === false",
@@ -331,15 +333,18 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
     $this->drupalGet($node->toUrl());
     $this->assertSession()->waitForElement('css', '.pb-carousel__slide');
 
-    // Fixed slide width plus a right margin, as a theme might add, then a
-    // resize so the carousel lays itself out again.
+    // Fixed slide width plus a right margin, as a theme might add. The slides
+    // change size while the wrapper keeps its box; the carousel observes the
+    // slides, so it lays itself out again about 200 ms later (debounced).
+    // The track transition is off so the single probe below never reads the
+    // track mid-slide.
     $this->getSession()->executeScript(
       "const style = document.createElement('style');"
       . " style.textContent = '.pb-carousel__slide { flex: 0 0 100px !important;"
       . " width: 100px !important; max-width: 100px !important;"
-      . " margin-inline-end: 30px !important; }';"
+      . " margin-inline-end: 30px !important; }"
+      . " .pb-carousel__slides { transition: none !important; }';"
       . " document.head.appendChild(style);"
-      . " window.dispatchEvent(new Event('resize'));"
       . " window.pbMarginProbe = null;"
       . " setTimeout(() => {"
       . "   const slides = document.querySelectorAll('.pb-carousel__slide');"
@@ -353,7 +358,9 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
 
     // The first slide of page two must sit where slide one sat on page one.
     // Before the fix it sat two margins (60px) further right.
-    $this->assertJsCondition(
+    // On failure the message carries what was measured, so an intermittent
+    // failure can be diagnosed from the log alone.
+    $aligned = $this->getSession()->wait(5000,
       "(function () {"
       . " const slides = [...document.querySelectorAll('.pb-carousel__slide')];"
       . " const frame = slides[0].parentElement.parentElement.getBoundingClientRect();"
@@ -362,8 +369,20 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
       . " const left = Math.round(slides[first].getBoundingClientRect().left - frame.left);"
       . " return Math.abs(left - window.pbMarginProbe) <= 1;"
       . "})()",
-      5000,
     );
+    $seen = $this->getSession()->evaluateScript(
+      "return (function () {"
+      . " const slides = [...document.querySelectorAll('.pb-carousel__slide')];"
+      . " const frame = slides[0].parentElement.parentElement;"
+      . " const active = slides.map((s, i) => s.classList.contains('pb-is-active') ? i : -1).filter((i) => i >= 0);"
+      . " return { probe: window.pbMarginProbe, active,"
+      . "   lefts: slides.slice(0, 4).map((s) => Math.round(s.getBoundingClientRect().left - frame.getBoundingClientRect().left)),"
+      . "   track: getComputedStyle(slides[0].parentElement).transform,"
+      . "   slideWidth: Math.round(slides[0].getBoundingClientRect().width),"
+      . "   frameWidth: Math.round(frame.getBoundingClientRect().width) };"
+      . "})();",
+    );
+    $this->assertTrue($aligned, 'Page two starts where page one did. Seen: ' . json_encode($seen));
   }
 
   /**
@@ -538,27 +557,6 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
     $this->assertJsCondition($disabled
       ? $element . ".getAttribute('aria-disabled') === 'true' && " . $element . ".classList.contains('pb-is-disabled')"
       : "!" . $element . ".hasAttribute('aria-disabled') && !" . $element . ".classList.contains('pb-is-disabled')");
-  }
-
-  /**
-   * Finds a node type + field that references paragraphs.
-   *
-   * @return array{0: string|null, 1: string|null}
-   *   The node bundle and paragraphs reference field name, or [NULL, NULL].
-   */
-  private function discoverParagraphHost(): array {
-    $bundleInfo = $this->container->get('entity_type.bundle.info')
-      ->getBundleInfo('node');
-    $fieldManager = $this->container->get('entity_field.manager');
-    foreach (array_keys($bundleInfo) as $nodeBundle) {
-      foreach ($fieldManager->getFieldDefinitions('node', $nodeBundle) as $name => $def) {
-        if ($def->getType() === 'entity_reference_revisions'
-          && $def->getSetting('target_type') === 'paragraph') {
-          return [$nodeBundle, $name];
-        }
-      }
-    }
-    return [NULL, NULL];
   }
 
 }

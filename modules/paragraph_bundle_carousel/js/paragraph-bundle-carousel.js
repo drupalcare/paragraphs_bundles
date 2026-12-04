@@ -3,7 +3,14 @@
  * Paragraph Bundle Carousel.
  *
  * Carousel with horizontal, vertical, and hybrid layouts, touch, keyboard,
- * dots, and autoplay. Follows Drupal 11 contrib best practices.
+ * dots, and autoplay. The widget lifecycle, rotation, roving keys and swipe
+ * come from the shared libraries (paragraphs_bundles/widget, /autoplay,
+ * /keyboard, /swipe); this file keeps the carousel's own layout and paging.
+ *
+ * Every page change fires `pb:slidechange` {index, total} (page index and
+ * page count) on the viewport through the autoplay controller, and each
+ * rotation timer start fires `pb:timerrestart`, so Patterns can follow the
+ * carousel without watching its markup.
  *
  * Filename:     paragraph-bundle-carousel.js
  * Website:      https://www.flashwebcenter.com
@@ -13,7 +20,10 @@
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, autoplay, debounce, keyboard, swipe } =
+    Drupal.paragraphsBundles;
+
   const PARAGRAPHS_BUNDLES = 'paragraphs-bundles';
   const PB_CAROUSEL = 'pb-carousel';
   const PB_CAROUSEL__VIEWPORT = 'pb-carousel__viewport';
@@ -42,7 +52,6 @@
   const PB_CAROUSEL__VIEWPORT_OWNED_SLIDES = `:scope > .${PB_CAROUSEL__WRAPPER} > .${PB_CAROUSEL__SLIDES}`;
   const PB_CAROUSEL__VIEWPORT_OWNED_SLIDE = `:scope > .${PB_CAROUSEL__WRAPPER} > .${PB_CAROUSEL__SLIDES} > .${PB_CAROUSEL__SLIDE}`;
   const PB_CAROUSEL__VIEWPORT_OWNED_DOTS = `:scope > .${PB_CAROUSEL__BOTTOM_BAR} > .${PB_CAROUSEL__DOTS}`;
-  const PB_CAROUSEL__VIEWPORT_OWNED_OPTIONS_BAR = `:scope > .${PB_CAROUSEL__OPTIONS_BAR}`;
   const PB_CAROUSEL__VIEWPORT_OWNED_PREV = `:scope > .${PB_CAROUSEL__OPTIONS_BAR} > .${PB_NAV__PREV}`;
   const PB_CAROUSEL__VIEWPORT_OWNED_NEXT = `:scope > .${PB_CAROUSEL__OPTIONS_BAR} > .${PB_NAV__NEXT}`;
   const PB_CAROUSEL__VIEWPORT_OWNED_PLAY_PAUSE = `:scope > .${PB_CAROUSEL__BOTTOM_BAR} > .${PB_CAROUSEL__PLAY_PAUSE}`;
@@ -51,22 +60,26 @@
     'pb-paragraph-bundle-carousel-viewport';
 
   /**
-   * Debounce utility to limit function execution frequency.
-   *
-   * @param {Function} func - The function to debounce.
-   * @param {number} delay - Delay in milliseconds.
-   * @return {Function} Debounced function.
+   * The rotation interval used when the configured one is out of range.
    */
-  const debounce = (func, delay) => {
-    let timer;
-    return (...args) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => func(...args), delay);
-    };
-  };
+  const DEFAULT_INTERVAL = 5000;
 
-  /** @type {WeakMap<HTMLElement, () => void>} */
-  const viewportCleanupHandlers = new WeakMap();
+  /**
+   * The rotation interval for a slide time setting.
+   *
+   * 0 turns rotation off; a value outside 1000-15000 ms falls back to 5000.
+   *
+   * @param {number} slideTime - The configured slide time in milliseconds.
+   * @return {number} The interval in milliseconds, 0 when rotation is off.
+   */
+  function autoplayInterval(slideTime) {
+    if (slideTime === 0) {
+      return 0;
+    }
+    return slideTime >= 1000 && slideTime <= 15000
+      ? slideTime
+      : DEFAULT_INTERVAL;
+  }
 
   /**
    * Creates the state object for a carousel instance.
@@ -120,17 +133,29 @@
       announcer,
       config,
       pageIndex: 0,
-      isPaused: false,
-      autoSlideTimer: null,
       centerOffset: 0,
       // Set by a user action (arrows, dots, keys, swipe) so the next layout
       // pass announces the new slides. Timer and resize passes stay silent.
       announceNext: false,
-      // Rotation holds: the pointer is over the slides, or keyboard focus is
-      // inside the carousel.
-      hoverHold: false,
-      focusHold: false,
+      // The autoplay controller (shared paragraphs_bundles/autoplay).
+      rotation: null,
+      // The swipe controller (shared paragraphs_bundles/swipe).
+      swipe: null,
+      // The page and page count last reported by pb:slidechange, so resize
+      // passes that show the same page stay silent.
+      reportedPage: -1,
+      reportedTotal: -1,
     };
+  }
+
+  /**
+   * The media query of one breakpoint stylesheet.
+   *
+   * @param {number} breakpoint - The breakpoint in pixels, such as 992.
+   * @return {MediaQueryList} The list that matches below the breakpoint.
+   */
+  function breakpointQuery(breakpoint) {
+    return window.matchMedia(`(max-width: ${breakpoint / 16 - 0.00125}rem)`);
   }
 
   /**
@@ -146,8 +171,7 @@
    * @return {boolean} True if the viewport is below the breakpoint.
    */
   function belowBreakpoint(breakpoint) {
-    return window.matchMedia(`(max-width: ${breakpoint / 16 - 0.00125}rem)`)
-      .matches;
+    return breakpointQuery(breakpoint).matches;
   }
 
   /**
@@ -266,6 +290,16 @@
     }
 
     return Math.max(1, count);
+  }
+
+  /**
+   * Counts the pages at the current number of visible items.
+   *
+   * @param {Object} state - The carousel state object.
+   * @return {number} The page count.
+   */
+  function getTotalPages(state) {
+    return Math.ceil(state.config.totalSlides / getItemsVisible(state));
   }
 
   /**
@@ -406,8 +440,7 @@
       return;
     }
 
-    const itemsVisible = getItemsVisible(state);
-    const maxPage = Math.ceil(state.config.totalSlides / itemsVisible) - 1;
+    const maxPage = getTotalPages(state) - 1;
 
     // Without looping, an arrow at the end stays in place but is disabled,
     // so the controls never shift and the visitor can see where they are.
@@ -457,6 +490,9 @@
    */
   function updateLayout(state) {
     state.config.orientation = resolveOrientation(state);
+    state.swipe?.setAxis(
+      state.config.orientation === 'vertical' ? 'both' : 'x',
+    );
 
     const smallScreen = isSmallScreen(state);
     state.wrapper.classList.toggle(PB_U_SMALL_SCREEN, smallScreen);
@@ -502,6 +538,18 @@
     updateNavVisibility(state);
     announceVisible(state, start, end);
     scrollToPage(state);
+
+    // One place shows a page, so timer ticks, user moves and a page count
+    // change on resize all report through pb:slidechange.
+    const totalPages = getTotalPages(state);
+    if (
+      state.pageIndex !== state.reportedPage ||
+      totalPages !== state.reportedTotal
+    ) {
+      state.reportedPage = state.pageIndex;
+      state.reportedTotal = totalPages;
+      state.rotation?.slideChanged(state.pageIndex, totalPages);
+    }
   }
 
   /**
@@ -510,8 +558,7 @@
    * @param {Object} state - The carousel state object.
    */
   function nextSlide(state) {
-    const itemsVisible = getItemsVisible(state);
-    const totalPages = Math.ceil(state.config.totalSlides / itemsVisible);
+    const totalPages = getTotalPages(state);
 
     if (state.pageIndex < totalPages - 1) {
       state.pageIndex += 1;
@@ -528,8 +575,7 @@
    * @param {Object} state - The carousel state object.
    */
   function prevSlide(state) {
-    const itemsVisible = getItemsVisible(state);
-    const maxPage = Math.ceil(state.config.totalSlides / itemsVisible) - 1;
+    const maxPage = getTotalPages(state) - 1;
 
     if (state.pageIndex > 0) {
       state.pageIndex -= 1;
@@ -546,9 +592,25 @@
    * @param {Object} state - The carousel state object.
    */
   function clampPageIndex(state) {
-    const itemsVisible = getItemsVisible(state);
-    const maxPage = Math.ceil(state.config.totalSlides / itemsVisible) - 1;
+    const maxPage = getTotalPages(state) - 1;
     state.pageIndex = Math.min(state.pageIndex, Math.max(0, maxPage));
+  }
+
+  /**
+   * Runs a page change the visitor asked for (arrow, dot, key or swipe).
+   *
+   * The change is announced and the rotation timer starts again from zero
+   * through the shared controller, which fires pb:timerrestart, so the new
+   * page gets a full interval. Every hold still applies: restart() does not
+   * start the timer while paused, hovered, focused, off screen or hidden.
+   *
+   * @param {Object} state - The carousel state object.
+   * @param {Function} move - Changes the page, for example nextSlide.
+   */
+  function userMove(state, move) {
+    state.announceNext = true;
+    move(state);
+    state.rotation.restart();
   }
 
   /**
@@ -556,30 +618,15 @@
    *
    * @param {Object} state - The carousel state object.
    * @param {AbortSignal} signal - Abort signal for listeners.
-   * @param {Function} stopAutoSlide - Stops autoplay interval.
    */
-  function bindNavigation(state, signal, stopAutoSlide) {
-    const shouldAutoplay =
-      state.config.slideTime > 0 &&
-      state.config.slideTime >= 1000 &&
-      state.config.slideTime <= 15000;
-
-    const resetAutoSlide = () => {
-      if (shouldAutoplay) {
-        stopAutoSlide();
-        state.restartAutoSlide?.();
-      }
-    };
-
+  function bindNavigation(state, signal) {
     state.nextButton?.addEventListener(
       'click',
       () => {
         if (state.nextButton.getAttribute('aria-disabled') === 'true') {
           return;
         }
-        state.announceNext = true;
-        nextSlide(state);
-        resetAutoSlide();
+        userMove(state, nextSlide);
       },
       { signal },
     );
@@ -590,63 +637,48 @@
         if (state.prevButton.getAttribute('aria-disabled') === 'true') {
           return;
         }
-        state.announceNext = true;
-        prevSlide(state);
-        resetAutoSlide();
+        userMove(state, prevSlide);
       },
       { signal },
     );
   }
 
   /**
-   * Binds touch and swipe events.
+   * Binds the touch swipe (shared paragraphs_bundles/swipe).
+   *
+   * A finger moving left (or up, on a vertical carousel) shows the next page.
+   * Up and down swipes count only while the carousel is vertical; a
+   * horizontal carousel leaves vertical drags to page scrolling.
+   *
+   * The swipe axis follows the orientation: `both` for a vertical carousel,
+   * `x` otherwise. It is set here from the orientation at setup, and
+   * updateLayout() moves it with setAxis() when a hybrid carousel crosses its
+   * breakpoint, on the same listeners.
    *
    * @param {Object} state - The carousel state object.
    * @param {AbortSignal} signal - Abort signal for listeners.
    */
-  function bindTouch(state, signal) {
-    let startX = 0;
-    let startY = 0;
-
-    state.wrapper.addEventListener(
-      'touchstart',
-      (event) => {
-        startX = event.touches[0].clientX;
-        startY = event.touches[0].clientY;
-      },
-      { passive: true, signal },
-    );
-
-    state.wrapper.addEventListener(
-      'touchend',
-      (event) => {
-        const deltaX = event.changedTouches[0].clientX - startX;
-        const deltaY = event.changedTouches[0].clientY - startY;
-
-        if (Math.abs(deltaX) > Math.abs(deltaY)) {
-          if (deltaX < -50) {
-            state.announceNext = true;
-            nextSlide(state);
-          } else if (deltaX > 50) {
-            state.announceNext = true;
-            prevSlide(state);
-          }
-        } else if (state.config.orientation === 'vertical') {
-          if (deltaY < -50) {
-            state.announceNext = true;
-            nextSlide(state);
-          } else if (deltaY > 50) {
-            state.announceNext = true;
-            prevSlide(state);
-          }
+  function bindSwipe(state, signal) {
+    state.swipe = swipe(state.wrapper, signal, {
+      axis: resolveOrientation(state) === 'vertical' ? 'both' : 'x',
+      onSwipe(direction) {
+        const isVerticalSwipe = direction === 'up' || direction === 'down';
+        if (isVerticalSwipe && state.config.orientation !== 'vertical') {
+          return;
         }
+        userMove(
+          state,
+          direction === 'left' || direction === 'up' ? nextSlide : prevSlide,
+        );
       },
-      { signal },
-    );
+    });
   }
 
   /**
    * Creates dot navigation elements.
+   *
+   * The dots are rebuilt only when the page count changes, so a relayout
+   * never takes keyboard focus away from a dot.
    *
    * @param {Object} state - The carousel state object.
    */
@@ -665,8 +697,13 @@
       return;
     }
 
-    const itemsVisible = getItemsVisible(state);
-    const totalPages = Math.ceil(state.config.totalSlides / itemsVisible);
+    const totalPages = getTotalPages(state);
+    if (
+      dotsContainer.querySelectorAll(`:scope > .${PB_CAROUSEL__DOT}`).length ===
+      totalPages
+    ) {
+      return;
+    }
     const dots = [];
 
     for (let i = 0; i < totalPages; i++) {
@@ -711,187 +748,83 @@
           return;
         }
 
-        state.pageIndex = groupIndex;
-        state.announceNext = true;
-        updateLayout(state);
+        userMove(state, () => {
+          state.pageIndex = groupIndex;
+          updateLayout(state);
+        });
       },
       { signal },
     );
   }
 
   /**
-   * Sets up automatic slide advancement.
+   * Creates the rotation (shared paragraphs_bundles/autoplay).
+   *
+   * The controller owns the timer and every hold: the Play/Pause button,
+   * reduced motion (starts paused; turning it on mid-visit pauses), the
+   * pointer over the slides, keyboard focus anywhere in the carousel, less
+   * than 30% of the carousel on screen, and a hidden tab. Only a real
+   * (trusted) Play press while focus is inside lifts the focus hold; a
+   * Pattern calling play.click() toggles pause but never lifts it.
    *
    * @param {Object} state - The carousel state object.
    * @param {AbortSignal} signal - Abort signal for listeners.
-   * @param {Function} setObserver - Stores IntersectionObserver reference.
-   * @param {Function} stopAutoSlide - Stops autoplay interval.
    */
-  function bindAutoSlide(state, signal, setObserver, stopAutoSlide) {
-    let interval = Number.parseInt(String(state.config.slideTime), 10);
-
-    if (interval === 0) {
-      return;
-    }
-
-    if (Number.isNaN(interval) || interval < 1000 || interval > 15000) {
-      interval = 5000;
-    }
-
-    // Respect prefers-reduced-motion: begin paused so nothing auto-advances;
-    // the play/pause control still lets a user opt in.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      state.isPaused = true;
-    }
-
-    let isVisible = true;
-
-    // Pressing Play while focus is inside the carousel is an explicit request
-    // to rotate, so it lifts the focus hold until focus leaves the carousel.
-    let playRequested = false;
-
-    const start = () => {
-      stopAutoSlide();
-      if (
-        state.isPaused ||
-        state.hoverHold ||
-        (state.focusHold && !playRequested)
-      ) {
-        return;
-      }
-      state.autoSlideTimer = setInterval(() => nextSlide(state), interval);
-    };
-
-    // The button changes its label (Pause/Play), so it carries no
-    // aria-pressed: both together read as "Play, pressed".
-    const updatePlayPauseButton = () => {
-      const button = state.playPauseButton;
-      if (!button) {
-        return;
-      }
-      const paused = state.isPaused;
-      button.classList.toggle('pb-is-playing', !paused);
-      button.classList.toggle('pb-is-paused', paused);
-      button.removeAttribute('aria-pressed');
-      button.setAttribute(
-        'aria-label',
-        paused ? Drupal.t('Play slideshow') : Drupal.t('Pause slideshow'),
-      );
-      button
-        .querySelector('.pb-nav__play-icon')
-        ?.toggleAttribute('hidden', !paused);
-      button
-        .querySelector('.pb-nav__pause-icon')
-        ?.toggleAttribute('hidden', paused);
-    };
-
-    const togglePlayPause = (event) => {
-      state.isPaused = !state.isPaused;
-      // Only a real press lifts the focus hold. Patterns that restart the
-      // timer with play.click() twice must not override it.
-      playRequested = !state.isPaused && Boolean(event?.isTrusted);
-      updatePlayPauseButton();
-      if (state.isPaused) {
-        stopAutoSlide();
-      } else {
-        start();
-      }
-    };
-
-    state.playPauseButton?.addEventListener('click', togglePlayPause, {
-      signal,
+  function bindAutoplay(state, signal) {
+    state.rotation = autoplay.create(state.viewport, signal, {
+      interval: autoplayInterval(state.config.slideTime),
+      onTick: () => nextSlide(state),
+      button: state.playPauseButton,
+      hoverTarget: state.wrapper,
+      focusRoot:
+        state.viewport.closest(PARAGRAPHS_BUNDLES_PB_CAROUSEL) ||
+        state.viewport,
+      visibleRatio: 0.3,
+      classes: { playing: 'pb-is-playing', paused: 'pb-is-paused' },
+      labels: {
+        play: Drupal.t('Play carousel'),
+        pause: Drupal.t('Pause carousel'),
+      },
     });
-    updatePlayPauseButton();
-
-    state.wrapper.addEventListener(
-      'mouseenter',
-      () => {
-        state.hoverHold = true;
-        stopAutoSlide();
-      },
-      { signal },
-    );
-    state.wrapper.addEventListener(
-      'mouseleave',
-      () => {
-        state.hoverHold = false;
-        if (isVisible) {
-          start();
-        }
-      },
-      { signal },
-    );
-
-    // Keyboard focus anywhere in the carousel (slides, arrows, dots, the
-    // play/pause button) holds rotation, so a slide never moves away from a
-    // keyboard user. It resumes when focus leaves, unless the user pressed
-    // Pause.
-    const focusRoot =
-      state.viewport.closest(PARAGRAPHS_BUNDLES_PB_CAROUSEL) || state.viewport;
-    focusRoot.addEventListener(
-      'focusin',
-      () => {
-        // Focus arriving from outside starts a fresh hold.
-        if (!state.focusHold) {
-          playRequested = false;
-        }
-        state.focusHold = true;
-        if (!playRequested) {
-          stopAutoSlide();
-        }
-      },
-      { signal },
-    );
-    focusRoot.addEventListener(
-      'focusout',
-      (event) => {
-        if (event.relatedTarget && focusRoot.contains(event.relatedTarget)) {
-          return;
-        }
-        state.focusHold = false;
-        playRequested = false;
-        if (isVisible) {
-          start();
-        }
-      },
-      { signal },
-    );
-
-    document.addEventListener(
-      'visibilitychange',
-      () => {
-        if (document.hidden) {
-          stopAutoSlide();
-        } else if (isVisible) {
-          start();
-        }
-      },
-      { signal },
-    );
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        isVisible = entries[0].isIntersecting;
-        if (isVisible) {
-          start();
-        } else {
-          stopAutoSlide();
-        }
-      },
-      {
-        threshold: 0.3,
-      },
-    );
-
-    observer.observe(state.viewport);
-    setObserver(observer);
-
-    state.restartAutoSlide = start;
-    start();
   }
 
   /**
-   * Binds keyboard navigation events.
+   * Moves focus to the first slide of the page now shown.
+   *
+   * A slide carries no tabindex in the template, so it gets tabindex -1 the
+   * first time it takes focus here, and the abort removes it again.
+   *
+   * @param {Object} state - The carousel state object.
+   * @param {AbortSignal} signal - Abort signal for the clean-up.
+   */
+  function focusFirstActiveSlide(state, signal) {
+    const slide = getVisibleItems(state)[0];
+    if (!slide) {
+      return;
+    }
+    if (!slide.hasAttribute('tabindex')) {
+      slide.setAttribute('tabindex', '-1');
+      signal.addEventListener(
+        'abort',
+        () => slide.removeAttribute('tabindex'),
+        { once: true },
+      );
+    }
+    // The slides move by transform, so the page must not scroll as well.
+    slide.focus({ preventScroll: true });
+  }
+
+  /**
+   * Binds keyboard navigation events (shared paragraphs_bundles/keyboard).
+   *
+   * The arrow keys of the current orientation move one page (Left and Right
+   * follow the reading direction on right-to-left pages); Home and End go to
+   * the first and last page. Without looping, the ends hold.
+   *
+   * A key pressed with focus inside a slide that the move makes inert would
+   * drop focus to the document body, so focus moves to the first slide of
+   * the new page, as the slideshow and 3D carousel do. Focus on the carousel
+   * region itself, or in a slide still shown, stays where it is.
    *
    * @param {Object} state - The carousel state object.
    * @param {AbortSignal} signal - Abort signal for listeners.
@@ -928,120 +861,108 @@
           return;
         }
 
-        const orientation = state.config.orientation;
-
-        if (
-          (orientation === 'horizontal' && event.key === 'ArrowRight') ||
-          (orientation === 'vertical' && event.key === 'ArrowDown')
-        ) {
-          event.preventDefault();
-          state.announceNext = true;
-          nextSlide(state);
+        const next = keyboard.rovingIndex(
+          event,
+          getTotalPages(state),
+          state.pageIndex,
+          {
+            orientation: state.config.orientation,
+            loop: state.config.looping,
+          },
+        );
+        if (next === null) {
+          return;
         }
-
-        if (
-          (orientation === 'horizontal' && event.key === 'ArrowLeft') ||
-          (orientation === 'vertical' && event.key === 'ArrowUp')
-        ) {
-          event.preventDefault();
-          state.announceNext = true;
-          prevSlide(state);
+        event.preventDefault();
+        const focusedSlide = Array.from(state.items).find((item) =>
+          item.contains(activeElement),
+        );
+        userMove(state, () => {
+          state.pageIndex = next;
+          updateLayout(state);
+        });
+        if (focusedSlide?.inert) {
+          focusFirstActiveSlide(state, signal);
         }
       },
       { signal },
     );
   }
 
-  Drupal.behaviors.paragraphCarouselBundle = {
-    attach(context, settings) {
-      const viewports = once(
-        ONCE_PB_PARAGRAPH_BUNDLE_CAROUSEL_VIEWPORT,
-        PARAGRAPHS_BUNDLES_PB_CAROUSEL_PB_CAROUSEL__VIEWPORT,
-        context,
+  /**
+   * Sets up one carousel.
+   *
+   * @param {HTMLElement} viewport - L3 carousel host element.
+   * @param {AbortSignal} signal - The widget's signal from attachWidgets().
+   */
+  function setup(viewport, signal) {
+    const state = createState(viewport);
+    if (!state) {
+      return;
+    }
+
+    bindAutoplay(state, signal);
+    bindNavigation(state, signal);
+    bindKeyboard(state, signal);
+    bindSwipe(state, signal);
+    bindDots(state, signal);
+
+    const relayout = debounce(
+      () => {
+        updateLayout(state);
+        clampPageIndex(state);
+        createDots(state);
+        updateLayout(state);
+      },
+      200,
+      signal,
+    );
+
+    // The wrapper's size drives the layout, and so do the slides' own sizes:
+    // a late web font or theme stylesheet can resize the slides while the
+    // wrapper keeps its box, which would leave page one off-centre. A layout
+    // pass moves the track, sets wrapper styles and toggles state classes. The
+    // small-screen class can resize slides (max-width in the module CSS and
+    // some Patterns), but it follows the breakpoint query only, so every pass
+    // sets the same value: at most one extra relayout, then the observer is
+    // quiet. The breakpoint query is watched too: orientation and items per
+    // page follow the window width, which can cross the breakpoint while a
+    // fixed-width wrapper keeps its size.
+    const resizeObserver = new ResizeObserver(relayout);
+    resizeObserver.observe(state.wrapper);
+    state.items.forEach((item) => resizeObserver.observe(item));
+    signal.addEventListener('abort', () => resizeObserver.disconnect(), {
+      once: true,
+    });
+    if (state.config.breakpoints > 0) {
+      breakpointQuery(state.config.breakpoints).addEventListener(
+        'change',
+        relayout,
+        { signal },
       );
+    }
 
-      viewports.forEach((viewport) => {
-        const abortController = new AbortController();
-        const { signal } = abortController;
-
-        const state = createState(viewport);
-        if (!state) {
+    let settleTimer = 0;
+    signal.addEventListener('abort', () => clearTimeout(settleTimer), {
+      once: true,
+    });
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (signal.aborted) {
           return;
         }
-
-        let resizeObserver = null;
-        let intersectionObserver = null;
-
-        const stopAutoSlide = () => {
-          if (state.autoSlideTimer) {
-            clearInterval(state.autoSlideTimer);
-            state.autoSlideTimer = null;
-          }
-        };
-
-        const cleanup = () => {
-          abortController.abort();
-          resizeObserver?.disconnect();
-          intersectionObserver?.disconnect();
-          stopAutoSlide();
-        };
-
-        viewportCleanupHandlers.set(viewport, cleanup);
-
-        bindAutoSlide(
-          state,
-          signal,
-          (observer) => {
-            intersectionObserver = observer;
-          },
-          stopAutoSlide,
-        );
-        bindNavigation(state, signal, stopAutoSlide);
-        bindKeyboard(state, signal);
-        bindTouch(state, signal);
-        bindDots(state, signal);
-
-        const debouncedResize = debounce(() => {
+        updateLayout(state);
+        createDots(state);
+        settleTimer = setTimeout(() => {
           updateLayout(state);
-          clampPageIndex(state);
-          createDots(state);
-          updateLayout(state);
-        }, 200);
-
-        if ('ResizeObserver' in window && state.wrapper) {
-          resizeObserver = new ResizeObserver(() => updateLayout(state));
-          resizeObserver.observe(state.wrapper);
-        }
-
-        window.addEventListener('resize', debouncedResize, { signal });
-
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            updateLayout(state);
-            createDots(state);
-            setTimeout(() => {
-              updateLayout(state);
-            }, 100);
-          });
-        });
+        }, 100);
       });
-    },
+    });
+  }
 
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-
-      once
-        .remove(
-          ONCE_PB_PARAGRAPH_BUNDLE_CAROUSEL_VIEWPORT,
-          PARAGRAPHS_BUNDLES_PB_CAROUSEL_PB_CAROUSEL__VIEWPORT,
-          context,
-        )
-        .forEach((viewport) => {
-          viewportCleanupHandlers.get(viewport)?.();
-          viewportCleanupHandlers.delete(viewport);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.paragraphCarouselBundle = attachWidgets({
+    onceId: ONCE_PB_PARAGRAPH_BUNDLE_CAROUSEL_VIEWPORT,
+    selector: PARAGRAPHS_BUNDLES_PB_CAROUSEL_PB_CAROUSEL__VIEWPORT,
+    setup,
+  });
+})(Drupal);

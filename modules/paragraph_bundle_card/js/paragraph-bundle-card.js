@@ -3,7 +3,9 @@
  * Paragraph Bundle Card.
  *
  * Adds pb-u-image-top when the right column holds an image section and the
- * left does not (mobile image-first stacking).
+ * left does not (mobile image-first stacking). Built on the Paragraphs Bundles
+ * shared base: attachWidgets() owns the lifecycle, and the class is removed
+ * when a grid is detached.
  *
  * Filename:     paragraph-bundle-card.js
  * Website:      https://www.flashwebcenter.com
@@ -13,7 +15,9 @@
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
+
   const PARAGRAPHS_BUNDLES = 'paragraphs-bundles';
   const PB_CARD = 'pb-card';
   const PB_CARD_TWO_COLUMNS = 'pb-card-two-columns';
@@ -83,36 +87,19 @@
   /**
    * @type {Drupal~behavior}
    */
-  Drupal.behaviors.paragraphBundleCard = {
-    attach(context, settings) {
-      once(
-        ONCE_PB_PARAGRAPH_BUNDLE_CARD_IMAGE_TOP,
-        PARAGRAPHS_BUNDLES_PB_CARD_PB_CARD_TWO_COLUMNS_PB_CARD_TWO_COLUMNS,
-        context,
-      ).forEach((grid) => {
-        applyImageTop(grid);
-      });
-    },
-
-    /**
-     * @param {Document|HTMLElement} context
-     * @param {object} settings
-     * @param {string} trigger
-     */
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-
-      once
-        .remove(
-          ONCE_PB_PARAGRAPH_BUNDLE_CARD_IMAGE_TOP,
-          PARAGRAPHS_BUNDLES_PB_CARD_PB_CARD_TWO_COLUMNS_PB_CARD_TWO_COLUMNS,
-          context,
-        )
-        .forEach((grid) => {
+  Drupal.behaviors.paragraphBundleCard = attachWidgets({
+    onceId: ONCE_PB_PARAGRAPH_BUNDLE_CARD_IMAGE_TOP,
+    selector:
+      PARAGRAPHS_BUNDLES_PB_CARD_PB_CARD_TWO_COLUMNS_PB_CARD_TWO_COLUMNS,
+    setup(grid, signal) {
+      applyImageTop(grid);
+      signal.addEventListener(
+        'abort',
+        () => {
           grid.classList.remove(PB_U_IMAGE_TOP);
-        });
+        },
+        { once: true },
+      );
     },
-  };
-})(Drupal, once);
+  });
+})(Drupal);

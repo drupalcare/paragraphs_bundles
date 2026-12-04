@@ -14,3 +14,9 @@ pictures:
     style: pb_original_size
     responsive: false
     view_mode: pb_media_original_size
+# Loaded before the script. The 3D flip box library turns every card the
+# switch turns through PB's toggle buttons.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraphs_bundles/motion
+  - paragraph_bundle_3d_flip_box/paragraph-bundle-3d-flip-box

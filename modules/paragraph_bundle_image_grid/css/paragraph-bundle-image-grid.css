@@ -222,6 +222,7 @@
 }
 
 .paragraphs-bundles.pb-image-grid .pb-grid__lightbox[aria-hidden="false"] {
+  display: flex;
   animation-name: pb-image-grid-fade-in;
   animation-duration: var(--pb-transition-duration, 300ms);
 }

@@ -6,7 +6,8 @@ paragraph-bundle-parallax:
     js/paragraph-bundle-parallax.js: {}
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/motion
 
 paragraph-bundle-parallax__all:
   css:

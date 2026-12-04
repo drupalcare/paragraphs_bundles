@@ -2,6 +2,13 @@
  * @file
  * Paragraph Bundle Layout - column toggles, expand, sticky.
  *
+ * Built on the Paragraphs Bundles shared base: attachWidgets() owns the
+ * once() ids and the per-root lifecycle of the three widgets (column marker,
+ * column toggles, sticky fix), and focus.moveFocusOutOfClosingRegion() keeps
+ * focus on a column's toggle when the column that holds it collapses. The
+ * collapse is sideways (grid-template-columns), so pb-collapse, which animates
+ * height, does not apply.
+ *
  * Filename:     paragraph-bundle-layout.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
@@ -10,14 +17,15 @@
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, focus } = Drupal.paragraphsBundles;
+
   const PARAGRAPHS_BUNDLES = 'paragraphs-bundles';
   const PB_LAYOUT = 'pb-layout';
   const PB_TWO_COLUMNS = 'pb-two-columns';
   const PB_THREE_COLUMNS = 'pb-three-columns';
   const PB_LAYOUT_COL__TOOLBAR = 'pb-layout-col__toolbar';
   const PB_LAYOUT_COL__CONTENT = 'pb-layout-col__content';
-  const PB_LAYOUT_COL__TOGGLE = 'pb-layout-col__toggle';
   const PB_IS_COLLAPSED = 'pb-is-collapsed';
   const PB_IS_STICKY = 'pb-is-sticky';
 
@@ -60,9 +68,6 @@
 
   /** @type {readonly string[]} */
   const COL_ORDER = ['left', 'right', 'middle'];
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const gridAbortControllers = new WeakMap();
 
   /**
    * @param {string} token
@@ -261,6 +266,11 @@
     // The button keeps one fixed name ("Left column") from the template;
     // aria-expanded alone carries the state, so it is never spoken twice.
     const collapsed = isCollapsed(col);
+    if (collapsed) {
+      // An inert region drops the focus it holds to the body; hand it to the
+      // column's toggle first.
+      focus.moveFocusOutOfClosingRegion(content, toggleButton);
+    }
     toggleButton.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
     content.setAttribute('aria-hidden', collapsed ? 'true' : 'false');
     content.inert = collapsed;
@@ -330,8 +340,10 @@
 
   /**
    * @param {HTMLElement} grid
+   * @param {AbortSignal} signal
+   *   The grid's signal from attachWidgets(); aborted on unload.
    */
-  const initToggles = (grid) => {
+  const initToggles = (grid, signal) => {
     const iconStyle = grid.getAttribute('data-col-icon-style') || 'chevron';
     const iconPos = grid.getAttribute('data-col-icon-position') || 'edge';
     const anim = grid.getAttribute('data-col-anim') || 'slide';
@@ -346,10 +358,6 @@
     if (!toolbar) {
       return;
     }
-
-    const abortController = new AbortController();
-    const { signal } = abortController;
-    gridAbortControllers.set(grid, abortController);
 
     const ratios = parseRatios(grid);
     let mq = null;
@@ -478,58 +486,43 @@
     }
   };
 
+  /**
+   * @param {HTMLElement} column
+   */
+  const markMultiple = (column) => {
+    const contentEl = column.querySelector(PB_LAYOUT_COLUMN_OWNED_CONTENT);
+    const target = contentEl ?? column;
+    if (target.children.length > 1) {
+      column.classList.add('pb-has-multiple');
+    }
+  };
+
+  // Attached in this order: column markers, column toggles, sticky fix.
+  const widgets = [
+    attachWidgets({
+      onceId: ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_COLUMN,
+      selector: LAYOUT_COLUMN_SELECTOR,
+      setup: markMultiple,
+    }),
+    attachWidgets({
+      onceId: ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_GRID,
+      selector: LAYOUT_GRID_SELECTOR,
+      setup: initToggles,
+    }),
+    attachWidgets({
+      onceId: ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_STICKY,
+      selector: LAYOUT_STICKY_SELECTOR,
+      setup: fixStickyAncestors,
+    }),
+  ];
+
   Drupal.behaviors.paragraphBundleLayout = {
-    attach(context) {
-      once(
-        ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_COLUMN,
-        LAYOUT_COLUMN_SELECTOR,
-        context,
-      ).forEach((element) => {
-        const contentEl = element.querySelector(PB_LAYOUT_COLUMN_OWNED_CONTENT);
-        const target = contentEl ?? element;
-        if (target.children.length > 1) {
-          element.classList.add('pb-has-multiple');
-        }
-      });
-
-      once(
-        ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_GRID,
-        LAYOUT_GRID_SELECTOR,
-        context,
-      ).forEach(initToggles);
-
-      once(
-        ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_STICKY,
-        LAYOUT_STICKY_SELECTOR,
-        context,
-      ).forEach(fixStickyAncestors);
+    attach(context, settings) {
+      widgets.forEach((widget) => widget.attach(context, settings));
     },
 
     detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-
-      once.remove(
-        ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_COLUMN,
-        LAYOUT_COLUMN_SELECTOR,
-        context,
-      );
-      once
-        .remove(
-          ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_GRID,
-          LAYOUT_GRID_SELECTOR,
-          context,
-        )
-        .forEach((grid) => {
-          gridAbortControllers.get(grid)?.abort();
-          gridAbortControllers.delete(grid);
-        });
-      once.remove(
-        ONCE_PB_PARAGRAPH_BUNDLE_LAYOUT_STICKY,
-        LAYOUT_STICKY_SELECTOR,
-        context,
-      );
+      widgets.forEach((widget) => widget.detach(context, settings, trigger));
     },
   };
-})(Drupal, once);
+})(Drupal);

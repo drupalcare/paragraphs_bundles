@@ -6,4 +6,5 @@ paragraph-bundle-3d-flip-box:
     js/paragraph-bundle-3d-flip-box.js: { }
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/focus

@@ -4,8 +4,8 @@
  *
  * Whatever the editor can set on the bundle (colors, padding, border, radius)
  * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The photo is placed from the sections element, so PB's inline height on the
- * pane never touches it.
+ * The photo is placed from the sections element, so the height PB's collapse
+ * sets on the pane never clips it.
  */
 
 :where(.pb-pattern--accordion-stage > .pb-ui-inner) {
@@ -158,7 +158,8 @@
   line-height: 1.6;
 }
 
-/* PB's slide script writes padding-bottom: 0 inline on the pane. */
+/* The pane has no vertical padding (a closed pane is 0 tall), so the space
+   under the words comes from the last child. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-accordion__pane > :last-child {
   margin-block-end: var(--pb-px24);
 }

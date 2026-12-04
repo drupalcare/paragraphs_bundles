@@ -38,17 +38,20 @@ final class PatternHooks {
     $libraries = [];
     foreach ($this->repository->all() as $bundle => $patterns) {
       foreach ($patterns as $name => $pattern) {
-        $library = [
-          'version' => 'VERSION',
-          'dependencies' => ['paragraphs_bundles_patterns/base'],
-        ];
+        $dependencies = ['paragraphs_bundles_patterns/base'];
+        $library = ['version' => 'VERSION'];
         foreach ($pattern['css'] as $file) {
           $library['css']['theme'][$file] = [];
         }
         foreach ($pattern['js'] as $file) {
           $library['js'][$file] = [];
-          $library['dependencies'] = ['paragraphs_bundles_patterns/base', 'core/drupal', 'core/once'];
         }
+        if ($pattern['js'] !== []) {
+          // Merged, never replaced: the script also needs what pattern.yml
+          // declares, which the repository has already checked.
+          $dependencies = [...$dependencies, 'core/drupal', 'core/once', ...$this->repository->dependencies($pattern)];
+        }
+        $library['dependencies'] = array_values(array_unique($dependencies));
         $libraries['pattern.' . $bundle . '.' . $name] = $library;
       }
     }

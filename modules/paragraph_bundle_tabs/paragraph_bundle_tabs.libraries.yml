@@ -6,4 +6,6 @@ paragraph-bundle-tabs:
     js/paragraph-bundle-tabs.js: { }
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget
+    - paragraphs_bundles/motion
+    - paragraphs_bundles/keyboard

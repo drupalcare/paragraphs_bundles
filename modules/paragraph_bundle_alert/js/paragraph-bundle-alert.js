@@ -4,6 +4,9 @@
  *
  * Supports: close button, countdown auto-close, date-range auto-hide,
  * and "don't show again today/session" via localStorage/sessionStorage.
+ * Built on the Paragraphs Bundles shared base: attachWidgets() owns the
+ * lifecycle and focus moves focus out of an alert that closes. A closed alert
+ * is inert, which takes everything inside it out of the Tab order.
  *
  * Filename:     paragraph-bundle-alert.js
  * Website:      https://www.flashwebcenter.com
@@ -13,11 +16,12 @@
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, focus } = Drupal.paragraphsBundles;
+
   const PARAGRAPHS_BUNDLES = 'paragraphs-bundles';
   const PB_ALERT = 'pb-alert';
   const PB_ALERT__CLOSE = 'pb-alert__close';
-  const PB_ALERT__CONTENT = 'pb-alert__content';
   const PB_ALERT__PAUSE_ICON = 'pb-alert__pause-icon';
   const PB_ALERT__PLAY_ICON = 'pb-alert__play-icon';
   const PB_IS_CLOSED = 'pb-is-closed';
@@ -25,13 +29,8 @@
   const PARAGRAPHS_BUNDLES_PB_ALERT = `.${PARAGRAPHS_BUNDLES}.${PB_ALERT}`;
 
   const PB_ALERT_OWNED_CLOSE = `:scope > .pb-ui-inner .${PB_ALERT__CLOSE}`;
-  const PB_ALERT_OWNED_CONTENT = `:scope > .pb-ui-inner > .pb-content__full.${PB_ALERT__CONTENT}`;
   const PB_ALERT_OWNED_COUNTDOWN_LABEL = `:scope [data-pb-countdown-label]`;
   const PB_ALERT_OWNED_COUNTDOWN_PAUSE = `:scope [data-pb-countdown-pause]`;
-
-  const FOCUSABLE_SELECTOR =
-    'a[href], button, input, textarea, select, [tabindex]:not([tabindex="-1"])';
-  const DATA_PB_ALERT_TABINDEX = 'data-pb-alert-tabindex';
 
   const STORAGE_KEY_PREFIX = 'pb-alert-closed-';
 
@@ -39,9 +38,6 @@
   const COUNTDOWN_WARNING_SECONDS = 10;
 
   const ONCE_PB_PARAGRAPH_BUNDLE_ALERT = 'pb-paragraph-bundle-alert';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const alertAbortControllers = new WeakMap();
 
   /** @type {WeakMap<HTMLElement, number[]>} */
   const alertTimeoutIds = new WeakMap();
@@ -135,69 +131,44 @@
   };
 
   /**
-   * @param {NodeListOf<Element>|Element[]} focusableElements
-   * @param {boolean} enabled
-   */
-  const updateTabindex = (focusableElements, enabled) => {
-    focusableElements.forEach((el) => {
-      if (!(el instanceof HTMLElement)) {
-        return;
-      }
-
-      if (!enabled) {
-        if (!el.hasAttribute(DATA_PB_ALERT_TABINDEX)) {
-          el.setAttribute(
-            DATA_PB_ALERT_TABINDEX,
-            el.getAttribute('tabindex') ?? '',
-          );
-        }
-        el.setAttribute('tabindex', '-1');
-        return;
-      }
-
-      if (!el.hasAttribute(DATA_PB_ALERT_TABINDEX)) {
-        return;
-      }
-
-      const originalTabindex = el.getAttribute(DATA_PB_ALERT_TABINDEX);
-      if (originalTabindex) {
-        el.setAttribute('tabindex', originalTabindex);
-      } else {
-        el.removeAttribute('tabindex');
-      }
-      el.removeAttribute(DATA_PB_ALERT_TABINDEX);
-    });
-  };
-
-  /**
    * @param {HTMLElement} alertBox
    * @param {HTMLButtonElement|null} closeButton
-   * @param {NodeListOf<Element>} focusableElements
    * @param {boolean} announce
    */
-  const closeAlert = (
-    alertBox,
-    closeButton,
-    focusableElements,
-    announce = false,
-  ) => {
+  const closeAlert = (alertBox, closeButton, announce = false) => {
     clearAlertTimeouts(alertBox);
 
     // WCAG 2.4.3: move focus OUT before the subtree goes inert. If focus is on
     // the close button or the pause button when the alert closes — by click or
     // by countdown — marking the container inert drops focus to <body>, losing
-    // the user's place in the document entirely. The paragraph wrapper is the
-    // nearest stable ancestor that survives, so park focus there.
+    // the user's place in the document entirely. The control that closed the
+    // alert is inside it, so per the WAI-ARIA APG dialog pattern ("the invoking
+    // element no longer exists ... focus is set on another element that
+    // provides logical work flow",
+    // https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) focus goes to the
+    // place the alert held: its parent element, which is outside the closing
+    // region by definition. (The alert box itself carries the `paragraph`
+    // class, so closest('.paragraph') would return the closing region.) When
+    // the alert sits directly in <body>, focus goes to the main landmark, the
+    // start of the page's content; with no main landmark, to <body> itself,
+    // which is still a defined place rather than a lost focus. A tabindex
+    // added here is removed when focus leaves, so the anchor does not stay
+    // focusable by click.
     if (alertBox.contains(document.activeElement)) {
-      const anchor = alertBox.closest('.paragraph') ?? alertBox.parentElement;
-      if (anchor instanceof HTMLElement) {
-        if (!anchor.hasAttribute('tabindex')) {
-          anchor.setAttribute('tabindex', '-1');
-        }
-        anchor.focus({ preventScroll: true });
-      } else if (document.activeElement instanceof HTMLElement) {
-        document.activeElement.blur();
+      const parent = alertBox.parentElement;
+      const anchor =
+        parent instanceof HTMLElement && parent !== document.body
+          ? parent
+          : document.querySelector('main, [role="main"]') || document.body;
+      if (!anchor.hasAttribute('tabindex')) {
+        anchor.setAttribute('tabindex', '-1');
+        anchor.addEventListener(
+          'blur',
+          () => anchor.removeAttribute('tabindex'),
+          { once: true },
+        );
       }
+      focus.moveFocusOutOfClosingRegion(alertBox, anchor);
     }
 
     alertBox.classList.add(PB_IS_CLOSED);
@@ -208,8 +179,7 @@
     // reached again, and advertising a collapsed disclosure would describe an
     // affordance that does not exist (WCAG 4.1.2). See the matching note in
     // paragraph--alert-bundle.html.twig.
-    updateTabindex(focusableElements, false);
-    if (announce && typeof Drupal.announce === 'function') {
+    if (announce) {
       Drupal.announce(Drupal.t('Alert dismissed'), 'polite');
     }
   };
@@ -220,24 +190,23 @@
    */
   const initAlert = (alertBox, signal) => {
     const closeButton = alertBox.querySelector(PB_ALERT_OWNED_CLOSE);
-    const paragraphContent = alertBox.querySelector(PB_ALERT_OWNED_CONTENT);
-    const focusableElements = paragraphContent
-      ? paragraphContent.querySelectorAll(FOCUSABLE_SELECTOR)
-      : [];
+
+    // Countdown and date-range timers are not listeners; clear them on unload.
+    signal.addEventListener('abort', () => clearAlertTimeouts(alertBox), {
+      once: true,
+    });
 
     if (isClosedByPersist(alertBox)) {
-      closeAlert(alertBox, closeButton, focusableElements);
+      closeAlert(alertBox, closeButton);
       return;
     }
 
     if (alertBox.classList.contains(PB_IS_CLOSED)) {
       alertBox.setAttribute('aria-hidden', 'true');
       alertBox.inert = true;
-      updateTabindex(focusableElements, false);
     } else {
       alertBox.removeAttribute('aria-hidden');
       alertBox.inert = false;
-      updateTabindex(focusableElements, true);
     }
 
     const dismissalType =
@@ -253,7 +222,7 @@
           }
           const nowSec = Math.floor(Date.now() / 1000);
           if (nowSec >= endTs) {
-            closeAlert(alertBox, closeButton, focusableElements);
+            closeAlert(alertBox, closeButton);
             return;
           }
           const delaySec = Math.min(endTs - nowSec, 30);
@@ -265,8 +234,6 @@
 
     let countdownSeconds =
       parseInt(alertBox.getAttribute('data-countdown-seconds'), 10) || 0;
-    const showCountdownLabel =
-      alertBox.getAttribute('data-show-countdown-label') === '1';
     const countdownLabelEl = alertBox.querySelector(
       PB_ALERT_OWNED_COUNTDOWN_LABEL,
     );
@@ -321,8 +288,7 @@
         // goes, and only when the countdown was long enough to need it.
         if (
           remaining === COUNTDOWN_WARNING_SECONDS &&
-          countdownSeconds > COUNTDOWN_WARNING_SECONDS &&
-          typeof Drupal.announce === 'function'
+          countdownSeconds > COUNTDOWN_WARNING_SECONDS
         ) {
           Drupal.announce(
             Drupal.t('This alert closes in @count seconds.', {
@@ -332,7 +298,7 @@
           );
         }
         if (remaining <= 0) {
-          closeAlert(alertBox, closeButton, focusableElements);
+          closeAlert(alertBox, closeButton);
           return;
         }
         scheduleTimeout(alertBox, 1000, tick);
@@ -364,14 +330,12 @@
           () => {
             manuallyPaused = !manuallyPaused;
             syncPauseButton();
-            if (typeof Drupal.announce === 'function') {
-              Drupal.announce(
-                manuallyPaused
-                  ? Drupal.t('Countdown paused')
-                  : Drupal.t('Countdown resumed'),
-                'polite',
-              );
-            }
+            Drupal.announce(
+              manuallyPaused
+                ? Drupal.t('Countdown paused')
+                : Drupal.t('Countdown resumed'),
+              'polite',
+            );
           },
           { signal },
         );
@@ -420,7 +384,7 @@
         'click',
         () => {
           setClosedPersist(alertBox);
-          closeAlert(alertBox, closeButton, focusableElements, true);
+          closeAlert(alertBox, closeButton, true);
         },
         { signal },
       );
@@ -428,45 +392,13 @@
   };
 
   /**
+   * Drupal behavior for the alert bundle.
+   *
    * @type {Drupal~behavior}
    */
-  Drupal.behaviors.paragraphBundleAlert = {
-    attach(context, settings) {
-      once(
-        ONCE_PB_PARAGRAPH_BUNDLE_ALERT,
-        PARAGRAPHS_BUNDLES_PB_ALERT,
-        context,
-      ).forEach((alertBox) => {
-        const abortController = new AbortController();
-        alertAbortControllers.set(alertBox, abortController);
-        initAlert(alertBox, abortController.signal);
-      });
-    },
-
-    /**
-     * @param {Document|HTMLElement} context
-     * @param {object} settings
-     * @param {string} trigger
-     */
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-
-      once
-        .remove(
-          ONCE_PB_PARAGRAPH_BUNDLE_ALERT,
-          PARAGRAPHS_BUNDLES_PB_ALERT,
-          context,
-        )
-        .forEach((alertBox) => {
-          const abortController = alertAbortControllers.get(alertBox);
-          if (abortController) {
-            abortController.abort();
-            alertAbortControllers.delete(alertBox);
-          }
-          clearAlertTimeouts(alertBox);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.paragraphBundleAlert = attachWidgets({
+    onceId: ONCE_PB_PARAGRAPH_BUNDLE_ALERT,
+    selector: PARAGRAPHS_BUNDLES_PB_ALERT,
+    setup: initAlert,
+  });
+})(Drupal);

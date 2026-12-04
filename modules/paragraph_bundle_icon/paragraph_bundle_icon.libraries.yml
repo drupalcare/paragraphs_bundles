@@ -6,7 +6,7 @@ paragraph-bundle-icon:
     js/paragraph-bundle-icon.js: { }
   dependencies:
     - core/drupal
-    - core/once
+    - paragraphs_bundles/widget
 
 paragraph-bundle-icon-outlined:
   css:

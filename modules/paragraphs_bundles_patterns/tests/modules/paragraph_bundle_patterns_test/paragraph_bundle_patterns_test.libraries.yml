@@ -1,0 +1,6 @@
+# The bundle library a fixture Pattern declares. It ships no asset: the test
+# only checks that the Pattern library depends on it once this module is on.
+paragraph-bundle-patterns-test:
+  version: VERSION
+  dependencies:
+    - core/drupal

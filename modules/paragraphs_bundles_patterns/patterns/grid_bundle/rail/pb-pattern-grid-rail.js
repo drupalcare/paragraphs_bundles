@@ -9,14 +9,18 @@
  * cards turn as PB's default.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
+
   /**
    * Holds PB's pointer and focus sources back from a card's flip state.
    *
    * @param {HTMLElement} root
    *   The Pattern's root.
+   * @param {AbortSignal} signal
+   *   Removes the listeners when aborted.
    */
-  function holdClickOnly(root) {
+  function holdClickOnly(root, signal) {
     const stopForScene = (event) => {
       if (
         event.target instanceof Element &&
@@ -33,10 +37,11 @@
         event.stopPropagation();
       }
     };
-    root.addEventListener('pointerenter', stopForScene, true);
-    root.addEventListener('pointerleave', stopForScene, true);
-    root.addEventListener('focusin', stopForFaces, true);
-    root.addEventListener('focusout', stopForFaces, true);
+    const options = { capture: true, signal };
+    root.addEventListener('pointerenter', stopForScene, options);
+    root.addEventListener('pointerleave', stopForScene, options);
+    root.addEventListener('focusin', stopForFaces, options);
+    root.addEventListener('focusout', stopForFaces, options);
   }
 
   /**
@@ -44,8 +49,10 @@
    *
    * @param {HTMLElement} strip
    *   The `.pb-grid__wrapper` element.
+   * @param {AbortSignal} signal
+   *   Removes the bar, its listeners and its observer when aborted.
    */
-  function addBar(strip) {
+  function addBar(strip, signal) {
     const cards = strip.querySelectorAll(':scope > .pb-3d-flip-box');
     if (!cards.length) {
       return;
@@ -106,52 +113,67 @@
       const rtl = getComputedStyle(strip).direction === 'rtl';
       strip.scrollBy({
         left: stepSize() * direction * (rtl ? -1 : 1),
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'auto'
-          : 'smooth',
+        behavior: motion.reducedMotion() ? 'auto' : 'smooth',
       });
     };
-    prev.addEventListener('click', () => move(-1));
-    next.addEventListener('click', () => move(1));
-    strip.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(strip);
+    prev.addEventListener('click', () => move(-1), { signal });
+    next.addEventListener('click', () => move(1), { signal });
+    strip.addEventListener('scroll', update, { passive: true, signal });
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(strip);
 
     // Touch swipe: the row is overflow hidden, so it does not pan by itself.
     // CSS turns snapping off while the finger moves it.
     let start = null;
-    strip.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'touch') {
-        start = { x: event.clientX, left: strip.scrollLeft };
-      }
-    });
-    strip.addEventListener('pointermove', (event) => {
-      if (start) {
-        strip.classList.add('pb-pattern-rail--moving');
-        strip.scrollLeft = start.left + (start.x - event.clientX);
-      }
-    });
+    strip.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'touch') {
+          start = { x: event.clientX, left: strip.scrollLeft };
+        }
+      },
+      { signal },
+    );
+    strip.addEventListener(
+      'pointermove',
+      (event) => {
+        if (start) {
+          strip.classList.add('pb-pattern-rail--moving');
+          strip.scrollLeft = start.left + (start.x - event.clientX);
+        }
+      },
+      { signal },
+    );
     const end = () => {
       if (start) {
         start = null;
         strip.classList.remove('pb-pattern-rail--moving');
       }
     };
-    strip.addEventListener('pointerup', end);
-    strip.addEventListener('pointercancel', end);
+    strip.addEventListener('pointerup', end, { signal });
+    strip.addEventListener('pointercancel', end, { signal });
+
+    signal.addEventListener(
+      'abort',
+      () => {
+        resizeObserver.disconnect();
+        strip.classList.remove('pb-pattern-rail--moving');
+        bar.remove();
+      },
+      { once: true },
+    );
     update();
   }
 
-  Drupal.behaviors.pbPatternGridRail = {
-    attach(context) {
-      once('pb-pattern-grid-rail', '.pb-pattern--grid-rail', context).forEach(
-        (root) => {
-          holdClickOnly(root);
-          const strip = root.querySelector('.pb-grid__wrapper');
-          if (strip) {
-            addBar(strip);
-          }
-        },
-      );
+  Drupal.behaviors.pbPatternGridRail = attachWidgets({
+    onceId: 'pb-pattern-grid-rail',
+    selector: '.pb-pattern--grid-rail',
+    setup(root, signal) {
+      holdClickOnly(root, signal);
+      const strip = root.querySelector('.pb-grid__wrapper');
+      if (strip) {
+        addBar(strip, signal);
+      }
     },
-  };
-})(Drupal, once);
+  });
+})(Drupal);

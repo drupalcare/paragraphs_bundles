@@ -22,6 +22,7 @@
  */
 
 ((Drupal, once) => {
+  const { motion } = Drupal.paragraphsBundles;
   const PREFIX = 'pb-digits';
 
   // A leaving digit is removed when its animation ends, or after this long if
@@ -84,7 +85,6 @@
    */
   Drupal.behaviors.pbRollingDigits = {
     attach(context) {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
       once('pb-digits', '[data-pb-digits]', context).forEach((source) => {
         const box = document.createElement('span');
         box.className = source.className;
@@ -102,7 +102,7 @@
           }
           const rising = Number(value) > Number(previous);
           box.classList.toggle(`${PREFIX}--rising`, rising);
-          render(box, value, previous !== '' && !reduce.matches);
+          render(box, value, previous !== '' && !motion.reducedMotion());
           previous = value;
         }).observe(source, {
           childList: true,

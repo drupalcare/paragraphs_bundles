@@ -81,6 +81,17 @@ final class PbDisplayClassResolverTest extends TestCase {
           'value-pb_display_hero',
         ],
       ],
+      // Margin belongs to the outer `.pb-modal` wrapper, beside the trigger.
+      'modal drops margin' => [
+        'modal_bundle',
+        [
+          'value-pb_display_width',
+          'value-pb_display_border',
+          'value-pb_display_border_radius',
+          'value-pb_display_padding',
+          'value-pb_display_shadow',
+        ],
+      ],
       'image background takes width and padding only' => [
         'image_background_bundle',
         ['value-pb_display_width', 'value-pb_display_padding'],

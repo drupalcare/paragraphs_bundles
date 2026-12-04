@@ -2,17 +2,22 @@
  * @file
  * Pattern Orbit dock: total slide count and the ring around Pause.
  *
- * PB's 3D carousel has no slide-changed event and restarts its timer on every
- * manual move. The script reads PB's own state and never writes it: the ring's
- * fill is a CSS animation, and the class restarts it when the active slide
- * changes. PB's script is untouched.
+ * The script reads PB's own state and never writes it: the ring's fill is a
+ * CSS animation, and the class restarts it in step with PB's timer. PB's 3D
+ * carousel fires pb:slidechange on the ring for every slide shown (timer
+ * ticks and visitor moves) and pb:timerrestart each time its rotation timer
+ * starts (after a move, on Play, when the ring comes back into view or the
+ * tab is shown again), both from js/pb-autoplay.js. The fill restarts on
+ * either.
+ *
+ * Runs after PB's 3D carousel: pattern.yml declares its library, so its
+ * behavior is attached first in the same pass.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-((Drupal, once) => {
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
 
   /**
    * Restarts the CSS animation that draws the ring.
@@ -31,15 +36,14 @@
    *
    * @param {HTMLElement} root
    *   The pattern root.
+   * @param {AbortSignal} signal
+   *   Stops listening when aborted.
    */
-  const wire = (root) => {
+  const setup = (root, signal) => {
     const ring = root.querySelector('.pb-3d-carousel__ring');
     if (!ring) {
       return;
     }
-    const controller = new AbortController();
-    controllers.set(root, controller);
-    const { signal } = controller;
 
     const slides = ring.querySelectorAll(':scope > .pb-3d-carousel__slide');
     const number = root.querySelector('.pb-slideshow__number');
@@ -52,17 +56,14 @@
       `${Number.parseInt(ring.dataset.rotationDelay, 10) || 0}ms`,
     );
 
-    const observer = new MutationObserver((records) => {
-      if (records.some((record) => record.target.parentElement === ring)) {
+    const onRingEvent = (event) => {
+      // A carousel nested in a slide reports on its own ring.
+      if (event.target === ring) {
         restartRing(root);
       }
-    });
-    observer.observe(ring, {
-      attributes: true,
-      attributeFilter: ['class'],
-      subtree: true,
-    });
-    signal.addEventListener('abort', () => observer.disconnect());
+    };
+    ring.addEventListener('pb:slidechange', onRingEvent, { signal });
+    ring.addEventListener('pb:timerrestart', onRingEvent, { signal });
     restartRing(root);
 
     // Matches PB's own visibility test for the ring (20 percent).
@@ -72,7 +73,6 @@
       { threshold: 0.2 },
     );
     io.observe(ring);
-    signal.addEventListener('abort', () => io.disconnect());
 
     document.addEventListener(
       'visibilitychange',
@@ -80,33 +80,21 @@
       { signal },
     );
 
-    signal.addEventListener('abort', () => {
-      root.classList.remove('pb-pattern-is-running', 'pb-pattern-is-held');
-    });
+    signal.addEventListener(
+      'abort',
+      () => {
+        io.disconnect();
+        root.classList.remove('pb-pattern-is-running', 'pb-pattern-is-held');
+        root.style.removeProperty('--pb-pattern-time');
+        number?.removeAttribute('data-pb-pattern-total');
+      },
+      { once: true },
+    );
   };
 
-  Drupal.behaviors.pbPattern3dCarouselOrbitDock = {
-    attach(context) {
-      once(
-        'pb-pattern-3d-carousel-orbit-dock',
-        '.pb-pattern--3d-carousel-orbit-dock',
-        context,
-      ).forEach(wire);
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once
-        .remove(
-          'pb-pattern-3d-carousel-orbit-dock',
-          '.pb-pattern--3d-carousel-orbit-dock',
-          context,
-        )
-        .forEach((root) => {
-          controllers.get(root)?.abort();
-          controllers.delete(root);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPattern3dCarouselOrbitDock = attachWidgets({
+    onceId: 'pb-pattern-3d-carousel-orbit-dock',
+    selector: '.pb-pattern--3d-carousel-orbit-dock',
+    setup,
+  });
+})(Drupal);

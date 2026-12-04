@@ -19,3 +19,8 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
+# Loaded before the script. The 3D carousel library builds the ring and, for
+# a script that listens, fires pb:slidechange and pb:timerrestart on it.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraph_bundle_3d_carousel/paragraph-bundle-3d-carousel

@@ -5,6 +5,11 @@
  * Parallax scrolling with breakpoint gating, reduced-motion respect, and
  * scroll-reveal visibility on section text.
  *
+ * The lifecycle comes from Drupal.paragraphsBundles.attachWidgets() and the
+ * reduced-motion check from Drupal.paragraphsBundles.motion. The page-wide
+ * scroll and resize listeners stay shared: one pair serves every section on
+ * the page, added with the first section and removed with the last.
+ *
  * Filename:     paragraph-bundle-parallax.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
@@ -13,7 +18,9 @@
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
+
   const PARAGRAPHS_BUNDLES = 'paragraphs-bundles';
   const PB_PARALLAX_SECTION = 'pb-parallax-section';
   const PB_PARALLAX__BG = 'pb-parallax__bg';
@@ -25,20 +32,20 @@
 
   const ONCE_PB_PARAGRAPH_BUNDLE_PARALLAX = 'pb-paragraph-bundle-parallax';
 
-  /** @type {Set<HTMLElement>} */
+  const PAGE_LISTENER_OPTIONS = { passive: true };
+
+  /**
+   * The sections that get a JavaScript transform (not `parallax-css`).
+   *
+   * @type {Set<HTMLElement>}
+   */
   const activeSections = new Set();
 
-  /** @type {AbortController|null} */
-  let globalController = null;
+  /** @type {boolean} */
+  let listening = false;
 
   /** @type {boolean} */
   let ticking = false;
-
-  /**
-   * @return {boolean}
-   */
-  const prefersReducedMotion = () =>
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /**
    * @param {HTMLElement} element
@@ -46,7 +53,7 @@
    * @return {boolean}
    */
   const shouldRunParallax = (element) => {
-    if (prefersReducedMotion()) {
+    if (motion.reducedMotion()) {
       return false;
     }
 
@@ -79,22 +86,6 @@
   /**
    * @param {HTMLElement} element
    */
-  const updateVisibility = (element) => {
-    const inner = element.querySelector(PB_PARALLAX_SECTION_OWNED_INNER);
-    if (!(inner instanceof HTMLElement)) {
-      return;
-    }
-
-    if (isInViewport(element)) {
-      inner.classList.add(PB_IS_VISIBLE);
-    } else {
-      inner.classList.remove(PB_IS_VISIBLE);
-    }
-  };
-
-  /**
-   * @param {HTMLElement} element
-   */
   const resetBackgroundStyles = (element) => {
     const bgEl = element.querySelector(`.${PB_PARALLAX__BG}`);
     if (!(bgEl instanceof HTMLElement)) {
@@ -110,12 +101,6 @@
    * @param {HTMLElement} element
    */
   const updateParallax = (element) => {
-    updateVisibility(element);
-
-    if (element.classList.contains(PARALLAX_CSS)) {
-      return;
-    }
-
     if (!shouldRunParallax(element)) {
       resetBackgroundStyles(element);
       return;
@@ -135,7 +120,7 @@
       parseFloat(element.getAttribute('data-parallax-speed') || '') || 0.6;
     const effect = element.getAttribute('data-parallax-effect') || 'translate';
 
-    const scrollPosition = window.pageYOffset;
+    const scrollPosition = window.scrollY;
     const windowHeight = window.innerHeight;
     const elementRect = element.getBoundingClientRect();
     const elementTop = elementRect.top + scrollPosition;
@@ -211,29 +196,33 @@
   };
 
   /**
+   * Adds the page-wide listeners with the first transformed section.
+   *
    * @return {void}
    */
   const ensureGlobalListeners = () => {
-    if (globalController) {
+    if (listening) {
       return;
     }
 
-    globalController = new AbortController();
-    const { signal } = globalController;
-    window.addEventListener('scroll', handleScroll, { passive: true, signal });
-    window.addEventListener('resize', handleScroll, { passive: true, signal });
+    window.addEventListener('scroll', handleScroll, PAGE_LISTENER_OPTIONS);
+    window.addEventListener('resize', handleScroll, PAGE_LISTENER_OPTIONS);
+    listening = true;
   };
 
   /**
+   * Removes the page-wide listeners once no transformed section is left.
+   *
    * @return {void}
    */
   const teardownGlobalListeners = () => {
-    if (activeSections.size > 0) {
+    if (activeSections.size > 0 || !listening) {
       return;
     }
 
-    globalController?.abort();
-    globalController = null;
+    window.removeEventListener('scroll', handleScroll, PAGE_LISTENER_OPTIONS);
+    window.removeEventListener('resize', handleScroll, PAGE_LISTENER_OPTIONS);
+    listening = false;
     ticking = false;
   };
 
@@ -252,46 +241,74 @@
   const unregisterSection = (element) => {
     activeSections.delete(element);
     resetBackgroundStyles(element);
-    const inner = element.querySelector(PB_PARALLAX_SECTION_OWNED_INNER);
-    if (inner instanceof HTMLElement) {
-      inner.classList.remove(PB_IS_VISIBLE);
-    }
     teardownGlobalListeners();
+  };
+
+  /**
+   * Toggles the reveal class on the section text while it is on screen.
+   *
+   * Runs for every section, `parallax-css` ones included, with no scroll math.
+   *
+   * @param {HTMLElement} root
+   *   The section.
+   * @param {AbortSignal} signal
+   *   The section's signal.
+   */
+  const observeVisibility = (root, signal) => {
+    const inner = root.querySelector(PB_PARALLAX_SECTION_OWNED_INNER);
+    if (!(inner instanceof HTMLElement)) {
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        inner.classList.toggle(PB_IS_VISIBLE, entry.isIntersecting);
+      });
+    });
+    observer.observe(root);
+
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect();
+        inner.classList.remove(PB_IS_VISIBLE);
+      },
+      { once: true },
+    );
+  };
+
+  /**
+   * Sets up one parallax section.
+   *
+   * @param {HTMLElement} root
+   *   The section.
+   * @param {AbortSignal} signal
+   *   Aborted when the section is detached.
+   */
+  const setup = (root, signal) => {
+    observeVisibility(root, signal);
+
+    // A parallax-css section is moved by its stylesheet; it never gets a
+    // JavaScript transform.
+    if (root.classList.contains(PARALLAX_CSS)) {
+      return;
+    }
+
+    registerSection(root);
+    // Reduced motion turned on during a visit resets the background at once,
+    // not on the next scroll.
+    motion.onReducedMotionChange(signal, () => updateParallax(root));
+    signal.addEventListener('abort', () => unregisterSection(root), {
+      once: true,
+    });
   };
 
   /**
    * @type {Drupal~behavior}
    */
-  Drupal.behaviors.paragraphBundleParallax = {
-    attach(context) {
-      once(
-        ONCE_PB_PARAGRAPH_BUNDLE_PARALLAX,
-        PARAGRAPHS_BUNDLES_PB_PARALLAX_SECTION,
-        context,
-      ).forEach((element) => {
-        registerSection(element);
-      });
-    },
-
-    /**
-     * @param {Document|HTMLElement} context
-     * @param {object} settings
-     * @param {string} trigger
-     */
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-
-      once
-        .remove(
-          ONCE_PB_PARAGRAPH_BUNDLE_PARALLAX,
-          PARAGRAPHS_BUNDLES_PB_PARALLAX_SECTION,
-          context,
-        )
-        .forEach((element) => {
-          unregisterSection(element);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.paragraphBundleParallax = attachWidgets({
+    onceId: ONCE_PB_PARAGRAPH_BUNDLE_PARALLAX,
+    selector: PARAGRAPHS_BUNDLES_PB_PARALLAX_SECTION,
+    setup,
+  });
+})(Drupal);

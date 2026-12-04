@@ -1,6 +1,4 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Reel for the Image Grid: the story bars in the viewer.
  *
@@ -10,7 +8,8 @@
  * copy's paragraph class says which photo is showing.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
   const SECTION = '.pb-image-grid-section';
 
   /**
@@ -34,14 +33,16 @@
    *
    * @param {HTMLElement} lightbox - PB's viewer.
    * @param {number} total - How many photos there are.
+   * @param {AbortSignal} signal - Removes the line when aborted.
    *
    * @return {function(number): void} Writes the current number.
    */
-  const addCounter = (lightbox, total) => {
+  const addCounter = (lightbox, total, signal) => {
     const counter = document.createElement('p');
     counter.className = 'pb-pattern-counter';
     counter.setAttribute('aria-live', 'polite');
     lightbox.append(counter);
+    signal.addEventListener('abort', () => counter.remove(), { once: true });
     return (index) => {
       counter.textContent =
         index < 0
@@ -99,8 +100,10 @@
    * Sets up one pattern instance.
    *
    * @param {HTMLElement} root - The pattern's outer element.
+   * @param {AbortSignal} signal - Removes the bars, the counter and the
+   *   observer when aborted.
    */
-  const init = (root) => {
+  const setup = (root, signal) => {
     const wrapper = root.querySelector('.pb-image-grid__wrapper');
     const lightbox = wrapper && wrapper.querySelector('.pb-grid__lightbox');
     const content =
@@ -117,7 +120,7 @@
       return;
     }
 
-    const writeCounter = addCounter(lightbox, sections.length);
+    const writeCounter = addCounter(lightbox, sections.length, signal);
 
     const rail = document.createElement('ul');
     rail.className = 'pb-pattern-rail';
@@ -134,16 +137,21 @@
           '@total': sections.length,
         }),
       );
-      button.addEventListener('click', () => {
-        jumpTo(index, content, sections, next, prev);
-      });
+      button.addEventListener(
+        'click',
+        () => {
+          jumpTo(index, content, sections, next, prev);
+        },
+        { signal },
+      );
       item.append(button);
       rail.append(item);
       return button;
     });
     lightbox.append(rail);
+    signal.addEventListener('abort', () => rail.remove(), { once: true });
 
-    new MutationObserver(() => {
+    const observer = new MutationObserver(() => {
       const index = shownIndex(content, sections);
       writeCounter(index);
       buttons.forEach((button, position) => {
@@ -153,19 +161,19 @@
           button.removeAttribute('aria-current');
         }
       });
-    }).observe(content, { childList: true });
+    });
+    observer.observe(content, { childList: true });
+    signal.addEventListener('abort', () => observer.disconnect(), {
+      once: true,
+    });
   };
 
   /**
    * @type {Drupal~behavior}
    */
-  Drupal.behaviors.pbPatternImageGridReel = {
-    attach(context) {
-      once(
-        'pb-pattern-image-grid-reel',
-        '.paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-reel',
-        context,
-      ).forEach(init);
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternImageGridReel = attachWidgets({
+    onceId: 'pb-pattern-image-grid-reel',
+    selector: '.paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-reel',
+    setup,
+  });
+})(Drupal);

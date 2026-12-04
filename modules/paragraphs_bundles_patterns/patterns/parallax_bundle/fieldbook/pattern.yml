@@ -13,3 +13,7 @@ pictures:
     style: pb_original_size
     responsive: false
     view_mode: pb_media_parallax
+# Loaded before the script.
+libraries:
+  - paragraphs_bundles/widget
+  - paragraphs_bundles/motion

@@ -45,6 +45,9 @@ final class PbBundleTitleEscapingTest extends KernelTestBase {
     'paragraphs',
     'field_group',
     'paragraphs_bundles',
+    // Declared dependency of paragraph_bundle_image_grid: it owns the image
+    // field storages, without which the section's view display is skipped.
+    'paragraph_bundle_image',
     'paragraph_bundle_image_grid',
     'paragraph_bundle_3d_flip_box',
     'paragraph_bundle_carousel',

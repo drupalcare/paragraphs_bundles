@@ -2,10 +2,14 @@
  * @file
  * Pattern Figures: numbers count up once.
  *
- * Without this script the tiles still turn and read as plain text.
+ * Without this script the tiles still turn and read as plain text. With
+ * reduced motion on, the numbers show their final value and do not count.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
+  const DURATION_MS = 1400;
+
   /**
    * Finds the number on a title's text node, plain digits only.
    *
@@ -29,71 +33,96 @@
   }
 
   /**
-   * Counts a text node up to its number once.
+   * Sets up one Figures instance.
    *
-   * @param {Text} node
-   *   The text node.
-   * @param {number} value
-   *   The number to reach.
+   * @param {HTMLElement} root
+   *   The Pattern's root.
+   * @param {AbortSignal} signal
+   *   Aborted when the root is detached.
    */
-  function countUp(node, value) {
-    const duration = 1400;
-    let start = 0;
-    const step = (time) => {
-      start = start || time;
-      const progress = Math.min((time - start) / duration, 1);
-      const eased = 1 - (1 - progress) ** 3;
-      node.nodeValue = String(Math.round(value * eased));
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
+  const setup = (root, signal) => {
+    const counters = [];
+    root.querySelectorAll('.pb-3d-flip-box').forEach((card) => {
+      const title = card.querySelector(
+        '.pb-3d-flip-box__front .pb-content__title',
+      );
+      const found = title ? numberNode(title) : null;
+      if (found) {
+        counters.push({ ...found, frame: 0 });
+      }
+    });
+
+    // Puts every number back to its final value and stops its frame loop.
+    const settle = () => {
+      counters.forEach((counter) => {
+        window.cancelAnimationFrame(counter.frame);
+        counter.frame = 0;
+        counter.node.nodeValue = String(counter.value);
+      });
+    };
+
+    const countUp = (counter) => {
+      let start = 0;
+      const step = (time) => {
+        start = start || time;
+        const progress = Math.min((time - start) / DURATION_MS, 1);
+        const eased = 1 - (1 - progress) ** 3;
+        counter.node.nodeValue = String(Math.round(counter.value * eased));
+        counter.frame = progress < 1 ? window.requestAnimationFrame(step) : 0;
+      };
+      counter.node.nodeValue = '0';
+      counter.frame = window.requestAnimationFrame(step);
+    };
+
+    let revealed = false;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          reveal();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    const reveal = () => {
+      if (revealed) {
+        return;
+      }
+      revealed = true;
+      observer.disconnect();
+      root.classList.add('pb-pattern-is-in');
+      if (!motion.reducedMotion()) {
+        counters.forEach(countUp);
       }
     };
-    node.nodeValue = '0';
-    window.requestAnimationFrame(step);
-  }
 
-  Drupal.behaviors.pbPatternGridFigures = {
-    attach(context) {
-      once(
-        'pb-pattern-grid-figures',
-        '.pb-pattern--grid-figures',
-        context,
-      ).forEach((root) => {
-        const reduced = window.matchMedia(
-          '(prefers-reduced-motion: reduce)',
-        ).matches;
-        const counters = [];
-        root.querySelectorAll('.pb-3d-flip-box').forEach((card) => {
-          const title = card.querySelector(
-            '.pb-3d-flip-box__front .pb-content__title',
-          );
-          if (!title) {
-            return;
-          }
-          const found = numberNode(title);
-          if (found && !reduced) {
-            counters.push(found);
-          }
-        });
-        const reveal = () => {
-          root.classList.add('pb-pattern-is-in');
-          counters.forEach(({ node, value }) => countUp(node, value));
-        };
-        if (reduced || !('IntersectionObserver' in window)) {
-          reveal();
-          return;
-        }
-        const observer = new IntersectionObserver(
-          (entries) => {
-            if (entries[0].isIntersecting) {
-              reveal();
-              observer.disconnect();
-            }
-          },
-          { threshold: 0.3 },
-        );
-        observer.observe(root);
-      });
-    },
+    signal.addEventListener(
+      'abort',
+      () => {
+        observer.disconnect();
+        settle();
+        root.classList.remove('pb-pattern-is-in');
+      },
+      { once: true },
+    );
+
+    // Reduced motion turned on later: show the final numbers at once.
+    motion.onReducedMotionChange(signal, (reduced) => {
+      if (reduced) {
+        reveal();
+        settle();
+      }
+    });
+
+    if (motion.reducedMotion()) {
+      reveal();
+      return;
+    }
+    observer.observe(root);
   };
-})(Drupal, once);
+
+  Drupal.behaviors.pbPatternGridFigures = attachWidgets({
+    onceId: 'pb-pattern-grid-figures',
+    selector: '.pb-pattern--grid-figures',
+    setup,
+  });
+})(Drupal);

@@ -1,6 +1,4 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Plans: a segmented switch turns every card in a wave, click-only.
  *
@@ -10,14 +8,23 @@
  * this script the cards turn as PB's default and no switch is added.
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
+
+  /**
+   * The delay between two cards of the wave, in milliseconds.
+   */
+  const WAVE_STEP_MS = 90;
+
   /**
    * Holds PB's pointer and focus sources back from a card's flip state.
    *
    * @param {HTMLElement} root
    *   The Pattern's root.
+   * @param {AbortSignal} signal
+   *   Removes the listeners when aborted.
    */
-  function holdClickOnly(root) {
+  function holdClickOnly(root, signal) {
     const stopForScene = (event) => {
       if (
         event.target instanceof Element &&
@@ -34,10 +41,11 @@
         event.stopPropagation();
       }
     };
-    root.addEventListener('pointerenter', stopForScene, true);
-    root.addEventListener('pointerleave', stopForScene, true);
-    root.addEventListener('focusin', stopForFaces, true);
-    root.addEventListener('focusout', stopForFaces, true);
+    const options = { capture: true, signal };
+    root.addEventListener('pointerenter', stopForScene, options);
+    root.addEventListener('pointerleave', stopForScene, options);
+    root.addEventListener('focusin', stopForFaces, options);
+    root.addEventListener('focusout', stopForFaces, options);
   }
 
   /**
@@ -47,11 +55,10 @@
    *   The Pattern's root.
    * @param {HTMLElement} grid
    *   The `.pb-grid__wrapper` element.
+   * @param {AbortSignal} signal
+   *   Removes the switch, its listeners and pending turns when aborted.
    */
-  function addSwitch(root, grid) {
-    const reduced = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
+  function addSwitch(root, grid, signal) {
     const group = document.createElement('div');
     group.className = 'pb-pattern-plans__switch';
     group.setAttribute('role', 'group');
@@ -68,44 +75,58 @@
       },
     );
     let timers = [];
+    const clearTimers = () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers = [];
+    };
     buttons.forEach((button, side) => {
-      button.addEventListener('click', () => {
-        buttons.forEach((item, i) => {
-          item.setAttribute('aria-pressed', i === side ? 'true' : 'false');
-        });
-        timers.forEach(clearTimeout);
-        timers = [];
-        root.querySelectorAll('.pb-3d-flip-box__scene').forEach((scene, i) => {
-          timers.push(
-            setTimeout(
-              () => {
-                if (
-                  scene.classList.contains('pb-is-flipped') !==
-                  (side === 1)
-                ) {
-                  scene.querySelector('.pb-3d-flip-box__toggle')?.click();
-                }
-              },
-              reduced ? 0 : i * 90,
-            ),
-          );
-        });
-      });
+      button.addEventListener(
+        'click',
+        () => {
+          buttons.forEach((item, i) => {
+            item.setAttribute('aria-pressed', i === side ? 'true' : 'false');
+          });
+          clearTimers();
+          // Read at click time, so a preference changed since load applies.
+          const step = motion.reducedMotion() ? 0 : WAVE_STEP_MS;
+          root
+            .querySelectorAll('.pb-3d-flip-box__scene')
+            .forEach((scene, i) => {
+              timers.push(
+                window.setTimeout(() => {
+                  if (
+                    scene.classList.contains('pb-is-flipped') !==
+                    (side === 1)
+                  ) {
+                    scene.querySelector('.pb-3d-flip-box__toggle')?.click();
+                  }
+                }, i * step),
+              );
+            });
+        },
+        { signal },
+      );
     });
     grid.before(group);
+    signal.addEventListener(
+      'abort',
+      () => {
+        clearTimers();
+        group.remove();
+      },
+      { once: true },
+    );
   }
 
-  Drupal.behaviors.pbPatternGridPlans = {
-    attach(context) {
-      once('pb-pattern-grid-plans', '.pb-pattern--grid-plans', context).forEach(
-        (root) => {
-          holdClickOnly(root);
-          const grid = root.querySelector('.pb-grid__wrapper');
-          if (grid) {
-            addSwitch(root, grid);
-          }
-        },
-      );
+  Drupal.behaviors.pbPatternGridPlans = attachWidgets({
+    onceId: 'pb-pattern-grid-plans',
+    selector: '.pb-pattern--grid-plans',
+    setup(root, signal) {
+      holdClickOnly(root, signal);
+      const grid = root.querySelector('.pb-grid__wrapper');
+      if (grid) {
+        addSwitch(root, grid, signal);
+      }
     },
-  };
-})(Drupal, once);
+  });
+})(Drupal);

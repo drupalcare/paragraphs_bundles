@@ -5,15 +5,15 @@
  * A tab holds text or an icon only, so the picture is copied from the panel:
  * the same image address, the same srcset with a thumbnail size, loaded lazily.
  * A tab whose panel starts with no picture keeps its text. The tab keeps its
- * visible name, so the thumbnail has an empty alt.
+ * visible name, so the thumbnail has an empty alt. The lifecycle comes from the
+ * shared base (paragraphs_bundles/widget).
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
+
   const SELECTOR = '.pb-pattern--tabs-swatch';
   const ONCE_ID = 'pb-pattern-tabs-swatch';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
 
   /**
    * Builds one Swatch instance.
@@ -62,22 +62,9 @@
     );
   };
 
-  Drupal.behaviors.pbPatternTabsSwatch = {
-    attach(context) {
-      once(ONCE_ID, SELECTOR, context).forEach((root) => {
-        const controller = new AbortController();
-        controllers.set(root, controller);
-        setup(root, controller.signal);
-      });
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once.remove(ONCE_ID, SELECTOR, context).forEach((root) => {
-        controllers.get(root)?.abort();
-        controllers.delete(root);
-      });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternTabsSwatch = attachWidgets({
+    onceId: ONCE_ID,
+    selector: SELECTOR,
+    setup,
+  });
+})(Drupal);

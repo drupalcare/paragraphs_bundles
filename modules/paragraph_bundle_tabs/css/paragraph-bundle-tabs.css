@@ -56,16 +56,19 @@
   overflow: hidden;
 }
 
+/* aria-hidden alone decides which panel shows: the template renders the first
+ * panel with aria-hidden="false" and the script switches it, never writing an
+ * inline display. */
+.paragraphs-bundles.pb-tabs .pb-tabs__panels .pb-tabs__panel[aria-hidden="false"] {
+  display: flex;
+}
+
 .paragraphs-bundles.pb-tabs .pb-tabs__panels {
   overflow: hidden;
 }
 
 .paragraphs-bundles.pb-tabs .pb-tabs__panels > div {
   flex-direction: column;
-}
-
-.paragraphs-bundles.pb-tabs .pb-tabs__panels > div:first-child {
-  display: flex;
 }
 
 /* ==========================================================================

@@ -130,3 +130,41 @@
   white-space: normal;
   clip-path: none;
 }
+
+/* A theme may fill the summary on hover (APEX paints a pale form ground),
+   which hides this Pattern's light words on a dark stage. Hover keeps the
+   Pattern's own ground and shows an underline instead; the summary's
+   spacing and divider stay the theme's, as before. Focus draws a ring in
+   the text color. */
+.paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript > summary:hover {
+  background-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* Open and close slide; a browser without ::details-content or
+   interpolate-size opens at once, as before. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript {
+      interpolate-size: allow-keywords;
+    }
+
+    .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript::details-content {
+      overflow: clip;
+      block-size: 0;
+      transition:
+        block-size 0.3s var(--pb-pattern-ease-out),
+        content-visibility 0.3s allow-discrete;
+    }
+
+    .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript[open]::details-content {
+      block-size: auto;
+    }
+  }
+}

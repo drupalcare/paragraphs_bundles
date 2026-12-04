@@ -7,7 +7,8 @@
  *
  * | Field / vars              | DOM target                              | CSS |
  * |---------------------------|-----------------------------------------|-----|
- * | pb_display_* (list)       | `.pb-ui-inner.pb-modal__inner`          | base classes |
+ * | pb_display_* except margin | `.pb-ui-inner.pb-modal__inner`         | base classes |
+ * | pb_display_margin         | `.pb-modal` wrapper (page flow)         | paragraphs-bundles-base.css `.pb__margin*` |
  * | pb_display_bg/text/border*| `.pb-ui-inner` inside dialog             | dynamic CSS |
  * | pb_display_animated_modal | `.pb-modal__content`                    | animation class |
  *
@@ -41,6 +42,11 @@
    Checked against the other three inherited owners: the slideshow and the plain
    carousel were WRONG to be on that list and now follow the node width. This one
    and the 3D carousel are correct. #}
+{# Margin spaces the paragraph from its neighbours, so it goes on the wrapper,
+   the only part in the page flow; on the panel it never separated the
+   triggers. Padding and the rest stay on the panel: `pb_display_classes`
+   leaves margin out for this bundle (PbDisplayClassResolver). #}
+{% set pb_margin_class = paragraph|pb_field_value('pb_display_margin')|pb_class %}
 {% set classes_inner = ['pb-ui-inner', 'pb-modal__inner', 'pb-content__full', 'pb-width-own']|merge(pb_display_classes)|join(' ') %}
 
 {% set classes = [
@@ -48,6 +54,7 @@
   'paragraphs-bundles',
   'pb-modal',
   'pb-content__full',
+  pb_margin_class,
   'paragraph--type--' ~ paragraph.bundle|clean_class,
   view_mode ? 'paragraph--view-mode--' ~ view_mode|clean_class,
   not paragraph.isPublished() ? 'paragraph--unpublished',

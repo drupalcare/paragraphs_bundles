@@ -1,6 +1,5 @@
 /**
  * @param Drupal
- * @param once
  * @file
  * Pattern Agenda for the Accordion: copy-link buttons and a row of numbers.
  *
@@ -8,14 +7,10 @@
  * an item through PB's button and follows the scroll.
  */
 
-((Drupal, once) => {
-  const SELECTOR = '.pb-pattern--accordion-agenda';
-  const ONCE_ID = 'pb-pattern-accordion-agenda';
+((Drupal) => {
+  const { attachWidgets, motion } = Drupal.paragraphsBundles;
   const BUTTON =
     ':scope > .pb-accordion__item > .pb-accordion__heading > .pb-accordion__button';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
 
   /**
    * Builds one Agenda instance.
@@ -39,8 +34,6 @@
     );
     const added = [];
     const timers = new Set();
-    const reduced = () =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Copy link: only where the browser allows it and the item has an address.
     if (navigator.clipboard) {
@@ -110,7 +103,7 @@
           }
           items[index].scrollIntoView({
             block: 'start',
-            behavior: reduced() ? 'auto' : 'smooth',
+            behavior: motion.reducedMotion() ? 'auto' : 'smooth',
           });
         },
         { signal },
@@ -168,22 +161,9 @@
     );
   };
 
-  Drupal.behaviors.pbPatternAccordionAgenda = {
-    attach(context) {
-      once(ONCE_ID, SELECTOR, context).forEach((root) => {
-        const controller = new AbortController();
-        controllers.set(root, controller);
-        setup(root, controller.signal);
-      });
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once.remove(ONCE_ID, SELECTOR, context).forEach((root) => {
-        controllers.get(root)?.abort();
-        controllers.delete(root);
-      });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternAccordionAgenda = attachWidgets({
+    onceId: 'pb-pattern-accordion-agenda',
+    selector: '.pb-pattern--accordion-agenda',
+    setup,
+  });
+})(Drupal);

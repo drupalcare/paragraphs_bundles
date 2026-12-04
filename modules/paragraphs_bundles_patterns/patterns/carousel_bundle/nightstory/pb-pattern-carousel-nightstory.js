@@ -1,19 +1,18 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Nightstory: timer value for the story bars, and the rising words.
  *
- * The bars are CSS animations restarted by PB's pb-is-active. Keyboard, dot
- * and swipe moves do not restart PB's timer, so a double press of Pause
- * restarts it and the bars stay honest. PB's script is untouched.
+ * The bars are CSS animations restarted by PB's pb-is-active, so the script
+ * never writes PB's state and needs no slide-change listener. PB's carousel
+ * restarts its own rotation timer on every arrow, dot, key or swipe move
+ * (shared autoplay, paragraphs_bundles/autoplay), so the bars stay in step
+ * with the timer without any help from this script.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-((Drupal, once) => {
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
 
   // Letters of right-to-left scripts, and the first letter of any script.
   const RTL_LETTER =
@@ -82,12 +81,14 @@
   };
 
   /**
-   * Wires one Nightstory.
+   * Sets up one Nightstory.
    *
    * @param {HTMLElement} root
    *   The pattern root.
+   * @param {AbortSignal} signal
+   *   The widget's signal from attachWidgets().
    */
-  const wire = (root) => {
+  const setup = (root, signal) => {
     root
       .querySelectorAll('.pb-carousel__slide .pb-content__title')
       .forEach(splitWords);
@@ -97,9 +98,6 @@
     if (!track || !play) {
       return;
     }
-    const controller = new AbortController();
-    controllers.set(root, controller);
-    const { signal } = controller;
 
     root.style.setProperty(
       '--pb-pattern-time',
@@ -111,6 +109,7 @@
       root.style.setProperty('--pb-pattern-gap', gap);
     }
 
+    // The bars stop while PB's rotation is held: off screen or tab hidden.
     const viewport = root.querySelector('.pb-carousel__viewport');
     if (viewport) {
       const io = new IntersectionObserver(
@@ -122,7 +121,7 @@
         { threshold: 0.3 },
       );
       io.observe(viewport);
-      signal.addEventListener('abort', () => io.disconnect());
+      signal.addEventListener('abort', () => io.disconnect(), { once: true });
     }
 
     document.addEventListener(
@@ -131,40 +130,11 @@
       { signal },
     );
 
-    const activeIndex = () =>
-      [...track.children].findIndex((el) =>
-        el.classList.contains('pb-is-active'),
-      );
-    let before = null;
-    const note = () => {
-      before = activeIndex();
-    };
-    const settle = () => {
-      setTimeout(() => {
-        const moved = before !== null && activeIndex() !== before;
-        before = null;
-        if (
-          moved &&
-          !play.classList.contains('pb-is-paused') &&
-          !root.querySelector('.pb-carousel__wrapper:hover')
-        ) {
-          play.click();
-          play.click();
-        }
-      }, 0);
-    };
-    ['click', 'keydown', 'touchstart'].forEach((type) =>
-      root.addEventListener(type, note, { capture: true, signal }),
-    );
-    ['click', 'keydown', 'touchend'].forEach((type) =>
-      root.addEventListener(type, settle, { signal }),
-    );
-
     // Keyboard focus inside the carousel holds PB's rotation until focus
-    // leaves, so the line stops too. This mirrors PB's own rule in
-    // paragraph-bundle-carousel.js: a real press of Play while focus is
-    // inside lifts the hold until focus leaves; a synthetic click (the double
-    // press above) does not.
+    // leaves, so the bars stop too. This mirrors the shared autoplay rule
+    // (paragraphs_bundles/autoplay): a trusted press of Play while focus is
+    // inside lifts the hold until focus leaves; a script calling
+    // play.click() does not.
     let focusInside = false;
     let playRequested = false;
     const syncFocusHold = () => {
@@ -202,6 +172,9 @@
         const trusted = event.isTrusted;
         // Read PB's button after every click handler has run.
         setTimeout(() => {
+          if (signal.aborted) {
+            return;
+          }
           playRequested = trusted && !play.classList.contains('pb-is-paused');
           syncFocusHold();
         }, 0);
@@ -209,33 +182,18 @@
       { signal },
     );
 
-    signal.addEventListener('abort', () => {
-      root.classList.remove('pb-pattern-is-held', 'pb-pattern-is-focus-held');
-    });
+    signal.addEventListener(
+      'abort',
+      () => {
+        root.classList.remove('pb-pattern-is-held', 'pb-pattern-is-focus-held');
+      },
+      { once: true },
+    );
   };
 
-  Drupal.behaviors.pbPatternCarouselNightstory = {
-    attach(context) {
-      once(
-        'pb-pattern-carousel-nightstory',
-        '.pb-pattern--carousel-nightstory',
-        context,
-      ).forEach(wire);
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once
-        .remove(
-          'pb-pattern-carousel-nightstory',
-          '.pb-pattern--carousel-nightstory',
-          context,
-        )
-        .forEach((root) => {
-          controllers.get(root)?.abort();
-          controllers.delete(root);
-        });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternCarouselNightstory = attachWidgets({
+    onceId: 'pb-pattern-carousel-nightstory',
+    selector: '.pb-pattern--carousel-nightstory',
+    setup,
+  });
+})(Drupal);

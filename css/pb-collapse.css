@@ -1,0 +1,47 @@
+/**
+ * @file
+ * Paragraphs Bundles: the collapse transition (js/pb-collapse.js).
+ *
+ * Layout only, no colour. The duration and easing are custom properties, so a
+ * theme or pattern changes them without JavaScript. Content is clipped only
+ * while the pane is closed or moving, so focus rings and pop-ups inside an
+ * open pane are never cut off.
+ */
+
+[data-pb-collapse] {
+  transition: height var(--pb-collapse-duration, 300ms) var(--pb-collapse-easing, ease-in-out);
+}
+
+[data-pb-collapse="closed"],
+[data-pb-collapse="opening"],
+[data-pb-collapse="closing"] {
+  overflow: hidden;
+}
+
+[data-pb-collapse="closed"] {
+  height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pb-collapse] {
+    transition: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  /* Height and clipping only; no colour or outline to strengthen. */
+}
+
+@media (forced-colors: active) {
+  /* Height and clipping only; nothing the system palette replaces. */
+}
+
+/* Closed panes print open, as the bundles' own print rules do
+ * (paragraph-bundle-accordion.css, paragraph-bundle-tabs.css). */
+@media print {
+  [data-pb-collapse] {
+    overflow: visible;
+    height: auto;
+    transition: none;
+  }
+}

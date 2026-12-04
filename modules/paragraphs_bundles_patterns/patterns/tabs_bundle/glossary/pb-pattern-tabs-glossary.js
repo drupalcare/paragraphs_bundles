@@ -1,20 +1,18 @@
 /**
- * @param Drupal
- * @param once
  * @file
  * Pattern Glossary for the Tabs: scroll buttons, fade edges and a counter.
  *
  * The buttons and the counter are placed beside PB's tab list, never inside
  * it: PB refuses a tab whose list is not a child of the tab set. The page
- * never moves when a term opens; only the strip scrolls.
+ * never moves when a term opens; only the strip scrolls. The lifecycle comes
+ * from the shared base (paragraphs_bundles/widget).
  */
 
-((Drupal, once) => {
+((Drupal) => {
+  const { attachWidgets } = Drupal.paragraphsBundles;
+
   const SELECTOR = '.pb-pattern--tabs-glossary';
   const ONCE_ID = 'pb-pattern-tabs-glossary';
-
-  /** @type {WeakMap<HTMLElement, AbortController>} */
-  const controllers = new WeakMap();
 
   /**
    * Builds one Glossary instance.
@@ -135,22 +133,9 @@
     );
   };
 
-  Drupal.behaviors.pbPatternTabsGlossary = {
-    attach(context) {
-      once(ONCE_ID, SELECTOR, context).forEach((root) => {
-        const controller = new AbortController();
-        controllers.set(root, controller);
-        setup(root, controller.signal);
-      });
-    },
-    detach(context, settings, trigger) {
-      if (trigger !== 'unload') {
-        return;
-      }
-      once.remove(ONCE_ID, SELECTOR, context).forEach((root) => {
-        controllers.get(root)?.abort();
-        controllers.delete(root);
-      });
-    },
-  };
-})(Drupal, once);
+  Drupal.behaviors.pbPatternTabsGlossary = attachWidgets({
+    onceId: ONCE_ID,
+    selector: SELECTOR,
+    setup,
+  });
+})(Drupal);
