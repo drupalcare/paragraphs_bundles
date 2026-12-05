@@ -93,9 +93,16 @@
    height together, so the drawn front slab and the fan fill the band instead
    of the middle 800px of 1297 (front slab 248 to 337px drawn). The height is
    the editor's own lheight times the factor: this Pattern's script reads it
-   from PB's height class (data-pb-pattern-lheight, in px), and the stage
-   keeps PB's 60px over the slide (paragraph-bundle-3d-carousel.css, Height
-   Variants). PB's maxima are lifted only here. Without the script the width
+   from PB's height class (data-pb-pattern-lheight, in px). The fan keeps
+   PB's 60px over the slide (paragraph-bundle-3d-carousel.css, Height
+   Variants), measured on the slab as drawn (the box times the draw scale),
+   and the box is centred on it: PB draws the box at 0.62 about its centre, so
+   a fan as tall as the box left 142px empty above the front slab at 1440. The
+   stage is the fan plus the control strip. PB's maxima are lifted only here.
+   The words keep their drawn size, so on the wider slab they take fewer
+   lines and the band no longer reaches the picture; the slab body and the
+   band therefore share one lighter ground (the stage mixed with its text
+   color) so the slab reads as one object against the stage. Without the script the width
    grows and the height stays the editor's. Below 1200px the editor's lheight
    and sheight apply unchanged; on a band 1200px or wider the height always
    comes from the Large height, whatever breakpoint the editor chose. PB spaces
@@ -112,18 +119,31 @@
 
   .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith[data-pb-pattern-lheight] > .pb-3d-carousel__inner {
     --pb-pattern-monolith-tall: calc(var(--pb-pattern-monolith-lheight) * var(--pb-pattern-monolith-grow));
+    --pb-pattern-monolith-fan: calc(var(--pb-pattern-monolith-tall) * var(--pb-pattern-monolith-scale) + 3.75rem);
 
-    height: calc(var(--pb-pattern-monolith-tall) + 3.75rem);
+    height: auto;
     max-height: none;
   }
 
   .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith[data-pb-pattern-lheight] > .pb-3d-carousel__inner > .pb-3d-carousel__ring {
-    height: calc(var(--pb-pattern-monolith-tall) + 3.75rem);
+    flex: 0 0 auto;
+    height: var(--pb-pattern-monolith-fan);
   }
 
   .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith[data-pb-pattern-lheight] > .pb-3d-carousel__inner > .pb-3d-carousel__ring > .pb-3d-carousel__slide {
     height: var(--pb-pattern-monolith-tall);
     max-height: none;
+    inset-block-start: calc((var(--pb-pattern-monolith-fan) - var(--pb-pattern-monolith-tall)) / 2);
+  }
+
+  .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__ring > .pb-3d-carousel__slide {
+    --pb-pattern-monolith-body: color-mix(in sRGB, var(--pb-pattern-stage-bg) 88%, var(--pb-pattern-stage-color));
+
+    background-color: var(--pb-pattern-monolith-body);
+  }
+
+  .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-wrapper {
+    background: linear-gradient(var(--pb-pattern-editor-bg, transparent), var(--pb-pattern-editor-bg, transparent)), color-mix(in sRGB, var(--pb-pattern-monolith-body) 90%, transparent);
   }
 }
 
