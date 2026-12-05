@@ -10,7 +10,8 @@
  * (after a move, on Play, when the ring comes back into view or the tab is
  * shown again), both from js/pb-autoplay.js. The fill restarts on either.
  * On each it also reads the front card's draw scale for the stylesheet
- * (see readScale).
+ * (see readScale). Once, it hands the stylesheet the editor's slab height
+ * (see readHeight), which the wide-band rule grows with the slab.
  *
  * Runs after PB's 3D carousel: pattern.yml declares its library, so its
  * behavior is attached first in the same pass.
@@ -18,7 +19,7 @@
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-// cspell:ignore slidechange timerrestart
+// cspell:ignore lheight slidechange timerrestart
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
 
@@ -60,6 +61,31 @@
   };
 
   /**
+   * Hands the editor's slab height to the stylesheet.
+   *
+   * PB writes the Large height setting as a class on the root
+   * (pb-3d-carousel--h550 for 550px). On a wide band the stylesheet grows the
+   * slab by one factor, width and height together, and needs that height as
+   * a length, which CSS cannot read from a class name. Reading it here keeps
+   * the editor's setting the one source. No class, no attribute: the
+   * stylesheet then keeps PB's own height.
+   *
+   * @param {HTMLElement} root
+   *   The pattern root.
+   */
+  const readHeight = (root) => {
+    const heights = Array.from(root.classList, (name) => {
+      const match = /^pb-3d-carousel--h(\d+)$/.exec(name);
+      return match ? Number.parseInt(match[1], 10) : 0;
+    });
+    const height = Math.max(0, ...heights);
+    if (height > 0) {
+      root.style.setProperty('--pb-pattern-monolith-lheight', `${height}px`);
+      root.setAttribute('data-pb-pattern-lheight', String(height));
+    }
+  };
+
+  /**
    * Wires one Monolith.
    *
    * @param {HTMLElement} root
@@ -78,6 +104,8 @@
     if (number) {
       number.setAttribute('data-pb-pattern-total', String(slides.length));
     }
+
+    readHeight(root);
 
     root.style.setProperty(
       '--pb-pattern-time',
@@ -117,6 +145,8 @@
         root.classList.remove('pb-pattern-is-running', 'pb-pattern-is-held');
         root.style.removeProperty('--pb-pattern-time');
         root.style.removeProperty('--pb-pattern-monolith-scale');
+        root.style.removeProperty('--pb-pattern-monolith-lheight');
+        root.removeAttribute('data-pb-pattern-lheight');
         number?.removeAttribute('data-pb-pattern-total');
       },
       { once: true },

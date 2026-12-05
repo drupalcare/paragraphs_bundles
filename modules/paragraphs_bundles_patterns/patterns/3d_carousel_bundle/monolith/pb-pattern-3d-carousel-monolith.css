@@ -37,6 +37,7 @@
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith {
   --pb-pattern-monolith-slab: 25rem;
+  --pb-pattern-monolith-grow: 1;
   --pb-pattern-monolith-band: 40%;
   --pb-pattern-monolith-scale: 0.62;
   --pb-pattern-monolith-words: calc(0.9375rem / var(--pb-pattern-monolith-scale));
@@ -76,7 +77,7 @@
    rule shows one slab each side instead of two; the hidden ones leave the
    tab order. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__ring > .pb-3d-carousel__slide {
-  --pb-pattern-monolith-box: min(calc((100% - var(--pb-px24)) / var(--pb-pattern-monolith-scale)), var(--pb-pattern-monolith-slab));
+  --pb-pattern-monolith-box: min(calc((100% - var(--pb-px24)) / var(--pb-pattern-monolith-scale)), calc(var(--pb-pattern-monolith-slab) * var(--pb-pattern-monolith-grow)));
 
   overflow: hidden;
   inline-size: var(--pb-pattern-monolith-box);
@@ -86,6 +87,44 @@
   background-color: var(--pb-pattern-stage-bg);
   box-shadow: 0 24px 48px color-mix(in sRGB, var(--pb-pattern-shadow) 45%, transparent);
   inset-inline: 0 auto;
+}
+
+/* On a wide band (1200px and up) the slabs grow by one factor, width and
+   height together, so the drawn front slab and the fan fill the band instead
+   of the middle 800px of 1297 (front slab 248 to 337px drawn). The height is
+   the editor's own lheight times the factor: this Pattern's script reads it
+   from PB's height class (data-pb-pattern-lheight, in px), and the stage
+   keeps PB's 60px over the slide (paragraph-bundle-3d-carousel.css, Height
+   Variants). PB's maxima are lifted only here. Without the script the width
+   grows and the height stays the editor's. Below 1200px the editor's lheight
+   and sheight apply unchanged; on a band 1200px or wider the height always
+   comes from the Large height, whatever breakpoint the editor chose. PB spaces
+   the fan by the slab's real width, so the fan widens with it. Known limits:
+   PB re-measures that width only after a window resize of 50px or more, so a
+   smaller resize across the 1200px line (or a band change with no window
+   resize) keeps the old spacing until the next one; and the taller height
+   arrives when the script attaches, so on a wide screen the content below a
+   Monolith can move down once on load. */
+@container pb-pattern-region (min-width: 75rem) {
+  .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith > .pb-3d-carousel__inner {
+    --pb-pattern-monolith-grow: 1.36;
+  }
+
+  .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith[data-pb-pattern-lheight] > .pb-3d-carousel__inner {
+    --pb-pattern-monolith-tall: calc(var(--pb-pattern-monolith-lheight) * var(--pb-pattern-monolith-grow));
+
+    height: calc(var(--pb-pattern-monolith-tall) + 3.75rem);
+    max-height: none;
+  }
+
+  .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith[data-pb-pattern-lheight] > .pb-3d-carousel__inner > .pb-3d-carousel__ring {
+    height: calc(var(--pb-pattern-monolith-tall) + 3.75rem);
+  }
+
+  .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith[data-pb-pattern-lheight] > .pb-3d-carousel__inner > .pb-3d-carousel__ring > .pb-3d-carousel__slide {
+    height: var(--pb-pattern-monolith-tall);
+    max-height: none;
+  }
 }
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {

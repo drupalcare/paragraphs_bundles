@@ -8,7 +8,7 @@ placement: outer-margin
 serves: [creative, events, saas]
 needs:
   - 'Keep about five slides. Each slide holds one Hero with a portrait Image, a Title of up to six words, a Body of up to 120 characters, and a Link with a Link title: that title is the underlined line on the band.'
-  - 'Leave the Pattern field of each Hero empty. The slabs have a fixed height, so longer words scroll inside the band. The fan, the heights and the timing are set for you.'
+  - 'Leave the Pattern field of each Hero empty. The slabs have a fixed height, so longer words scroll inside the band. On a band 1200px or wider the slabs grow by about a third, width and height together, from the Large height. The fan, the heights and the timing are set for you.'
 settings:
   pb_display_3d_car_style: coverflow
   pb_content_3dcar_lheight: '550'
