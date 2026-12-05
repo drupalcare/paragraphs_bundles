@@ -28,6 +28,31 @@
   };
 
   /**
+   * Hands the front card's draw scale to the stylesheet.
+   *
+   * PB's fan shrinks every card by an inline transform; the front card
+   * carries the largest scale. The stylesheet divides the band's word sizes
+   * and the narrow-ring slab width by it, so reading it here keeps PB's
+   * script the one source of the number. Nothing is written until a scale
+   * has been read; the stylesheet's 0.62 covers that moment.
+   *
+   * @param {HTMLElement} root
+   *   The pattern root.
+   * @param {NodeListOf<HTMLElement>} slides
+   *   The ring's slides.
+   */
+  const readScale = (root, slides) => {
+    const scales = Array.from(slides, (slide) => {
+      const match = /scale\(([\d.]+)\)/.exec(slide.style.transform);
+      return match ? Number.parseFloat(match[1]) : 0;
+    });
+    const front = Math.max(0, ...scales);
+    if (front > 0 && front <= 1) {
+      root.style.setProperty('--pb-pattern-monolith-scale', String(front));
+    }
+  };
+
+  /**
    * Wires one Monolith.
    *
    * @param {HTMLElement} root
@@ -55,6 +80,7 @@
 
     const observer = new MutationObserver((records) => {
       if (records.some((record) => record.target.parentElement === ring)) {
+        readScale(root, slides);
         restartDrain(root);
       }
     });
@@ -64,6 +90,7 @@
       subtree: true,
     });
     signal.addEventListener('abort', () => observer.disconnect());
+    readScale(root, slides);
     restartDrain(root);
 
     // Matches PB's own visibility test for the ring (20 percent).
@@ -84,6 +111,7 @@
     signal.addEventListener('abort', () => {
       root.classList.remove('pb-pattern-is-running', 'pb-pattern-is-held');
       root.style.removeProperty('--pb-pattern-time');
+      root.style.removeProperty('--pb-pattern-monolith-scale');
       number?.removeAttribute('data-pb-pattern-total');
     });
   };

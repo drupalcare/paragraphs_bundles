@@ -1,3 +1,4 @@
+/* cspell:ignore coverflow lheight sheight nums */
 /**
  * @file
  * Pattern Monolith for the 3D Carousel: tall dark slabs in a coverflow fan.
@@ -12,10 +13,14 @@
  * (paragraph-bundle-3d-carousel.js, getCoverflowLayout) and spaces the fan by
  * it, and shrinks every card by transform about its centre (0.62 for the
  * front card). So a narrower card is a portrait card the script lays out
- * correctly; the card is centred with equal insets and auto margins so the
- * script's x offsets start from the middle. The height stays PB's (lheight /
- * sheight classes). Because the front card is drawn at 0.62, the words are
- * set larger than usual so they read at about body size on screen.
+ * correctly; the card is centred by margins measured from the ring's width
+ * (see "The slabs") so the script's x offsets start from the middle. The height stays PB's (lheight /
+ * sheight classes). Because the front card is drawn at 0.62, the body and
+ * link sizes are divided by that scale so they read at 15px on screen. The
+ * scale is read from PB's own transform by this Pattern's script
+ * (--pb-pattern-monolith-scale); 0.62 is only the fallback before it runs.
+ * On a narrow ring the slab box is widened to the ring divided by the scale,
+ * so the drawn front slab fills the ring instead of a third of it.
  *
  * PB sizes every div inside a slide's Hero text wrapper with an important
  * flag (width and height auto), so the band is laid out on the wrapper and
@@ -33,6 +38,8 @@
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith {
   --pb-pattern-monolith-slab: 25rem;
   --pb-pattern-monolith-band: 40%;
+  --pb-pattern-monolith-scale: 0.62;
+  --pb-pattern-monolith-words: calc(0.9375rem / var(--pb-pattern-monolith-scale));
 }
 
 /* The dark stage, on the bundle's inner box so the editor's own ground wins. */
@@ -59,15 +66,26 @@
 
 /* ---- The slabs. ---- */
 
+/* The box is 25rem, or on a narrow ring the ring (less 24px) divided by the
+   draw scale, so the drawn front slab never shrinks below the ring's width
+   (390 screen: 151px drawn before, the ring's 245px now). A box wider than
+   the ring is centred by its margins, both measured from the ring's width;
+   the start inset is 0 and the end is auto so the box is never
+   over-constrained. PB spaces the fan by this width, so on a narrow ring
+   the step grows too (390 screen: 109px to 176px) and PB's own visibility
+   rule shows one slab each side instead of two; the hidden ones leave the
+   tab order. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__ring > .pb-3d-carousel__slide {
+  --pb-pattern-monolith-box: min(calc((100% - var(--pb-px24)) / var(--pb-pattern-monolith-scale)), var(--pb-pattern-monolith-slab));
+
   overflow: hidden;
-  inline-size: min(calc(100% - var(--pb-px24)), var(--pb-pattern-monolith-slab));
-  margin-inline: auto;
+  inline-size: var(--pb-pattern-monolith-box);
+  margin-inline: calc((100% - var(--pb-pattern-monolith-box)) / 2);
   padding: 0;
   border-radius: 0;
   background-color: var(--pb-pattern-stage-bg);
   box-shadow: 0 24px 48px color-mix(in sRGB, var(--pb-pattern-shadow) 45%, transparent);
-  inset-inline: 0;
+  inset-inline: 0 auto;
 }
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
@@ -119,13 +137,19 @@
 
 /* Flex growth, not height: PB holds this box's height at auto. It scrolls
    when the words outgrow the slab. Specific on purpose (rule C2): the words
-   keep their pair under any theme. */
+   keep their pair under any theme. The box is a grid, and a field wrapper
+   with overflow hidden has no minimum height, so its row used to shrink and
+   clip the body's last line under the link line; rows at their content
+   height keep every line, and the box scrolls instead. `safe` keeps the top
+   reachable when the words overflow. */
 .paragraphs-bundles.pb-pattern.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner {
   position: relative;
   overflow-x: hidden;
   overflow-y: auto;
   flex: 0 1 auto;
+  grid-auto-rows: max-content;
   align-content: end;
+  align-content: safe end;
   min-height: 0;
   transform: none;
   color: var(--pb-tx, var(--pb-pattern-stage-color));
@@ -161,7 +185,7 @@
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner p {
   margin-block: 0;
-  font-size: 1.375rem;
+  font-size: var(--pb-pattern-monolith-words);
   line-height: 1.4;
 }
 
@@ -182,7 +206,7 @@
   content: attr(title);
   transition: text-decoration-thickness 0.2s;
   text-decoration: underline;
-  font-size: 1.25rem;
+  font-size: var(--pb-pattern-monolith-words);
   font-weight: 700;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
