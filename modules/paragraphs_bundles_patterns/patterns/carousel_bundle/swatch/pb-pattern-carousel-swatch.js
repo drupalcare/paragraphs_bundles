@@ -2,14 +2,10 @@
  * @file
  * Pattern Swatch: magnetic arrows and the ring around Pause.
  *
- * The script follows PB's carousel through its events and never writes PB's
- * state: `pb:slidechange` and `pb:timerrestart` restart the ring, so it stays
- * in step with PB's rotation timer. The ring's fill is a CSS animation; the
- * class restarts it. The arrows lean towards a fine pointer, never under
- * reduced motion (paragraphs_bundles/motion).
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
+
+// cspell:ignore slidechange timerrestart
 
 ((Drupal) => {
   const { attachWidgets, motion } = Drupal.paragraphsBundles;
@@ -78,7 +74,6 @@
       });
     });
 
-    // Reduced motion switched on while an arrow leans: put it back at once.
     motion.onReducedMotionChange(signal, (reduced) => {
       if (reduced) {
         buttons.forEach(resetArrow);
@@ -125,7 +120,6 @@
 
     restartRing(root);
 
-    // Only this pattern's own carousel counts, never one nested in a slide.
     const onCarouselEvent = (event) => {
       if (event.target === viewport) {
         restartRing(root);
@@ -134,7 +128,6 @@
     root.addEventListener('pb:slidechange', onCarouselEvent, { signal });
     root.addEventListener('pb:timerrestart', onCarouselEvent, { signal });
 
-    // The ring stops while PB's rotation is held: off screen or tab hidden.
     const io = new IntersectionObserver(
       (entries) =>
         root.classList.toggle('pb-pattern-is-held', !entries[0].isIntersecting),
@@ -149,11 +142,6 @@
       { signal },
     );
 
-    // Keyboard focus inside the carousel holds PB's rotation until focus
-    // leaves, so the ring stops too. This mirrors the shared autoplay rule
-    // (paragraphs_bundles/autoplay): a trusted press of Play while focus is
-    // inside lifts the hold until focus leaves; a script calling
-    // play.click() does not.
     let focusInside = false;
     let playRequested = false;
     const syncFocusHold = () => {
@@ -189,7 +177,6 @@
       'click',
       (event) => {
         const trusted = event.isTrusted;
-        // Read PB's button after every click handler has run.
         setTimeout(() => {
           if (signal.aborted) {
             return;

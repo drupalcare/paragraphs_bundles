@@ -1,14 +1,6 @@
 /**
  * @file
  * Pattern Overlap for the Card (two columns).
- *
- * The text panel slides over the edge of the photo. Colors, padding, border,
- * radius and shadow the editor sets on a section win: the Pattern's defaults
- * are written with :where().
- *
- * The Pattern draws its own grid, from the editor's column ratio, switching
- * by the width of its region (a container query) instead of the viewport, so
- * it also works in a narrow column of a wide page.
  */
 
 :where(.paragraphs-bundles.pb-card.pb-pattern--card-two-columns-overlap > .pb-ui-inner) {
@@ -20,7 +12,6 @@
   --pb-pattern-inset: clamp(0.75rem, 4cqi, 2rem);
 }
 
-/* Stacked: one column, the panel rides up over the photo. */
 .paragraphs-bundles.pb-card.pb-pattern--card-two-columns-overlap > .pb-ui-inner > .pb-content__full > .pb-card-two-columns {
   grid-template-columns: minmax(0, 1fr);
   grid-auto-flow: row;
@@ -28,7 +19,6 @@
   gap: 0;
 }
 
-/* Keeps the photo's own title bar inside the photo's stacking context. */
 .paragraphs-bundles.pb-card.pb-pattern--card-two-columns-overlap .pb-card-image-section {
   isolation: isolate;
 }
@@ -66,14 +56,10 @@
   box-shadow: 0 0.75rem 2.5rem color-mix(in oklab, var(--pb-pattern-shadow) 16%, transparent);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-card.pb-pattern--card-two-columns-overlap .pb-card-text-section > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
 
-/* The photo's title never sits under the panel, and it reads on any photo:
-   it is a plate of its own, as wide as its words, lifted by a margin so the
-   plate does not run under the panel. */
 .paragraphs-bundles.pb-card.pb-pattern--card-two-columns-overlap .pb-card__image .pb-card__image-title .field--name-pb-content-title {
   inline-size: fit-content;
   max-inline-size: 100%;

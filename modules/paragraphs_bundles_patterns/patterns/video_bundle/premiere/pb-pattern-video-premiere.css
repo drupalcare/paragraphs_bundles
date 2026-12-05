@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Premiere for Video: the room dims, Play is notched into the picture.
- *
- * Colors sit on the inner element as --pb-* tokens or under :where(), so the
- * editor's Background, Text and Link settings win. Layout is specific because
- * PB's own rule on the inner element sets display at class specificity.
  */
 
 .paragraphs-bundles.pb-video.pb-pattern--video-premiere {
@@ -40,7 +36,6 @@
   border-radius: clamp(4px, 0.8cqi, 10px);
 }
 
-/* The ring is the room's color, so the disc reads as cut into the picture. */
 .paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-video__play {
   inset-block: auto calc(var(--pb-pattern-premiere-play) / -2);
   inset-inline: 0;
@@ -68,7 +63,6 @@
   block-size: clamp(1.5rem, 3cqi, 2.25rem);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-content__title {
   --pb-sl-measure: 20ch;
 
@@ -83,7 +77,6 @@
   max-inline-size: var(--pb-sl-measure);
 }
 
-/* Derived from the text color, so the editor's Text setting reaches it. */
 .paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-video__description {
   order: 3;
   max-inline-size: 52ch;
@@ -97,19 +90,12 @@
   inline-size: min(100%, 46rem);
   margin-block-start: clamp(1.25rem, 3cqi, 2.5rem);
   border-color: color-mix(in sRGB, currentColor 40%, transparent);
-
-  /* A theme may paint details pale; the words here are the stage's light color. */
   background: transparent;
 }
 
-/* A theme may fill the summary on hover (APEX paints a pale form ground),
-   which hides this Pattern's light words on a dark stage. Hover keeps the
-   Pattern's own ground and shows an underline instead; the summary's
-   spacing and divider stay the theme's, as before. Focus draws a ring in
-   the text color. */
 .paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-video__transcript > summary:hover {
-  background-color: transparent;
   text-decoration: underline;
+  background-color: transparent;
   text-underline-offset: 0.2em;
 }
 
@@ -118,8 +104,6 @@
   outline-offset: 2px;
 }
 
-/* Open and close slide; a browser without ::details-content or
-   interpolate-size opens at once, as before. */
 @supports selector(::details-content) and (interpolate-size: allow-keywords) {
   @media (prefers-reduced-motion: no-preference) {
     .paragraphs-bundles.pb-video.pb-pattern--video-premiere .pb-video__transcript {

@@ -2,26 +2,20 @@
  * @file
  * Pattern Nightstory: timer value for the story bars, and the rising words.
  *
- * The bars are CSS animations restarted by PB's pb-is-active, so the script
- * never writes PB's state and needs no slide-change listener. PB's carousel
- * restarts its own rotation timer on every arrow, dot, key or swipe move
- * (shared autoplay, paragraphs_bundles/autoplay), so the bars stay in step
- * with the timer without any help from this script.
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
+
+// cspell:ignore Nightstory nightstory Thaana
 
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
 
-  // Letters of right-to-left scripts, and the first letter of any script.
   const RTL_LETTER =
     /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}]/u;
   const FIRST_LETTER = /\p{L}/u;
 
   /**
-   * Splits a title into word spans, keeping one readable copy for screen
-   * readers. Running it twice changes nothing.
+   * Splits a title into word spans, keeping one readable copy for screen readers.
    *
    * @param {HTMLElement} title
    *   The title element.
@@ -32,8 +26,6 @@
     }
     title.setAttribute('data-pb-pattern-split', '');
     const all = title.textContent;
-    // Word boxes run in the page's direction, so English on an Arabic page
-    // printed back to front. The pieces follow the text's own direction.
     const first = all.match(FIRST_LETTER);
     if (first) {
       const textDir = RTL_LETTER.test(first[0]) ? 'rtl' : 'ltr';
@@ -109,7 +101,6 @@
       root.style.setProperty('--pb-pattern-gap', gap);
     }
 
-    // The bars stop while PB's rotation is held: off screen or tab hidden.
     const viewport = root.querySelector('.pb-carousel__viewport');
     if (viewport) {
       const io = new IntersectionObserver(
@@ -130,11 +121,6 @@
       { signal },
     );
 
-    // Keyboard focus inside the carousel holds PB's rotation until focus
-    // leaves, so the bars stop too. This mirrors the shared autoplay rule
-    // (paragraphs_bundles/autoplay): a trusted press of Play while focus is
-    // inside lifts the hold until focus leaves; a script calling
-    // play.click() does not.
     let focusInside = false;
     let playRequested = false;
     const syncFocusHold = () => {
@@ -170,7 +156,6 @@
       'click',
       (event) => {
         const trusted = event.isTrusted;
-        // Read PB's button after every click handler has run.
         setTimeout(() => {
           if (signal.aborted) {
             return;

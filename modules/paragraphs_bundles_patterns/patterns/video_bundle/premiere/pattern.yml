@@ -12,6 +12,6 @@ settings:
   pb_content_title_alignment: center
 pictures:
   video_bundle.pb_content_image:
-    style: pb_original_size
-    responsive: false
-    view_mode: pb_media_original_size
+    style: pb_card
+    responsive: true
+    view_mode: pb_media_card

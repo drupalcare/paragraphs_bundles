@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Lectern: opens the transcript on a wide region.
- *
- * A phone keeps it closed. The transcript text scrolls inside its panel, so a
- * panel that actually scrolls is made focusable for the keyboard. Without this
- * script the transcript still opens and closes as a normal disclosure. The
- * lifecycle comes from the shared base (paragraphs_bundles/widget).
  */
 
 ((Drupal) => {
@@ -13,7 +8,6 @@
 
   const ONCE_ID = 'pb-pattern-video-lectern';
   const ROOT = '.pb-pattern--video-lectern';
-  // The same width as the @container rule in the CSS, in the same unit.
   const WIDE_REM = 44;
 
   /**
@@ -48,8 +42,6 @@
     panel.setAttribute('role', 'group');
     panel.setAttribute('aria-label', summary ? summary.textContent.trim() : '');
 
-    // A paragraph inside a closed tab has no width yet. The choice waits for
-    // one, then is made once: after that the transcript is the visitor's.
     let decided = false;
     const update = () => {
       if (!decided && root.offsetWidth > 0) {

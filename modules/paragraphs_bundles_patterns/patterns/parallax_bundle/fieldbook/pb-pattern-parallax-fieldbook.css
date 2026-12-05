@@ -1,10 +1,7 @@
+/* cspell:ignore fieldbook nums */
 /**
  * @file
  * Pattern Field book for the Parallax.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * --pb-pattern-enter comes from this Pattern's script and defaults to open.
  */
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-fieldbook {
@@ -27,7 +24,6 @@
 }
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-fieldbook .pb-parallax-section {
-  min-height: max(600px, 82vh);
   counter-increment: pb-pattern-plate;
 }
 
@@ -80,14 +76,10 @@
   transform: none;
 }
 
-/* The caption is the card; a section's own background field still wins. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-fieldbook .pb-parallax__text {
   --pb-bg: var(--pb-pattern-surface);
 }
 
-/* The plate number hangs on the caption, so it survives a missing kicker.
-   Roman numerals in an italic display face read as slashes ("/", "//"), so it
-   is a two-digit number over a short rule. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-fieldbook .pb-parallax__text::before {
   display: block;
   margin-block-end: var(--pb-px10, 10px);
@@ -162,9 +154,6 @@
   }
 }
 
-/* Holds the photo still in the stacked layout. PB writes an inline transform
-   and opacity on it at any width unless the section sets a breakpoint, and
-   only an animation can outrank an inline style without !important. */
 @keyframes pb-pattern-parallax-fieldbook-still {
   to {
     transform: none;
@@ -174,10 +163,6 @@
 }
 
 @container pb-pattern-region (max-width: 61.99rem) {
-  .paragraphs-bundles.pb-parallax.pb-pattern--parallax-fieldbook .pb-parallax-section {
-    min-height: 0;
-  }
-
   .paragraphs-bundles.pb-parallax.pb-pattern--parallax-fieldbook .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
     display: block;
     min-height: 0;

@@ -1,9 +1,6 @@
 /**
  * @file
  * Pattern Loupe for the Image: the magnifying glass.
- *
- * The lens is decorative: aria-hidden and without pointer events. It only
- * switches on when the displayed photo has enough pixels to enlarge.
  */
 
 ((Drupal) => {
@@ -79,6 +76,23 @@
       lens.style.backgroundSize = `${box.width * zoom}px ${box.height * zoom}px`;
       lens.style.backgroundPosition = `${size / 2 - x * zoom}px ${size / 2 - y * zoom}px`;
     };
+
+    const mark = () =>
+      wrapper.classList.toggle('pb-pattern-can-magnify', canMagnify());
+    const sizeWatch = new ResizeObserver(mark);
+    sizeWatch.observe(image);
+    image.addEventListener('load', mark, { signal });
+    window.matchMedia(FINE_POINTER).addEventListener('change', mark, {
+      signal,
+    });
+    signal.addEventListener(
+      'abort',
+      () => {
+        sizeWatch.disconnect();
+        wrapper.classList.remove('pb-pattern-can-magnify');
+      },
+      { once: true },
+    );
 
     wrapper.addEventListener(
       'pointerenter',

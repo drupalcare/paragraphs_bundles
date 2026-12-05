@@ -1,27 +1,15 @@
 /**
  * @file
  * Pattern Tray for the Modal.
- *
- * A panel resting on the bottom edge of the screen. Long content scrolls
- * inside the panel, with the close button in reach. PB's script owns opening,
- * closing, the focus trap, Escape and inert.
- *
- * Whatever the editor can set on the panel (colors, padding, border, radius,
- * width) is written with :where() or left to PB, so the editor wins.
  */
 
-/* A size container can trap position: fixed children, so this root opts out
-   and every size below uses the viewport. */
+/* A size container would trap the fixed dialog. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-tray {
   --pb-pattern-tray-max: min(85dvh, 56rem);
 
   container: none;
 }
 
-/* The shared Pattern reset removes the padding of every button. */
-/* Opener: a filled pill. Stock ties the border to the text color, so the
-   border is restated to match the fill. An editor's button colors win, as
-   they are set by an id-scoped rule. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__button > .pb-ui-btn {
   align-items: center;
   justify-content: center;
@@ -37,44 +25,30 @@
   padding-inline: var(--pb-px16);
 }
 
-/* Panel: its own ground, a soft shadow on the edge that meets the page and a
-   rule under the header. Stock paints Canvas here, so this outranks it by one
-   class; the editor's id-scoped colors still win. */
-.paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner {
-  display: block;
-  overflow-y: auto;
-  box-sizing: border-box;
-  max-height: var(--pb-pattern-tray-max);
+.paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content {
+  --pb-width: initial;
+}
 
+.paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner {
   --pb-bg: initial;
   --pb-pattern-panel-tx: color-mix(in sRGB, var(--pb-tx) 100%, var(--pb-bg) 0%);
   --pb-pattern-panel-tx-h: color-mix(in sRGB, var(--pb-tx-h) 100%, var(--pb-bg-h, var(--pb-bg)) 0%);
   --pb-pattern-panel-tx-hbg: color-mix(in sRGB, var(--pb-tx-h) 100%, var(--pb-bg-h) 0%);
   --pb-pattern-panel-tx-auto: color(from var(--pb-bg-h) srgb-linear clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1) clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1) clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1));
 
+  display: block;
+  overflow-y: auto;
+  box-sizing: border-box;
+  width: var(--pb-width, 48rem);
+  max-width: 100%;
+  max-height: var(--pb-pattern-tray-max);
   color: var(--pb-tx, var(--pb-pattern-ink));
   background-color: var(--pb-bg, var(--pb-pattern-surface));
   box-shadow: 0 -0.75rem 2.5rem -0.75rem color-mix(in sRGB, var(--pb-pattern-shadow) 45%, transparent);
   overscroll-behavior: contain;
 }
 
-/* The editor's Text color reaches the panel's words only together with this
-   modal's own Background, and its Text hover color only together with the
-   Background hover or the Background. --pb-bg is reset above so an outer
-   section's Background is never read here. --pb-pattern-panel-tx names
-   --pb-bg without a fallback, so with no Background it is invalid and the
-   words take this Pattern's own ink, which is drawn for its own ground. The
-   id-scoped rule sets --pb-tx on the panel itself, so the reset sits on the
-   header, body and footer, not on their contents: nested paragraphs keep
-   their own colors. When this modal's Background hover and Text hover are
-   both set, hovering moves the panel's text token --pb-tx to the Text hover
-   color, so content without its own Text color stays readable on the new
-   ground; a nested paragraph that sets its own Text color, or its own hover,
-   keeps it. Otherwise hover changes color only. When this modal's Background
-   hover is set without a Text hover and the panel shows this Pattern's own
-   ink, hovering sets the text token to black or white, whichever has the
-   higher WCAG contrast on the Background hover; the threshold 0.1797 keeps
-   both at least 4.5:1. Links and the close button read the gated --pb-tx-h. */
+/* Without the modal's own Background, --pb-pattern-panel-tx is invalid and the Pattern ink applies; 0.1797 is the luminance where black and white text both reach 4.5:1. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > :is(.pb-modal__header, .pb-modal__body, .pb-modal__footer) {
   --pb-tx: var(--pb-pattern-panel-tx, var(--pb-pattern-ink));
   --pb-tx-h: var(--pb-pattern-panel-tx-h);
@@ -88,9 +62,6 @@
   color: var(--pb-tx-h, var(--pb-tx));
 }
 
-/* The header sits inside the scrolling panel so the arrow keys scroll it from
-   the close button, which PB focuses on opening. Block layout, because sticky
-   cannot leave its own grid row. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > .pb-modal__header {
   position: sticky;
   z-index: 1;
@@ -106,8 +77,7 @@
   border-start-end-radius: var(--pb-px16);
 }
 
-/* overflow: clip, not hidden: PB moves focus into the panel while it is still
-   off screen, and a scroll container would scroll to it and stay shifted. */
+/* clip, not hidden: PB focuses the panel while it is off screen, and a scroll container would stay shifted. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog {
   overflow: clip;
   padding: 0;
@@ -117,15 +87,13 @@
   align-items: flex-end;
 }
 
-/* animation: none also covers a stock animation class that stayed on. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content {
-  width: min(100%, 48rem);
+  width: auto;
   max-height: var(--pb-pattern-tray-max);
   margin: 0;
   animation: none;
 }
 
-/* Most of a phone, however short the content is. */
 @media (max-width: 35.99875rem) {
   .paragraphs-bundles.pb-modal.pb-pattern--modal-tray > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner {
     min-height: 70dvh;

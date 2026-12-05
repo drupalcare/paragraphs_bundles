@@ -10,9 +10,9 @@ needs:
 settings: {}
 pictures:
   image_grid_section_bundle.pb_content_image:
-    style: pb_image_grid
-    responsive: false
-    view_mode: pb_image_grid
+    style: pb_card
+    responsive: true
+    view_mode: pb_media_card
 libraries:
   - paragraphs_bundles/widget
   - paragraphs_bundles/motion

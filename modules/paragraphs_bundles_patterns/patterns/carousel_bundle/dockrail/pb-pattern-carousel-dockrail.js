@@ -2,14 +2,10 @@
  * @file
  * Pattern Dockrail: page counter, and the ring around Pause.
  *
- * The script follows PB's carousel through its events and never writes PB's
- * state: `pb:slidechange` {index, total} writes the counter and restarts the
- * ring, and `pb:timerrestart` restarts the ring whenever PB's rotation timer
- * starts again, so the ring stays in step with the timer. The ring's fill is a
- * CSS animation; the class restarts it.
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
+
+// cspell:ignore Dockrail dockrail slidechange timerrestart
 
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
@@ -28,10 +24,6 @@
 
   /**
    * Writes the first page counter from PB's active slides.
-   *
-   * PB reported its first page before this script attached, so the starting
-   * value is read from the slides once; every later value comes from
-   * pb:slidechange.
    *
    * @param {HTMLElement} track
    *   The slides element.
@@ -70,7 +62,6 @@
       return;
     }
 
-    // Decorative copy: PB's announcer already tells screen readers the page.
     const counter = document.createElement('span');
     counter.className = 'pb-pattern-dockrail__counter';
     counter.setAttribute('aria-hidden', 'true');
@@ -89,7 +80,6 @@
     restartRing(root);
     writeFirstCounter(track, counter);
 
-    // Only this pattern's own carousel counts, never one nested in a slide.
     root.addEventListener(
       'pb:slidechange',
       (event) => {
@@ -112,7 +102,6 @@
       { signal },
     );
 
-    // The ring stops while PB's rotation is held: off screen or tab hidden.
     const io = new IntersectionObserver(
       (entries) =>
         root.classList.toggle('pb-pattern-is-held', !entries[0].isIntersecting),
@@ -127,11 +116,6 @@
       { signal },
     );
 
-    // Keyboard focus inside the carousel holds PB's rotation until focus
-    // leaves, so the ring stops too. This mirrors the shared autoplay rule
-    // (paragraphs_bundles/autoplay): a trusted press of Play while focus is
-    // inside lifts the hold until focus leaves; a script calling
-    // play.click() does not.
     let focusInside = false;
     let playRequested = false;
     const syncFocusHold = () => {
@@ -167,7 +151,6 @@
       'click',
       (event) => {
         const trusted = event.isTrusted;
-        // Read PB's button after every click handler has run.
         setTimeout(() => {
           if (signal.aborted) {
             return;

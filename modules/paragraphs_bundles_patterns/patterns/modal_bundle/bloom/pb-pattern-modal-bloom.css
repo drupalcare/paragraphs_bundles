@@ -1,24 +1,13 @@
 /**
  * @file
  * Pattern Bloom for the Modal.
- *
- * The dialog grows in a circle from the button that opened it until it fills
- * the screen. The script only passes the button's position to CSS; PB's script
- * still owns opening, closing, the focus trap, Escape and inert.
- *
- * Whatever the editor can set on the panel (colors, padding, border, radius,
- * width) is written with :where() or left to PB, so the editor wins.
  */
 
-/* A size container can trap position: fixed children, so this root opts out
-   and every size below uses the viewport. */
+/* A size container would trap the fixed dialog. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom {
   container: none;
 }
 
-/* The shared Pattern reset removes the padding of every button. */
-/* Opener: a round accent pill with a circled plus, ringed so it reads as the
-   point the circle grows from. The plus is decorative. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__button > .pb-ui-btn {
   align-items: center;
   justify-content: center;
@@ -51,42 +40,22 @@
   line-height: 1;
 }
 
-/* Panel: a dark ground, so the circle opens onto a color. Stock paints Canvas
-   here, so this outranks it by one class; the editor's id-scoped colors still
-   win. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner {
-  display: block;
-  flex: 1 1 auto;
-  box-sizing: border-box;
-  min-width: 0;
-
   --pb-bg: initial;
   --pb-pattern-panel-tx: color-mix(in sRGB, var(--pb-tx) 100%, var(--pb-bg) 0%);
   --pb-pattern-panel-tx-h: color-mix(in sRGB, var(--pb-tx-h) 100%, var(--pb-bg-h, var(--pb-bg)) 0%);
   --pb-pattern-panel-tx-hbg: color-mix(in sRGB, var(--pb-tx-h) 100%, var(--pb-bg-h) 0%);
   --pb-pattern-panel-tx-auto: color(from var(--pb-bg-h) srgb-linear clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1) clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1) clamp(0, (0.1797 - (0.2126 * r + 0.7152 * g + 0.0722 * b)) * 1e9, 1));
 
+  display: block;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
   color: var(--pb-tx, var(--pb-pattern-stage-color));
   background-color: var(--pb-bg, var(--pb-pattern-stage-bg));
 }
 
-/* The editor's Text color reaches the panel's words only together with this
-   modal's own Background, and its Text hover color only together with the
-   Background hover or the Background. --pb-bg is reset above so an outer
-   section's Background is never read here. --pb-pattern-panel-tx names
-   --pb-bg without a fallback, so with no Background it is invalid and the
-   words take this Pattern's own ink, which is drawn for its own ground. The
-   id-scoped rule sets --pb-tx on the panel itself, so the reset sits on the
-   header, body and footer, not on their contents: nested paragraphs keep
-   their own colors. When this modal's Background hover and Text hover are
-   both set, hovering moves the panel's text token --pb-tx to the Text hover
-   color, so content without its own Text color stays readable on the new
-   ground; a nested paragraph that sets its own Text color, or its own hover,
-   keeps it. Otherwise hover changes color only. When this modal's Background
-   hover is set without a Text hover and the panel shows this Pattern's own
-   ink, hovering sets the text token to black or white, whichever has the
-   higher WCAG contrast on the Background hover; the threshold 0.1797 keeps
-   both at least 4.5:1. Links and the close button read the gated --pb-tx-h. */
+/* Without the modal's own Background, --pb-pattern-panel-tx is invalid and the Pattern ink applies; 0.1797 is the luminance where black and white text both reach 4.5:1. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > :is(.pb-modal__header, .pb-modal__body, .pb-modal__footer) {
   --pb-tx: var(--pb-pattern-panel-tx, var(--pb-pattern-stage-color));
   --pb-tx-h: var(--pb-pattern-panel-tx-h);
@@ -121,7 +90,6 @@
   align-items: stretch;
 }
 
-/* animation: none also covers a stock animation class that stayed on. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content {
   display: flex;
   width: 100%;
@@ -130,7 +98,6 @@
   animation: none;
 }
 
-/* Lines stay readable on a very wide screen. */
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > .pb-modal__header,
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > .pb-modal__body,
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner > .pb-modal__footer {
@@ -138,8 +105,6 @@
   margin-inline: auto;
 }
 
-/* The panel fills the screen, so no backdrop is left to tap: the close button
-   stays in reach while the content scrolls. */
 @media (prefers-reduced-motion: no-preference) {
   .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog.pb-is-open {
     animation: pb-pattern-modal-bloom-open 0.6s var(--pb-pattern-ease-out);

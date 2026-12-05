@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Pull quote for the Simple paragraph.
- *
- * The body is the quote, the title the attribution beneath it. Colors,
- * padding and border the editor sets win: the defaults are :where().
- * Visual order only changes for the title and body; links stay last.
  */
 
 :where(.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-pull-quote > .pb-ui-inner) {
@@ -13,7 +9,7 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+/* PB base `.paragraphs-bundles > .pb-ui-inner` sets color and out-ranks the :where above. */
 .paragraphs-bundles.pb-pattern--simple-pull-quote > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -56,7 +52,6 @@
   margin-block-start: 0.75em;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-pull-quote .pb-content__title {
   order: 2;
   margin-block: clamp(1rem, 2.5cqi, 1.75rem) 0;

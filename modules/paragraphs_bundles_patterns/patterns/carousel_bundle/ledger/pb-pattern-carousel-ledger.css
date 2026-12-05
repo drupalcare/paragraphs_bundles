@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Ledger for the Carousel.
- *
- * Vertical rows with a counted number and a thumbnail, beside a control rail
- * of arrows, page counter and progress line. Counter and progress line are
- * added by the script from PB's state.
  */
 
 :where(.pb-pattern--carousel-ledger > .pb-ui-inner) {
@@ -38,7 +34,6 @@
   display: contents;
 }
 
-/* Rail cells, column 1. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel .pb-carousel__options-bar .pb-nav__prev {
   grid-row: 1;
   grid-column: 1;
@@ -164,8 +159,6 @@
   background: var(--pb-bt-a, var(--pb-pattern-stage-color));
 }
 
-/* Rows. PB's vertical mode measures rows, so a fixed height keeps the frame
-   steady and the numbers aligned. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel .pb-carousel__slides {
   counter-reset: pb-pattern-carousel-ledger-row;
 }
@@ -174,7 +167,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  height: clamp(150px, 17cqi, 184px);
+  min-height: clamp(150px, 17cqi, 184px);
   column-gap: clamp(12px, 2.5cqi, 32px);
   counter-increment: pb-pattern-carousel-ledger-row;
   border-block-start: 1px solid var(--pb-br, var(--pb-pattern-stage-line));
@@ -230,7 +223,6 @@
   transform: scale(1.07);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel .pb-carousel__slide .pb-content__title {
   grid-row: 1;
   grid-column: 1;
@@ -263,7 +255,6 @@
   }
 }
 
-/* The rail folds into a row above the list on a narrow region. */
 @container pb-pattern-region (max-width: 33.75rem) {
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel.pb-has-arrows .pb-carousel__viewport {
     grid-template-rows: auto auto;
@@ -326,7 +317,7 @@
   }
 
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel .pb-carousel__slide {
-    height: 184px;
+    min-height: 184px;
   }
 
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-ledger.pb-u-vertical-carousel .pb-carousel__slide .pb-image > .pb-ui-inner {

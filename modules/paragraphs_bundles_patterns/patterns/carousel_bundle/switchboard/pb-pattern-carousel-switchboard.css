@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Switchboard for the Carousel.
- *
- * Numbered segment bar with arrows above three cards; below 992 pixels the
- * cards become compact rows. Whatever the editor can set on the bundle is
- * written with :where() or as var(--pb-*, default), so the editor wins.
  */
 
 :where(.pb-pattern--carousel-switchboard > .pb-ui-inner) {
@@ -34,7 +30,6 @@
   min-width: 0;
 }
 
-/* The two bars dissolve so their buttons become cells of the viewport grid. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-switchboard.pb-u-hybrid-carousel.pb__992 .pb-carousel__bottom-bar,
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-switchboard.pb-u-hybrid-carousel.pb__992 .pb-carousel__options-bar {
   display: contents;
@@ -115,8 +110,6 @@
   background: var(--pb-bt-a, var(--pb-pattern-stage-color));
 }
 
-/* Cards. Width is a percentage so an editor's gap field cannot make three
-   cards overflow; a slack of a few pixels is centered by PB's own script. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-switchboard.pb-u-hybrid-carousel.pb__992 .pb-carousel__wrapper:not(.pb-u-small-screen) .pb-carousel__slide {
   flex: 0 0 31.5%;
 }
@@ -198,7 +191,6 @@
   }
 }
 
-/* List rows below the breakpoint. PB's script sets .pb-u-small-screen. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-switchboard.pb-u-hybrid-carousel.pb__992 .pb-carousel__wrapper.pb-u-small-screen .pb-carousel__slide {
   min-height: 132px;
   padding: var(--pb-px10);
@@ -221,7 +213,6 @@
   aspect-ratio: 1;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-switchboard.pb-u-hybrid-carousel.pb__992 .pb-carousel__wrapper.pb-u-small-screen .pb-content__title {
   grid-column: 2;
   margin-block: 0;

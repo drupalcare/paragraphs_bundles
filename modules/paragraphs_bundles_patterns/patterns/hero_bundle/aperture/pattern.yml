@@ -1,3 +1,4 @@
+# cspell:ignore lheight sheight
 label: 'Aperture'
 description: 'One full hero: the photo opens as a circle from the text corner, then the title rises word by word.'
 weight: 0
@@ -7,13 +8,14 @@ placement: outer-margin
 serves: [creative, studio, cultural]
 needs:
   - 'Add an Image and a Title. To show the pill button, add a Link and fill in the Link title: that title is the button text.'
-settings: {}
+settings:
+  pb_display_hero_lheight: '700'
+  pb_display_hero_sheight: '500'
 pictures:
   hero_bundle.pb_content_image:
     style: pb_responsive_image_wide
     responsive: true
     view_mode: pb_media_responsive_wide
-# Loaded before the script.
 libraries:
   - paragraphs_bundles/widget
   - paragraphs_bundles/motion

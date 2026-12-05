@@ -1,12 +1,6 @@
 /**
  * @file
  * Pattern Swatch for the Tabs: puts each panel's picture into its tab.
- *
- * A tab holds text or an icon only, so the picture is copied from the panel:
- * the same image address, the same srcset with a thumbnail size, loaded lazily.
- * A tab whose panel starts with no picture keeps its text. The tab keeps its
- * visible name, so the thumbnail has an empty alt. The lifecycle comes from the
- * shared base (paragraphs_bundles/widget).
  */
 
 ((Drupal) => {
@@ -46,7 +40,6 @@
       thumb.loading = 'lazy';
       thumb.decoding = 'async';
       if (source.getAttribute('srcset')) {
-        // A responsive image: the browser picks the smallest candidate.
         thumb.setAttribute('srcset', source.getAttribute('srcset'));
         thumb.setAttribute('sizes', '104px');
       }

@@ -10,9 +10,8 @@ needs:
 settings: {}
 pictures:
   video_bundle.pb_content_image:
-    style: pb_original_size
-    responsive: false
-    view_mode: pb_media_original_size
-# The transcript is a native disclosure; the video library is not needed.
+    style: pb_card
+    responsive: true
+    view_mode: pb_media_card
 libraries:
   - paragraphs_bundles/widget

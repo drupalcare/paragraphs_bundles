@@ -10,6 +10,6 @@ needs:
 settings: {}
 pictures:
   image_bundle.pb_content_image:
-    style: pb_original_size
-    responsive: false
-    view_mode: pb_media_original_size
+    style: pb_responsive_image_wide
+    responsive: true
+    view_mode: pb_media_responsive_wide

@@ -1,11 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Glossary for the Tabs.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The strip's buttons and counter are created by the script beside the tab
- * list, never inside it: PB needs the tab list to stay a child of the tab set.
  */
 
 :where(.pb-pattern--tabs-glossary > .pb-ui-inner) {
@@ -39,7 +35,6 @@
   mask-image: linear-gradient(90deg, transparent, #000 var(--pb-pattern-glossary-start), #000 calc(100% - var(--pb-pattern-glossary-end)), transparent);
 }
 
-/* The fade follows the strip's own scroll edges; "90deg" is drawn physically. */
 [dir="rtl"] .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary .pb-tabs__tabset > .pb-tabs__tablist {
   flex-direction: row;
   -webkit-mask-image: linear-gradient(270deg, transparent, #000 var(--pb-pattern-glossary-start), #000 calc(100% - var(--pb-pattern-glossary-end)), transparent);
@@ -149,7 +144,6 @@
   opacity: 0.4;
 }
 
-/* With nothing to scroll the buttons would do nothing: they go away. */
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary:not(.pb-pattern-glossary--ready) .pb-pattern-glossary-scroll,
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary.pb-pattern-glossary--static .pb-pattern-glossary-scroll {
   display: none;

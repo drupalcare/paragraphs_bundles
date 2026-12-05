@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Directory for the Link bundle.
- *
- * Each row is a two-column grid made from its two fields, reached by position
- * because the field wrappers come from the theme. The closing rule sits on the
- * list, not on a last row: a theme may wrap every row, which would make each
- * one a last child.
  */
 
 :where(.pb-pattern--link-directory > .pb-ui-inner) {
@@ -14,7 +9,7 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+/* Outranks the base `.paragraphs-bundles > .pb-ui-inner` color. */
 .paragraphs-bundles.pb-pattern--link-directory > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -54,7 +49,7 @@
   min-width: 0;
   letter-spacing: 0.04em;
   color: var(--pb-tx, var(--pb-pattern-muted));
-  font-size: clamp(0.875rem, 1.6cqi, 1rem);
+  font-size: clamp(0.9375rem, 1.6cqi, 1rem);
   font-weight: 600;
   font-variant-caps: all-small-caps;
   overflow-wrap: anywhere;

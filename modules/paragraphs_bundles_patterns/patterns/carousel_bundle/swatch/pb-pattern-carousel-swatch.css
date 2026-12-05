@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Swatch for the Carousel.
- *
- * Square tiles opened by a circular clip, with magnetic arrows. The arrows
- * sit in the control row, not over the tiles, so no control can ever reach a
- * tile's title or text at any width.
  */
 
 @property --pb-pattern-progress {
@@ -20,16 +16,12 @@
   background: var(--pb-pattern-stage-bg);
 }
 
-/* The tiles run edge to edge; the header keeps the inline padding its siblings have. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch > .pb-ui-inner > :is(.pb-content__kicker, .pb-content__title, .pb-content__lede) {
   padding-inline: clamp(16px, 5cqi, 64px);
 }
 
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel.pb-has-arrows .pb-carousel__viewport {
   display: grid;
-
-  /* The controls get their own row: PB's viewport is height 100%, which must
-     not squeeze the rows together, and 16px always separates tiles from them. */
   grid-template-rows: auto auto;
   grid-template-columns: 0 repeat(4, auto) minmax(0, 1fr);
   align-items: center;
@@ -183,13 +175,12 @@
   opacity: 1;
 }
 
-/* Tiles. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__wrapper.pb-u-small-screen .pb-carousel__slide {
   flex: 0 0 100%;
 }
 
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__wrapper:not(.pb-u-small-screen) .pb-carousel__slide {
-  flex: 0 0 calc((100% - 3 * var(--pb-pattern-gap, 0px)) / 4 - 0.5px);
+  flex: 0 0 calc((100% - 2 * var(--pb-pattern-gap, 0px)) / 3 - 0.5px);
 }
 
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide {
@@ -208,16 +199,12 @@
   clip-path: circle(72% at 50% 50%);
 }
 
-.paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide.pb-is-active:nth-child(4n + 2) {
+.paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide.pb-is-active:nth-child(3n + 2) {
   transition-delay: 120ms;
 }
 
-.paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide.pb-is-active:nth-child(4n + 3) {
+.paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide.pb-is-active:nth-child(3n + 3) {
   transition-delay: 240ms;
-}
-
-.paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide.pb-is-active:nth-child(4n + 4) {
-  transition-delay: 360ms;
 }
 
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide > .paragraphs-bundles,
@@ -258,8 +245,6 @@
   transform: scale(1.05);
 }
 
-/* The photo fills the tile, so text sits on its own scrim box. */
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide .pb-content__title {
   position: relative;
   order: 1;
@@ -271,7 +256,6 @@
   font-weight: 650;
 }
 
-/* PB forces heading backgrounds transparent with !important. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__slide .pb-content__title::before {
   position: absolute;
   z-index: -1;
@@ -286,13 +270,10 @@
   overflow: hidden;
   order: 2;
   padding: 0 var(--pb-px12);
-
-  /* Bottom space is a border, not padding: padding inside a clamped box lets the
-     next line show through as a half-cut line. */
   border-block-end: var(--pb-px8) solid transparent;
   border-radius: 0 0 12px 12px;
   background: color-mix(in sRGB, var(--pb-pattern-stage-bg) 70%, transparent);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   line-height: 1.4;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
@@ -322,7 +303,6 @@
   }
 }
 
-/* On a phone both arrows lead the row, then the dots and the pause. */
 @container pb-pattern-region (max-width: 30rem) {
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-swatch.pb-u-horizontal-carousel .pb-carousel__options-bar .pb-nav__prev {
     grid-column: 2;

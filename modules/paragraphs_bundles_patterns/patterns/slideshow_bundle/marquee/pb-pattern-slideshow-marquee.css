@@ -1,17 +1,6 @@
 /**
  * @file
  * Pattern Marquee for the Slideshow: a Hero in every slide on a dark stage.
- *
- * The new photo opens through five slats (a mask animated on .pb-is-active,
- * PB keeps its own opacity swap underneath) and the words rise in on a solid
- * band. Previous and Next are full-height glass rails on the photo edges; the
- * numbered buttons become a tick ruler and Pause a square chip, both in a
- * strip under the photo. Needs no script.
- *
- * Nested rules read `.pb-slideshow__slide .pb-hero:not(.pb-pattern)`, so a
- * Hero outside this Pattern, or one with its own Pattern, is not changed.
- * Colors read the editor first: --pb-tx and --pb-bg on the nested Hero's text
- * box, then the slideshow's (inherited), then the stage tokens.
  */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee {
@@ -29,13 +18,11 @@
   background: var(--pb-bg, var(--pb-pattern-stage-bg));
 }
 
-/* The stage is the size the photo and the rails are measured against. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__stage {
   position: relative;
   container: pb-pattern-marquee / inline-size;
 }
 
-/* The Slide Title stays for screen readers only. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__slide-inner > .pb-slideshow__title {
   position: absolute;
   overflow: hidden;
@@ -44,8 +31,6 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
-
-/* ---- The nested Hero. Phone: photo on top, words below on the stage. ---- */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
   overflow: hidden;
@@ -91,9 +76,6 @@
   padding-inline: clamp(1.25rem, 5cqi, 2.5rem);
 }
 
-/* Specific on purpose (rule C2): APEX paints every div and heading with its
-   own text colors, which would put dark words on this dark band. The color
-   still comes from --pb-tx when an editor sets one. */
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-marquee .pb-slideshow__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner {
   color: var(--pb-tx, var(--pb-pattern-stage-color));
 }
@@ -125,8 +107,6 @@
   height: auto;
 }
 
-/* The Hero's button: the Link title in a stage-color outlined box. No Link
-   title, no button. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: inline-flex;
   clear: none;
@@ -150,8 +130,6 @@
   background-color: var(--pb-tx, var(--pb-pattern-stage-color));
 }
 
-/* ---- Motion: the shutter opens the photo, the band rises. ---- */
-
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__slide.pb-is-active .pb-hero:not(.pb-pattern) .pb-u-image-full {
   animation: pb-pattern-slideshow-marquee-shutter 0.8s var(--pb-pattern-ease-out) backwards;
 }
@@ -160,9 +138,6 @@
   animation: pb-pattern-slideshow-marquee-rise 0.7s var(--pb-pattern-ease-out) 0.35s backwards;
 }
 
-/* Five slats: five mask layers of one size, at 0%, 25%, 50%, 75% and 100%,
-   which at 20.5% wide sit side by side with a hair of overlap. Only the size
-   moves. With no forwards fill the mask is gone once the slats are open. */
 @keyframes pb-pattern-slideshow-marquee-shutter {
   from {
     -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000), linear-gradient(#000, #000);
@@ -219,8 +194,6 @@
   }
 }
 
-/* ---- Previous and Next: full-height glass rails on the photo edges. ---- */
-
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__stage > .pb-slideshow__arrows.pb-u-prev-next-arrow-on {
   position: absolute;
   z-index: 3;
@@ -254,8 +227,6 @@
   isolation: isolate;
 }
 
-/* PB keeps the button itself transparent with an important flag, so the glass is a
-   layer behind the chevron. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__stage > .pb-slideshow__arrows button::before {
   position: absolute;
   z-index: -1;
@@ -302,8 +273,6 @@
   transform: scaleX(-1);
 }
 
-/* ---- The strip under the photo: Pause chip at the start, ticks at the end. ---- */
-
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-marquee .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number {
   display: flex;
   overflow-x: auto;
@@ -329,7 +298,6 @@
   content: none;
 }
 
-/* Pause: a square-cornered chip with its word (PB's play label) and icon. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__stage > .pb-slideshow__nav .pb-nav__play {
   display: inline-flex;
   align-items: center;
@@ -376,8 +344,6 @@
   outline-offset: 2px;
 }
 
-/* The numbered buttons: a ruler of thin vertical ticks, the open one taller.
-   Each tick sits in a 44px button; its name is PB's aria-label. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn {
   position: relative;
   display: inline-grid;
@@ -429,8 +395,6 @@
   outline-offset: -2px;
 }
 
-/* ---- Wide: the photo fills the stage, the words sit on a band at the lower
-   start, clear of the rails. ---- */
 @container pb-pattern-region (min-width: 45rem) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-marquee .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
     min-block-size: var(--pb-pattern-marquee-h);

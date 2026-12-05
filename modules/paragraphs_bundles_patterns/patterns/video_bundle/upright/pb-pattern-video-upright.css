@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Upright for Video: a tall phone film with a large title beside it.
- *
- * Colors sit on the inner element as --pb-* tokens or under :where(), so the
- * editor's Background, Text and Link settings win. Layout is specific because
- * PB's own rule on the inner element sets display at class specificity.
  */
 
 :where(.pb-pattern--video-upright > .pb-ui-inner) {
@@ -45,11 +41,10 @@
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__stage {
   grid-area: stage;
   inline-size: 100%;
-  max-inline-size: min(100%, 22.5rem);
+  max-inline-size: min(100%, 22.5rem, calc(var(--pb-video-max-block) * var(--pb-video-w) / var(--pb-video-h)));
   margin-inline: 0;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-content__title {
   --pb-sl-measure: 11ch;
 
@@ -97,7 +92,6 @@
   padding-inline: 1rem;
 }
 
-/* :not([hidden]), or this outranks the rule that hides Play once it runs. */
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__play:not([hidden]) {
   display: flex;
 }
@@ -131,15 +125,10 @@
   clip-path: none;
 }
 
-/* A theme may fill the summary on hover (APEX paints a pale form ground),
-   which hides this Pattern's light words on a dark stage. Hover keeps the
-   Pattern's own ground and shows an underline instead; the summary's
-   spacing and divider stay the theme's, as before. Focus draws a ring in
-   the text color. */
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript > summary:hover {
-  background-color: transparent;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+  background-color: transparent;
 }
 
 .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript > summary:focus-visible {
@@ -147,8 +136,6 @@
   outline-offset: 2px;
 }
 
-/* Open and close slide; a browser without ::details-content or
-   interpolate-size opens at once, as before. */
 @supports selector(::details-content) and (interpolate-size: allow-keywords) {
   @media (prefers-reduced-motion: no-preference) {
     .paragraphs-bundles.pb-video.pb-pattern--video-upright .pb-video__transcript {

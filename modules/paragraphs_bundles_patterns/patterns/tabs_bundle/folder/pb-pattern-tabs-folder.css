@@ -1,9 +1,6 @@
 /**
  * @file
  * Pattern Folder for the Tabs.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
  */
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-folder {
@@ -17,7 +14,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--tabs-folder > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -41,8 +37,6 @@
   padding-inline: var(--pb-px20);
 }
 
-/* PB's button clips its overflow; the two curved joins below sit outside the
-   active tab, so the clip would cut them off. */
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-folder .pb-tabs__tablist > button.pb-is-active {
   z-index: 1;
   overflow: visible;

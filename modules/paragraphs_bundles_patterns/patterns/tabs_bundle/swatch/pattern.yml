@@ -15,6 +15,5 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
-# The script reads only the server-rendered tabs and panels.
 libraries:
   - paragraphs_bundles/widget

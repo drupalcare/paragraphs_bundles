@@ -1,12 +1,6 @@
 /**
  * @file
  * Pattern Cube for the 3D Flip Box.
- *
- * The box is a real block: the back sits on the next side and the whole block
- * rolls. Colors and spacing are the editor's and are not touched here. The
- * turn button is restated at 44px on a transparent ground in the end corner.
- * Every selector keeps the stock chain and adds this Pattern's root, so it
- * outranks the bundle's own flip rules.
  */
 
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube {
@@ -15,19 +9,15 @@
   --pb-pattern-cube-gutter: calc(var(--pb-pattern-target, 44px) + 1.75rem);
 }
 
-/* Right-to-left: the back arrives from the left side. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube:dir(rtl) {
   --pb-pattern-cube-turn: -90deg;
 }
 
-/* The scene measures itself so the depth follows the box, and the stronger
-   perspective grows with the width so a wide box does not distort. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene {
   container-type: size;
   perspective: clamp(1600px, 280cqi, 9000px);
 }
 
-/* Half the side that turns away is the depth of the block. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y {
   --pb-pattern-cube-depth: 50cqw;
 }
@@ -36,25 +26,25 @@
   --pb-pattern-cube-depth: 50cqh;
 }
 
-/* Rest: the block sits back by its depth so the front face lands on the
-   scene plane and keeps its real size. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y) .pb-3d-flip-box__inner {
   transition: transform var(--pb-pattern-cube-time) var(--pb-pattern-ease-out);
   transform: translateZ(calc(var(--pb-pattern-cube-depth) * -1));
 }
 
-/* Rolled: hover, keyboard focus on the faces, or the toggle button. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y:is(:hover, .pb-is-flipped) .pb-3d-flip-box__inner,
-.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y .pb-3d-flip-box__inner:focus-within {
+.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within) {
   transform: translateZ(calc(var(--pb-pattern-cube-depth) * -1)) rotateY(calc(var(--pb-pattern-cube-turn) * -1));
 }
 
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-x:is(:hover, .pb-is-flipped) .pb-3d-flip-box__inner,
-.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-x .pb-3d-flip-box__inner:focus-within {
+.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-x .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within) {
   transform: translateZ(calc(var(--pb-pattern-cube-depth) * -1)) rotateX(90deg);
 }
 
-/* Faces: the front on the near side, the back on the next side. */
+.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y):not(.pb-is-flipped):hover .pb-3d-flip-box__inner:has(.pb-3d-flip-box__front:focus-within) {
+  transform: translateZ(calc(var(--pb-pattern-cube-depth) * -1));
+}
+
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y) .pb-3d-flip-box__front {
   transform: translateZ(var(--pb-pattern-cube-depth));
 }
@@ -67,17 +57,11 @@
   transform: rotateX(-90deg) translateZ(var(--pb-pattern-cube-depth));
 }
 
-/* Default sides: a light front and a dark back, each with a thin edge, so the
-   two sides read as two sides of one block. The editor's own colors win. */
 :where(.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__front) {
   color: var(--pb-tx, var(--pb-pattern-ink));
   background: var(--pb-bg, var(--pb-pattern-raised));
 }
 
-/* Specific on purpose: APEX paints every div and heading with its own text
-   colors, which would put dark words on this dark face, and PB's APEX bridge
-   hands them down at 0,3,0. The color still comes from --pb-tx when an editor
-   sets one. */
 .paragraphs-bundles.pb-pattern.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__back {
   color: var(--pb-tx, var(--pb-pattern-stage-color));
 }
@@ -99,14 +83,13 @@
   box-shadow: inset 0 0 0 1px var(--pb-pattern-stage-line);
 }
 
-/* The turn button owns the end corner, so the faces keep a gutter there. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__inner .pb-3d-flip-box__front,
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__inner .pb-3d-flip-box__back {
-  /* The words sit in the middle of the card's height, front and back. A grid
-     with centered content keeps them whole whatever the stock flex does. */
   display: grid;
+  overflow-y: auto;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
+  align-content: safe center;
   justify-items: start;
   box-sizing: border-box;
   padding-inline-start: clamp(16px, 4cqi, 28px);
@@ -124,12 +107,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No roll: the faces cross-fade with the bundle's own opacity rules. */
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y) .pb-3d-flip-box__inner,
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y:is(:hover, .pb-is-flipped) .pb-3d-flip-box__inner,
-  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y .pb-3d-flip-box__inner:focus-within,
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-y .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within),
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-x:is(:hover, .pb-is-flipped) .pb-3d-flip-box__inner,
-  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-x .pb-3d-flip-box__inner:focus-within {
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene.pb-3d-flip-box--flip-x .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within),
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-cube .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y):not(.pb-is-flipped):hover .pb-3d-flip-box__inner:has(.pb-3d-flip-box__front:focus-within) {
     transition: none;
     transform: none;
   }

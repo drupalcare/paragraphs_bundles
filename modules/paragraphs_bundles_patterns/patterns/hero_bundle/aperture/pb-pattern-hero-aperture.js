@@ -1,11 +1,7 @@
+// cspell:ignore Thaana
 /**
  * @file
  * Pattern Aperture: opens the photo when in view, title rises word by word.
- *
- * Without this script the photo and title show normally. The heading keeps
- * its full text as the accessible name; the built word spans are hidden from
- * assistive technology. With reduced motion on, the photo opens at once and
- * the title is not split.
  */
 
 ((Drupal) => {
@@ -36,8 +32,7 @@
       return () => {};
     }
     title.setAttribute('aria-label', text);
-    // Word boxes run in the page's direction, so English on an Arabic page
-    // printed back to front. The pieces follow the text's own direction.
+    // Pieces follow the text's own direction, not the page's.
     let setDir = false;
     const first = text.match(FIRST_LETTER);
     if (first) {
@@ -97,7 +92,12 @@
       title && !motion.reducedMotion() ? splitWords(title) : () => {};
     root.setAttribute('data-pb-pattern-ready', '');
 
-    const observer = new IntersectionObserver(
+    let observer = null;
+    const open = () => {
+      observer.disconnect();
+      root.classList.add('pb-pattern-is-open');
+    };
+    observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting) {
           open();
@@ -105,10 +105,6 @@
       },
       { threshold: 0.2 },
     );
-    const open = () => {
-      observer.disconnect();
-      root.classList.add('pb-pattern-is-open');
-    };
 
     signal.addEventListener(
       'abort',
@@ -121,7 +117,6 @@
       { once: true },
     );
 
-    // Reduced motion turned on before the photo came into view: open it now.
     motion.onReducedMotionChange(signal, (reduced) => {
       if (reduced) {
         open();

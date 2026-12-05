@@ -1,18 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Pillar for the Slideshow: named tabs over a Hero split.
- *
- * The numbered buttons become a row of tabs across the top of the stage, each
- * carrying its slide's Slide Title (written into data-pb-pattern-label by the
- * Pattern script); the open tab has a 3px bar along its top that fills over
- * the slide time. Pause is a square cell at the end of the row. No arrows:
- * the keyboard arrows still work (PB's script). Without the script the tabs
- * show PB's numbers and the open tab's bar is simply full.
- *
- * Nested rules read `.pb-slideshow__slide .pb-hero:not(.pb-pattern)`, so a
- * Hero outside this Pattern, or one with its own Pattern, is not changed.
- * Colors read the editor first: --pb-tx and --pb-bg on the nested Hero's text
- * box, then the slideshow's (inherited), then the page tokens.
  */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar {
@@ -26,7 +15,6 @@
   background: var(--pb-bg, var(--pb-pattern-surface));
 }
 
-/* The tab row goes above the slides; it follows them in the markup. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage {
   display: flex;
   flex-direction: column;
@@ -36,8 +24,6 @@
   order: 2;
 }
 
-/* The Slide Title is the tab's name, so inside the slide it stays for screen
-   readers only. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide-inner > .pb-slideshow__title {
   position: absolute;
   overflow: hidden;
@@ -46,8 +32,6 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
-
-/* ---- The tab row. ---- */
 
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number {
   display: flex;
@@ -74,8 +58,6 @@
   content: none;
 }
 
-/* Phone: the open tab's name on its own line under the row of numbers. The
-   name is already the tab's accessible name, so the copy is decorative. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number[data-pb-pattern-current]::after {
   display: block;
   flex: 1 0 100%;
@@ -94,8 +76,6 @@
   content: none;
 }
 
-/* A tab: equal share of the row, the slide's name (or number), a rule along
-   its foot. Its accessible name is set by the Pattern script. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn {
   position: relative;
   display: flex;
@@ -144,8 +124,6 @@
   outline-offset: -4px;
 }
 
-/* With the script, the name (wide) or the padded number (phone) is printed
-   from the data attributes; PB's own number is hidden. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn[data-pb-pattern-num] > span {
   display: none;
 }
@@ -161,8 +139,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The timer bar, on the open tab only: a track in the line color with the
-   fill on top. Without the script, or with no slide time, it is full. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn.pb-is-active::after {
   position: absolute;
   block-size: var(--pb-pattern-pillar-bar);
@@ -199,8 +175,6 @@
   }
 }
 
-/* Pause: one square cell at the end of the row, a 1px rule before it. The
-   word option is kept for screen readers only, so the cell stays square. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav .pb-nav__play {
   display: grid;
   flex: 0 0 auto;
@@ -257,8 +231,6 @@
   outline-offset: -4px;
 }
 
-/* ---- The nested Hero. Phone: photo 16:10 on top, words below. ---- */
-
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
   display: grid;
   overflow: hidden;
@@ -266,7 +238,6 @@
   background: transparent;
 }
 
-/* PB's clearfix pseudo-elements would become empty grid cells. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::before,
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::after {
   content: none;
@@ -278,7 +249,6 @@
   aspect-ratio: 16 / 10;
 }
 
-/* Outranks the Hero's own height classes, so the slide decides the height. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .pb-u-image-full img {
   position: absolute;
   display: block;
@@ -341,9 +311,6 @@
   height: auto;
 }
 
-/* The Hero's button: the Link title in an ink-filled rectangle. Specific on
-   purpose (rule C2), so a theme that paints links cannot change its words.
-   No Link title, no button. */
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: inline-flex;
   clear: none;
@@ -369,7 +336,6 @@
   background-color: transparent;
 }
 
-/* ---- Wide: tabs carry names, the Hero splits photo and words 6/6. ---- */
 @container pb-pattern-region (min-width: 48rem) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number[data-pb-pattern-current]::after {
     content: none;
@@ -382,6 +348,10 @@
 
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn[data-pb-pattern-label]::before {
     content: attr(data-pb-pattern-label);
+    white-space: normal;
+    text-wrap: balance;
+    text-overflow: clip;
+    overflow-wrap: break-word;
   }
 
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
@@ -406,7 +376,6 @@
   }
 }
 
-/* ---- Very wide: photo first at 7/5, the text column at most 34rem. ---- */
 @container pb-pattern-region (min-width: 80rem) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -417,7 +386,6 @@
   }
 }
 
-/* No moving bar: it stays full on the open tab (PB pauses autoplay here too). */
 @media (prefers-reduced-motion: reduce) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-pillar.pb-pattern-is-running .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn.pb-is-active::after {
     animation: none;

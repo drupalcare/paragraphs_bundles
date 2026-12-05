@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Fuse for the Alert: passes the countdown to the burning line.
- *
- * PB's alert script owns the timer and closes the alert. This file only gives
- * the line its duration and mirrors the Pause button, which PB reports through
- * aria-pressed. It closes nothing and changes no timing. The lifecycle comes
- * from the shared base (paragraphs_bundles/widget).
  */
 
 ((Drupal) => {
@@ -16,7 +11,6 @@
   const RUNNING = 'pb-pattern-fuse--running';
   const PAUSED = 'pb-pattern-fuse--paused';
   const SECONDS_VAR = '--pb-pattern-fuse-seconds';
-  // A child path: an alert's body may hold another alert with its own Pause.
   const PAUSE_BUTTON =
     ':scope > .pb-ui-inner > .pb-alert--top > .pb-alert__countdown > [data-pb-countdown-pause]';
 
@@ -39,8 +33,6 @@
     const pause = root.querySelector(PAUSE_BUTTON);
     let observer = null;
     if (pause) {
-      // PB's click handler may run before or after one added here, so the
-      // attribute it writes is read instead of the click.
       observer = new MutationObserver(() => {
         root.classList.toggle(
           PAUSED,

@@ -1,19 +1,6 @@
 /**
  * @file
  * Pattern Shuffle for the Slideshow: a Hero card on a small pile of cards.
- *
- * The pile is two pseudo-elements on the slides box, turned a little; they
- * share the slides' grid cell, so they are always the card's size. The slide
- * that loses `pb-is-active` is tossed to the side with a spin inside PB's
- * 0.6s fade (paragraph-bundle-slideshow.css, the slide transition), and the
- * new one settles on the pile. Previous and Next are tilted rounded-square
- * tiles beside the card (under it on phones); the numbered buttons are small
- * tilted tiles. Needs no script.
- *
- * Nested rules read `.pb-slideshow__slide .pb-hero:not(.pb-pattern)`, so a
- * Hero outside this Pattern, or one with its own Pattern, is not changed.
- * The card's ground is the editor's slideshow ground when one is set
- * (--pb-pattern-editor-bg), else the page surface; words read --pb-tx first.
  */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle {
@@ -29,8 +16,6 @@
   --pb-pattern-shuffle-dir: -1;
 }
 
-/* The stage: card, then number tiles, then arrows. It clips the tossed card
-   and keeps room for the tilts. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__stage {
   display: grid;
   overflow: clip;
@@ -48,7 +33,6 @@
   isolation: isolate;
 }
 
-/* The pile: two colored cards under the top one, decorative. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__stage > .pb-slideshow__slides::before,
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__stage > .pb-slideshow__slides::after {
   z-index: -1;
@@ -71,7 +55,6 @@
   rotate: calc(var(--pb-pattern-shuffle-dir) * 2.5deg);
 }
 
-/* The Slide Title stays for screen readers only. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slide-inner > .pb-slideshow__title {
   position: absolute;
   overflow: hidden;
@@ -80,8 +63,6 @@
   white-space: nowrap;
   clip-path: inset(50%);
 }
-
-/* ---- Motion: toss the old card, settle the new one. ---- */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slides > .pb-slideshow__slide:not(.pb-is-active) {
   animation: pb-pattern-slideshow-shuffle-toss 0.55s ease-in;
@@ -113,8 +94,6 @@
   }
 }
 
-/* ---- The nested Hero: the top card. Phone: photo 4:3, words below. ---- */
-
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slide .pb-hero:not(.pb-pattern) {
   display: flex;
   flex-direction: column;
@@ -130,7 +109,6 @@
   box-shadow: 0 10px 24px color-mix(in sRGB, var(--pb-pattern-shadow) 16%, transparent);
 }
 
-/* PB's clearfix pseudo-elements would become empty grid cells. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::before,
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::after {
   content: none;
@@ -142,7 +120,6 @@
   aspect-ratio: 4 / 3;
 }
 
-/* Outranks the Hero's own height classes, so the card decides the height. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slide .pb-hero:not(.pb-pattern) .pb-u-image-full img {
   position: absolute;
   display: block;
@@ -199,7 +176,6 @@
   height: auto;
 }
 
-/* The Hero's button: the Link title as a rounded tag. No Link title, no tag. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: inline-flex;
   clear: none;
@@ -224,8 +200,6 @@
   background-color: var(--pb-tx, var(--pb-pattern-ink));
   rotate: calc(var(--pb-pattern-shuffle-dir) * -2deg);
 }
-
-/* ---- Number tiles: a row under the card. ---- */
 
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-shuffle .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number {
   display: flex;
@@ -290,7 +264,6 @@
   translate: 0 -2px;
 }
 
-/* The open tile: filled and lifted. Specific on purpose (rule C2). */
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-shuffle .pb-slideshow__stage > .pb-slideshow__nav.pb-slideshow__number.pb-slideshow__nav--nav > .pb-slideshow__nav-btn.pb-is-active {
   cursor: default;
   text-decoration: none;
@@ -304,9 +277,6 @@
   outline: 2px solid var(--pb-tx, var(--pb-pattern-ink));
   outline-offset: 3px;
 }
-
-/* ---- Previous and Next: tilted rounded-square tiles. Phone: under the
-   card, at its two bottom corners. ---- */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__stage > .pb-slideshow__arrows.pb-u-prev-next-arrow-on {
   display: flex;
@@ -347,8 +317,6 @@
   isolation: isolate;
 }
 
-/* PB keeps the button transparent with an important flag, so the tile is a
-   layer behind the chevron, with a 1.5px edge for its 3:1 boundary. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__stage > .pb-slideshow__arrows button::before {
   position: absolute;
   z-index: -1;
@@ -391,8 +359,6 @@
   transform: scaleX(-1);
 }
 
-/* ---- Wide: card 80% (at most 64rem), photo and words side by side, the
-   arrows outside the card at mid-height. ---- */
 @container pb-pattern-region (min-width: 60rem) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle {
     --pb-pattern-shuffle-card: min(80%, 64rem);
@@ -423,7 +389,6 @@
   }
 }
 
-/* No toss and no settle; the tilts stay, they do not move. */
 @media (prefers-reduced-motion: reduce) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slides > .pb-slideshow__slide:not(.pb-is-active),
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-shuffle .pb-slideshow__slides > .pb-slideshow__slide.pb-is-active {

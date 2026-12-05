@@ -1,11 +1,7 @@
+/* cspell:ignore inkfill opsz wght */
 /**
  * @file
  * Pattern Ink fill for the Icon.
- *
- * The glyph animates its own fill and weight. PB writes the editor's axes on
- * the wrapper, so setting them on the span replaces them on purpose; the
- * Pattern's description says so. The two axes are registered so the change
- * eases even in browsers that only interpolate matching axis lists.
  */
 
 @property --pb-pattern-inkfill-fill {
@@ -23,11 +19,10 @@
 :where(.pb-pattern--icon-inkfill > .pb-ui-inner) {
   padding: clamp(16px, 4cqi, 40px);
   color: var(--pb-pattern-ink);
-  border-radius: min(1rem, var(--pb-pattern-edge-room, 1rem)); /* square when stretched: pb-patterns-base.css */
+  border-radius: min(1rem, var(--pb-pattern-edge-room, 1rem));
   background: var(--pb-pattern-raised);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--icon-inkfill > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -39,17 +34,11 @@
   line-height: 1.15;
 }
 
-/* The icon, title and words share one centered axis. The header is a centered
-   column but the title field and the body default to start-aligned text, so
-   they sat left of the icon. The pattern owns the alignment, and the body
-   gets a readable column that stays centered. */
 .paragraphs-bundles.pb-icon.pb-pattern--icon-inkfill .pb-content__full {
   inline-size: 100%;
   text-align: center;
 }
 
-/* The theme sizes the field inside the heading, which left the title at body
-   size; the field takes the heading's own size here. */
 .paragraphs-bundles.pb-icon.pb-pattern--icon-inkfill .pb-content__title > .field--name-pb-content-title {
   text-align: center;
   font: inherit;
@@ -103,7 +92,6 @@
   color: var(--pb-lk-h, var(--pb-lk, color-mix(in srgb, currentColor 65%, transparent)));
 }
 
-/* Touch has no hover, so the filled glyph is the resting state there. */
 @media (hover: none) {
   .paragraphs-bundles.pb-icon.pb-pattern--icon-inkfill .icon-wrapper > span {
     --pb-pattern-inkfill-fill: 1;

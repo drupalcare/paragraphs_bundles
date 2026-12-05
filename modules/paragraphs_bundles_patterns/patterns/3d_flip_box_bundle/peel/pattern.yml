@@ -7,7 +7,7 @@ placement: outer-margin
 serves: [publication, creative, cultural]
 needs:
   - 'Fill in both the front and the back with Simple, Image, Icon or Link paragraphs. Keep the top corner at the start of each side free of text, because the turn button sits there.'
-  - 'Set a height for the box. Plain colors read best, because the fold is a neutral shadow.'
+  - 'The box is 350px tall unless you change its height; raise it when a side holds more than a heading, a few lines and one link, because a longer side scrolls inside the box. Plain colors read best, because the fold is a neutral shadow.'
 settings:
   pb_display_flip_xy: flip_y
 pictures:

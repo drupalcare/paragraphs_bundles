@@ -2,26 +2,6 @@
  * @file
  * Pattern Tide: visible control words and the photo drift for the Slideshow.
  *
- * PB prints the Previous and Next words inside core's `.visually-hidden`,
- * which is `position: absolute !important`, so CSS cannot bring them back on
- * screen. The script copies those translated words into
- * data-pb-pattern-label on each button and CSS prints them. When an editor
- * turns the visible Play and Pause words off, the script writes them with
- * Drupal.t() on PB's two icon spans so the control still reads as a word.
- *
- * It also measures the controls (Pause, Previous, Next) and writes their
- * width into --pb-pattern-tide-room, so on wide screens the caption keeps
- * clear of them on the same line. The drift runs only while PB's slideshow
- * plays on its own (a slide time and a Pause button exist), and is held
- * while it is paused or the tab is hidden, so moving content can always be
- * stopped (WCAG 2.2.2). Reduced motion is the stylesheet's: its
- * reduced-motion media query turns the drift off, and follows a change made
- * during the visit, so this script does not read the preference.
- *
- * The script reads PB's state and never changes it; PB's script is
- * untouched. On detach every attribute it wrote is removed. The lifecycle comes
- * from the shared base (paragraphs_bundles/widget).
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
@@ -62,7 +42,6 @@
     const nav = stage.querySelector(':scope > .pb-slideshow__nav');
     const arrows = stage.querySelector(':scope > .pb-slideshow__arrows');
 
-    // Previous and Next: PB's own translated words, made visible.
     arrows
       ?.querySelectorAll(':scope > :is(.pb-nav__prev, .pb-nav__next)')
       .forEach((button) => {
@@ -73,8 +52,6 @@
         }
       });
 
-    // Play and Pause: PB prints the words itself when the label option is
-    // on; otherwise the words are new here and come from Drupal.t().
     const play = nav?.querySelector(':scope > .pb-nav__play') ?? null;
     if (play && !play.classList.contains('pb-nav__play--labelled')) {
       const playIcon = play.querySelector(':scope > .pb-nav__play-icon');
@@ -87,7 +64,6 @@
       }
     }
 
-    // The room the controls take on the caption line.
     const measure = () => {
       const width =
         (nav ? nav.getBoundingClientRect().width : 0) +
@@ -106,7 +82,6 @@
       measure();
     }
 
-    // The drift: only with autoplay, held while paused or hidden.
     const time = Number.parseInt(stage.dataset.slideTime, 10) || 0;
     if (time > 0 && play) {
       root.style.setProperty('--pb-pattern-time', `${time}ms`);

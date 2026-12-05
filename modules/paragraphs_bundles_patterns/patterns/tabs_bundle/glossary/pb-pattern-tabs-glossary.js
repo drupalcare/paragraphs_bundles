@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Glossary for the Tabs: scroll buttons, fade edges and a counter.
- *
- * The buttons and the counter are placed beside PB's tab list, never inside
- * it: PB refuses a tab whose list is not a child of the tab set. The page
- * never moves when a term opens; only the strip scrolls. The lifecycle comes
- * from the shared base (paragraphs_bundles/widget).
  */
 
 ((Drupal) => {
@@ -55,12 +50,10 @@
     now.className = 'pb-pattern-glossary-count-now';
     count.append(now, ` / ${pad(total)}`);
 
-    // Beside the list, as children of the tab set.
     list.before(prev);
     list.after(next);
     next.after(count);
 
-    // Scroll edges: Math.abs because scrollLeft runs negative right to left.
     const updateEdges = () => {
       const left = Math.abs(list.scrollLeft);
       const atStart = left < 2;
@@ -101,7 +94,6 @@
       now.textContent = pad(index + 1);
       if (index >= 0) {
         const tab = tabs[index];
-        // Only the strip scrolls: the page never moves.
         const listBox = list.getBoundingClientRect();
         const tabBox = tab.getBoundingClientRect();
         if (tabBox.left < listBox.left || tabBox.right > listBox.right) {

@@ -1,22 +1,6 @@
 /**
  * @file
  * Pattern Tide for the Slideshow: calm, image-led, word-only controls.
- *
- * One wide photo at a time inside a generous page-ground margin. While a
- * slide is shown its photo drifts from 1.06 to its full frame over the slide
- * time; the Pattern script turns the drift on only when the slideshow plays
- * on its own, and holds it while paused. Under the photo, a caption row: the
- * Image title, then Pause, Previous and Next as words (the script copies
- * PB's translated hidden words into data-pb-pattern-label; CSS prints them).
- *
- * Layout: the stage is a grid. Phone: the slides fill row 1 (photo, then the
- * caption), the controls sit on row 2. Wide (region 48rem and up, once the
- * script has measured the controls): the controls move up to the caption
- * line at its end, and the caption keeps --pb-pattern-tide-room plus a gap
- * clear of them, so a button never touches the words. Without the script the
- * phone layout stays at every width.
- *
- * PB's slide swap (opacity and visibility) is untouched.
  */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide {
@@ -32,8 +16,6 @@
   padding-inline: clamp(24px, 6cqi, 96px);
 }
 
-/* ---- The stage grid. ---- */
-
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide .pb-slideshow__stage {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -48,8 +30,6 @@
   grid-row: 1;
   grid-column: 1 / -1;
 }
-
-/* ---- The photo, and its drift. ---- */
 
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide .pb-slideshow__slide .pb-image > .pb-image__inner {
   display: flex;
@@ -98,11 +78,6 @@
   }
 }
 
-/* ---- The caption: the Image title, under the photo whatever its position
-   setting. The Slide Title and a description, if an editor adds them, follow
-   it and keep the same room. ---- */
-
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide .pb-slideshow__slide .pb-image__inner > .pb-content__title {
   order: 2;
   margin-block: clamp(12px, 1.5cqi, 20px) 0;
@@ -124,8 +99,6 @@
   margin-block-start: 0.25rem;
   color: var(--pb-tx, var(--pb-pattern-muted));
 }
-
-/* ---- The controls: words, no boxes. ---- */
 
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-tide .pb-slideshow__stage > .pb-slideshow__nav {
   display: flex;
@@ -204,8 +177,6 @@
   outline-offset: 2px;
 }
 
-/* Previous and Next: in the flow, always visible, words with a short
-   hairline between them. */
 .paragraphs-bundles.pb-pattern.pb-pattern--slideshow-tide .pb-slideshow__stage > .pb-slideshow__arrows.pb-u-prev-next-arrow-on {
   display: flex;
   overflow: visible;
@@ -223,7 +194,6 @@
   content: none;
 }
 
-/* PB nudges the arrows sideways on hover; words stay still here. */
 .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide .pb-slideshow__stage > .pb-slideshow__arrows button:is(.pb-nav__prev, .pb-nav__next):hover {
   transform: none;
 }
@@ -286,7 +256,6 @@
   outline-offset: 0;
 }
 
-/* ---- Wide: 16:9, and the controls on the caption line. ---- */
 @container pb-pattern-region (min-width: 48rem) {
   .paragraphs-bundles.pb-slideshow.pb-pattern--slideshow-tide {
     --pb-pattern-tide-ratio: 16 / 9;

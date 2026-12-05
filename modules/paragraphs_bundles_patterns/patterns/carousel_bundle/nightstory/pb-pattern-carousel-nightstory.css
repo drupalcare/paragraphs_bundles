@@ -1,10 +1,7 @@
+/* cspell:ignore Nightstory nightstory */
 /**
  * @file
  * Pattern Nightstory for the Carousel.
- *
- * Two tall photo cards with story bars across the top. The active bar's fill
- * is a CSS animation that restarts when PB moves pb-is-active, so it needs no
- * script. The title rises word by word (see the script).
  */
 
 :where(.pb-pattern--carousel-nightstory > .pb-ui-inner) {
@@ -38,7 +35,6 @@
   display: contents;
 }
 
-/* Story bars sit over the photos; each card keeps an 80px band clear of them. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__dots {
   position: absolute;
   z-index: 2;
@@ -112,7 +108,6 @@
   }
 }
 
-/* Prev, play, next at the end of a row under the cards. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__options-bar .pb-nav__prev {
   grid-row: 2;
   grid-column: 2;
@@ -162,7 +157,6 @@
   transform: scaleX(-1);
 }
 
-/* Cards. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__wrapper.pb-u-small-screen .pb-carousel__slide {
   flex: 0 0 100%;
 }
@@ -192,8 +186,6 @@
   inset: 0;
 }
 
-/* The photo fills the card; PB's Image paragraph stays a static shell so the
-   wrapper can be absolute against the slide. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__slide > .paragraphs-bundles,
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__slide > .paragraphs-bundles > .pb-ui-inner {
   position: static;
@@ -228,7 +220,6 @@
   transform: scale(1);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__slide .pb-content__title {
   order: 1;
   margin-block: 0 var(--pb-px12);
@@ -283,12 +274,10 @@
   }
 }
 
-/* Its own shape: no other Pattern's arrows are this soft square. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel .pb-carousel__options-bar .pb-ui-btn:is(.pb-nav__prev, .pb-nav__next) {
   border-radius: 12px;
 }
 
-/* On a phone the controls sit at the start of the row. */
 @container pb-pattern-region (max-width: 30rem) {
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-nightstory.pb-u-horizontal-carousel.pb-has-arrows .pb-carousel__viewport {
     grid-template-columns: 0 repeat(3, auto) minmax(0, 1fr);

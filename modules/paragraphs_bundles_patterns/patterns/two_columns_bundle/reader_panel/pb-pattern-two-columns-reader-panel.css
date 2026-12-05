@@ -1,12 +1,6 @@
 /**
  * @file
  * Pattern Reader panel for the Two columns layout.
- *
- * The right column folds away with PB's own toggle, moved to a round tab
- * on the divider between the columns so the reader can read wider. The tab
- * keeps its own light chip colors so it stays visible on any background.
- * It shows, with the columns side by side, only from the editor's layout
- * breakpoint; the text on both sides is kept clear of it.
  */
 
 @media (prefers-reduced-motion: reduce) {
@@ -211,10 +205,18 @@
   }
 }
 
-/* The first heading of each column is the display face. */
 :where(.paragraphs-bundles.pb-layout.pb-pattern--two-columns-reader-panel .pb-two-columns > div > .pb-layout-col__content :is(h2, h3, .pb-content__title):first-child) {
   margin-block-start: 0;
   font-family: var(--pb-pattern-font-display);
   font-size: clamp(1.375rem, 1rem + 1.6cqi, 2rem);
   line-height: 1.2;
+}
+
+.paragraphs-bundles.pb-layout.pb-pattern--two-columns-reader-panel .pb-layout-col__toolbar.pb-two-columns [data-col-toggle="right"][data-collapsed] {
+  justify-self: end;
+  margin-inline-start: 0;
+}
+
+.paragraphs-bundles.pb-layout.pb-pattern--two-columns-reader-panel .pb-two-columns > .pb-col-left:has(~ .pb-col-right[data-collapsed]) > .pb-layout-col__content {
+  padding-inline-end: calc(var(--pb-pattern-target) + 0.75rem);
 }

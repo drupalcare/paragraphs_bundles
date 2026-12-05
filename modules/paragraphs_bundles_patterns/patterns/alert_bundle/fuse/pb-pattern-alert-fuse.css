@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Fuse for the Alert.
- *
- * PB's countdown script owns the time limit. This line only shows it: the
- * script file gives it the seconds, and it stops on the same three things that
- * stop the countdown (pointer inside, keyboard focus inside, Pause pressed).
- * Without a countdown, or without the script, it stays a plain full-width rule.
  */
 
 :where(.pb-pattern--alert-fuse > .pb-ui-inner) {
@@ -14,12 +9,10 @@
   background: color-mix(in sRGB, var(--pb-alert-state-color, var(--pb-pattern-line)) 10%, var(--pb-pattern-surface));
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--alert-fuse > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
 
-/* Holds the words clear of the line whatever padding the editor picks. */
 .paragraphs-bundles.pb-alert.pb-pattern--alert-fuse > .pb-ui-inner > .pb-alert__content {
   margin-block-end: var(--pb-px8);
 }
@@ -57,7 +50,6 @@
 .paragraphs-bundles.pb-alert.pb-pattern--alert-fuse > .pb-ui-inner > .pb-alert--top > .pb-alert__countdown {
   min-block-size: var(--pb-pattern-target);
   padding-block: 0;
-  /* PB sets 4px; the number and "sec" stay 12px clear of the Pause button. */
   gap: var(--pb-px12);
 }
 
@@ -76,8 +68,6 @@
   block-size: var(--pb-px24);
 }
 
-/* On a narrow region with a state icon: icon and close share the first row, the
-   message takes the full width under them, the countdown has its own row. */
 @container pb-pattern-region (max-width: 36rem) {
   .paragraphs-bundles.pb-alert.pb-pattern--alert-fuse > .pb-ui-inner:has(> .pb-alert--top.pb--has-state) > .pb-alert__content {
     grid-row: 2;
@@ -97,7 +87,6 @@
   }
 }
 
-/* No moving line: the number stays if the editor turned it on. */
 @media (prefers-reduced-motion: reduce) {
   .paragraphs-bundles.pb-alert.pb-pattern--alert-fuse.pb-pattern-fuse--running > .pb-ui-inner::after {
     display: none;

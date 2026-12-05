@@ -19,8 +19,6 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
-# Loaded before the script. The slideshow library writes the pb-is-paused
-# state of Pause that holds the drift.
 libraries:
   - paragraphs_bundles/widget
   - paragraph_bundle_slideshow/paragraph-bundle-slideshow

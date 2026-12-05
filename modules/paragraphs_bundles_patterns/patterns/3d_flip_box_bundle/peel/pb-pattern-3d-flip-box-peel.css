@@ -1,15 +1,6 @@
 /**
  * @file
  * Pattern Peel for the 3D Flip Box.
- *
- * The front is cut away along a diagonal that sweeps from the end edge to a
- * small dog-ear at the start corner, uncovering the back. The fold shadow is a
- * neutral black on purpose, so it works on any face color. Colors and spacing
- * are the editor's and are not touched here. The turn button is restated at
- * 44px on a transparent ground in the end corner, which the cut uncovers.
- *
- * The x coordinates are written once as variables so right-to-left mirrors
- * them by switching --pb-pattern-peel-m to 1.
  */
 
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel {
@@ -27,18 +18,15 @@
   --pb-pattern-peel-gutter: calc(var(--pb-pattern-target, 44px) + 1.75rem);
 }
 
-/* Right-to-left: the dog-ear moves to the right corner. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel:dir(rtl) {
   --pb-pattern-peel-m: 1;
   --pb-pattern-peel-fold: to bottom left;
 }
 
-/* Flat faces: stacking uses z-index, so no depth is needed. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner {
   transform-style: flat;
 }
 
-/* The faces wrapper never turns. The bundle's own flip rules are answered. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y):is(:hover, .pb-is-flipped) .pb-3d-flip-box__inner,
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y) .pb-3d-flip-box__inner:focus-within {
   transform: translateZ(0);
@@ -55,15 +43,11 @@
   clip-path: polygon(var(--pb-pattern-peel-x0) 0, var(--pb-pattern-peel-x1) 0, var(--pb-pattern-peel-x1) 100%, var(--pb-pattern-peel-x0) 100%);
 }
 
-/* Peeled: hover, keyboard focus on the faces, the toggle button, or the state
-   the script reports for any of those. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:is(:hover, .pb-is-flipped, .pb-is-showing-back) .pb-3d-flip-box__inner .pb-3d-flip-box__front,
-.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner:focus-within .pb-3d-flip-box__front {
+.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within) .pb-3d-flip-box__front {
   clip-path: polygon(var(--pb-pattern-peel-x0) 0, var(--pb-pattern-peel-xt) 0, var(--pb-pattern-peel-x0) var(--pb-pattern-peel-s), var(--pb-pattern-peel-x0) var(--pb-pattern-peel-s));
 }
 
-/* Fold shadow: a band along the cut, on the side where the front is gone. It
-   has no width at rest, so it only shows once the front is lifting. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene::after {
   position: absolute;
   z-index: 1;
@@ -79,17 +63,19 @@
   clip-path: polygon(var(--pb-pattern-peel-xt) 0, var(--pb-pattern-peel-xg) 0, var(--pb-pattern-peel-xs) var(--pb-pattern-peel-s), var(--pb-pattern-peel-x0) var(--pb-pattern-peel-s));
 }
 
-/* Default paper: an opaque front over a darker back, so there is a sheet to
-   peel. The editor's own colors win (--pb-bg and --pb-tx). */
+.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__inner:has(.pb-3d-flip-box__front:focus-within) .pb-3d-flip-box__front {
+  clip-path: polygon(var(--pb-pattern-peel-x0) 0, var(--pb-pattern-peel-x1) 0, var(--pb-pattern-peel-x1) 100%, var(--pb-pattern-peel-x0) 100%);
+}
+
+.paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:not(.pb-is-flipped):hover:has(.pb-3d-flip-box__front:focus-within)::after {
+  clip-path: polygon(var(--pb-pattern-peel-x1) 0, var(--pb-pattern-peel-x1) 0, var(--pb-pattern-peel-x1) 100%, var(--pb-pattern-peel-x1) 100%);
+}
+
 :where(.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__front) {
   color: var(--pb-tx, var(--pb-pattern-ink));
   background: var(--pb-bg, var(--pb-pattern-raised));
 }
 
-/* Specific on purpose: APEX paints every div and heading with its own text
-   colors, which would put dark words on this dark face, and PB's APEX bridge
-   hands them down at 0,3,0. The color still comes from --pb-tx when an editor
-   sets one. */
 .paragraphs-bundles.pb-pattern.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__back {
   color: var(--pb-tx, var(--pb-pattern-stage-color));
 }
@@ -108,8 +94,6 @@
   border-radius: 0.75rem;
 }
 
-/* The front has no ground unless the editor sets one, so the back stays out
-   of sight until it is uncovered. Reduced motion uses the bundle's own fade. */
 @media screen and (prefers-reduced-motion: no-preference) {
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner .pb-3d-flip-box__back {
     transition: opacity 0.25s linear;
@@ -117,19 +101,22 @@
   }
 
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:is(:hover, .pb-is-flipped, .pb-is-showing-back) .pb-3d-flip-box__inner .pb-3d-flip-box__back,
-  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner:focus-within .pb-3d-flip-box__back {
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within) .pb-3d-flip-box__back {
     opacity: 1;
+  }
+
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__inner:has(.pb-3d-flip-box__front:focus-within) .pb-3d-flip-box__back {
+    opacity: 0;
   }
 }
 
-/* The turn button owns the end corner, so the faces keep a gutter there. */
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner .pb-3d-flip-box__front,
 .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner .pb-3d-flip-box__back {
-  /* The words sit in the middle of the card's height, front and back. A grid
-     with centered content keeps them whole whatever the stock flex does. */
   display: grid;
+  overflow-y: auto;
   grid-template-columns: minmax(0, 1fr);
   align-content: center;
+  align-content: safe center;
   justify-items: start;
   box-sizing: border-box;
   padding-inline-start: var(--pb-pattern-peel-gutter);
@@ -148,10 +135,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* No peel: the faces cross-fade with the bundle's own opacity rules. */
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner .pb-3d-flip-box__front,
   .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:is(:hover, .pb-is-flipped, .pb-is-showing-back) .pb-3d-flip-box__inner .pb-3d-flip-box__front,
-  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner:focus-within .pb-3d-flip-box__front {
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__inner:has(.pb-3d-flip-box__back:focus-within) .pb-3d-flip-box__front,
+  .paragraphs-bundles.pb-3d-flip-box.pb-pattern--3d-flip-box-peel .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__inner:has(.pb-3d-flip-box__front:focus-within) .pb-3d-flip-box__front {
     transition: none;
     clip-path: none;
   }

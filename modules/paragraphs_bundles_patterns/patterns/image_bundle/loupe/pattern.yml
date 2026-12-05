@@ -6,13 +6,13 @@ ground: light
 placement: outer-margin
 serves: [cultural, publication, creative]
 needs:
-  - 'Add an image at least 1.4 times wider than it is shown on the page. Smaller images show no glass.'
+  - 'Add a large image. The page draws it at the Wide (PB) sizes, up to 1700 pixels wide, and the glass shows only when that picture is at least 1.4 times wider than it is shown, so on very wide regions there is no glass.'
 settings: {}
 pictures:
   image_bundle.pb_content_image:
-    style: pb_original_size
-    responsive: false
-    view_mode: pb_media_original_size
+    style: pb_responsive_image_wide
+    responsive: true
+    view_mode: pb_media_responsive_wide
 # Loaded before the script.
 libraries:
   - paragraphs_bundles/widget

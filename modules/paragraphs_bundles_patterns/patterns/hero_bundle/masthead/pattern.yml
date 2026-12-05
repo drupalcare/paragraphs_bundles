@@ -1,3 +1,4 @@
+# cspell:ignore lheight sheight
 label: 'Masthead'
 description: 'An editorial hero like a magazine cover: a wide letterbox photo, then a very large title with a fine double rule under it, with the body at the start and a square split button at the end of the same row. Keep the title short, three to seven words. The button is the Link title, so fill it in.'
 weight: 4
@@ -8,7 +9,9 @@ serves: [publication, cultural, associations]
 needs:
   - 'Add a very wide Image, a Kicker (for example Issue 12), a short Title and two sentences of Body.'
   - 'To show the square button, add a Link and fill in the Link title: that title is the button text.'
-settings: {}
+settings:
+  pb_display_hero_lheight: '600'
+  pb_display_hero_sheight: '300'
 pictures:
   hero_bundle.pb_content_image:
     style: pb_responsive_image_wide

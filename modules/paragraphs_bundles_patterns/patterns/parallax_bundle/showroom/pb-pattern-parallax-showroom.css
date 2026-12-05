@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Showroom for the Parallax.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * --pb-pattern-enter comes from this Pattern's script and defaults to open.
  */
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom {
@@ -23,16 +19,11 @@
   text-align: center;
 }
 
-.paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax-section {
-  min-height: max(560px, 90vh);
-}
-
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
   display: grid;
   place-items: end center;
 }
 
-/* The spotlight opens with --pb-pattern-enter on the photo's own mask. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner > .pb-parallax__bg {
   position: absolute;
   inset-block-start: -18%;
@@ -73,15 +64,12 @@
   background: linear-gradient(0deg, color-mix(in sRGB, var(--pb-pattern-stage-bg) 78%, transparent) 70%, transparent 100%);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full > :not(.pb-content__title, .pb-content__kicker, .pb-content__lede),
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full > :is(.pb-content__title, .pb-content__kicker, .pb-content__lede) > * {
   max-width: 40rem;
   margin-inline: auto;
 }
 
-/* The title box keeps its inline padding (the 16px gutter near the end of this file), which the old 40rem cap on
-   .pb-content__full included, so the title's own cap gives that padding back. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax__text > .pb-content__full > .pb-content__title > * {
   max-width: calc(40rem - 2 * var(--pb-px16));
 }
@@ -132,7 +120,6 @@
   margin-block-start: 26px;
 }
 
-/* A pill: the fill sweeps in on hover and focus. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .field--name-pb-content-link a {
   position: relative;
   display: inline-flex;
@@ -145,7 +132,7 @@
   letter-spacing: 0.06em;
   border: 1px solid var(--pb-br, var(--pb-pattern-stage-line));
   border-radius: 999px;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   isolation: isolate;
 }
 
@@ -175,9 +162,6 @@
   clip-path: inset(0 0 0 0);
 }
 
-/* Holds the photo still in the stacked layout. PB writes an inline transform
-   and opacity on it at any width unless the section sets a breakpoint, and
-   only an animation can outrank an inline style without !important. */
 @keyframes pb-pattern-parallax-showroom-still {
   to {
     transform: none;
@@ -187,10 +171,6 @@
 }
 
 @container pb-pattern-region (max-width: 47.99rem) {
-  .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax-section {
-    min-height: 0;
-  }
-
   .paragraphs-bundles.pb-parallax.pb-pattern--parallax-showroom .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
     display: block;
     min-height: 0;
@@ -230,7 +210,6 @@
   }
 }
 
-/* The title band runs edge to edge; this keeps it off the edge. */
 :where(.pb-pattern--parallax-showroom .pb-content__full > .pb-content__title) {
   padding-inline: var(--pb-px16);
 }

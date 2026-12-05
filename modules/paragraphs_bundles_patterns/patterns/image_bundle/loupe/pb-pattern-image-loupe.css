@@ -1,20 +1,15 @@
 /**
  * @file
  * Pattern Loupe for the Image.
- *
- * The lens carries pointer-events: none, so a linked photo still clicks. It
- * adds no information, so nothing is lost for touch and keyboard users.
  */
 
-/* Mat: the photo sits on a raised ground with room around it. Under :where(),
-   so the editor's colors and padding win. */
 :where(.pb-pattern--image-loupe > .pb-ui-inner) {
   padding: clamp(10px, 2.4cqi, 24px);
   color: var(--pb-pattern-ink);
   background: var(--pb-pattern-raised);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+/* The base .pb-ui-inner color out-ranks the :where() ink above. */
 .paragraphs-bundles.pb-pattern--image-loupe > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -46,13 +41,9 @@
   overflow: hidden;
 }
 
-/* Cue: a small magnifier in the photo's end corner, only where the lens
-   exists (a fine pointer). It is decorative, sits on the photo and holds no
-   text. The disc is ::before and the glyph is a mask on ::after, so both
-   colors are the Pattern's own tokens. */
 @media (hover: hover) and (pointer: fine) {
-  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper::before,
-  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper::after {
+  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper.pb-pattern-can-magnify::before,
+  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper.pb-pattern-can-magnify::after {
     position: absolute;
     z-index: 1;
     box-sizing: border-box;
@@ -60,7 +51,7 @@
     pointer-events: none;
   }
 
-  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper::before {
+  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper.pb-pattern-can-magnify::before {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
@@ -70,7 +61,7 @@
     inset-inline-end: 0.75rem;
   }
 
-  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper::after {
+  .paragraphs-bundles.pb-image.pb-pattern--image-loupe .pb-image__wrapper.pb-pattern-can-magnify::after {
     width: 1.375rem;
     height: 1.375rem;
     background-color: var(--pb-pattern-ink);

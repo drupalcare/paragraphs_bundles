@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Horizon for the Parallax.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * --pb-pattern-enter comes from this Pattern's script and defaults to open.
  */
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon {
@@ -22,17 +18,12 @@
   padding: 0 clamp(20px, 5cqi, 72px) clamp(56px, 10vh, 112px);
 }
 
-.paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax-section {
-  min-height: max(560px, 100vh);
-}
-
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
 }
 
-/* The slanted wipe: the photo rises in as the section scrolls. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner > .pb-parallax__bg {
   position: absolute;
   inset-block-start: -18%;
@@ -82,14 +73,11 @@
   transform: translateY(28px);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full > :not(.pb-content__title, .pb-content__kicker, .pb-content__lede),
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full > :is(.pb-content__title, .pb-content__kicker, .pb-content__lede) > * {
   max-width: 62rem;
 }
 
-/* The title box keeps its inline padding (the 16px gutter below), which the old 62rem cap on .pb-content__full
-   included, so the title's own cap gives that padding back. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax__text > .pb-content__full > .pb-content__title > * {
   max-width: calc(62rem - 2 * var(--pb-px16));
 }
@@ -153,9 +141,6 @@
   background-size: 100% 2px;
 }
 
-/* Holds the photo still in the stacked layout. PB writes an inline transform
-   and opacity on it at any width unless the section sets a breakpoint, and
-   only an animation can outrank an inline style without !important. */
 @keyframes pb-pattern-parallax-horizon-still {
   to {
     transform: none;
@@ -165,10 +150,6 @@
 }
 
 @container pb-pattern-region (max-width: 47.99rem) {
-  .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax-section {
-    min-height: 0;
-  }
-
   .paragraphs-bundles.pb-parallax.pb-pattern--parallax-horizon .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
     display: block;
     min-height: 0;
@@ -221,7 +202,6 @@
   }
 }
 
-/* The title band runs edge to edge; this keeps it off the edge. */
 :where(.pb-pattern--parallax-horizon .pb-content__full > .pb-content__title) {
   padding-inline: var(--pb-px16);
 }

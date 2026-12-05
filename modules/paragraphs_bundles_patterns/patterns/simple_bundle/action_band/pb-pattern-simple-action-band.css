@@ -1,21 +1,16 @@
 /**
  * @file
  * Pattern Action band for the Simple paragraph.
- *
- * The message on one side and one or two buttons on the other, stacked in a
- * narrow region. The buttons are outlined in the text color so they stay
- * readable on whatever ground the editor chooses. Colors, padding and border
- * the editor sets win: the defaults are :where().
  */
 
 :where(.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-action-band > .pb-ui-inner) {
   padding: clamp(1.25rem, 4cqi, 3rem) clamp(1rem, 5cqi, 4rem);
   color: var(--pb-pattern-ink);
-  border-radius: min(0.75rem, var(--pb-pattern-edge-room, 0.75rem)); /* square when stretched: pb-patterns-base.css */
+  border-radius: min(0.75rem, var(--pb-pattern-edge-room, 0.75rem)); /* pb-patterns-base.css --pb-pattern-edge-room */
   background: var(--pb-pattern-raised);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+/* PB base `.paragraphs-bundles > .pb-ui-inner` sets color and out-ranks the :where above. */
 .paragraphs-bundles.pb-pattern--simple-action-band > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -27,7 +22,6 @@
   gap: 0;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-action-band .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);
@@ -120,14 +114,4 @@
   .paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-action-band .field--name-pb-content-link a {
     transition: none;
   }
-}
-
-/* The one action the band exists for is filled; the secondary stays quiet. */
-:where(.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-action-band .field--name-pb-content-link a) {
-  color: var(--pb-pattern-surface);
-  background: var(--pb-pattern-ink);
-}
-
-.paragraphs-bundles.paragraph--type--simple-bundle.pb-pattern--simple-action-band .field--name-pb-content-link a {
-  border-color: var(--pb-pattern-ink);
 }

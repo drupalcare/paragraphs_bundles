@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Shoreline for the Parallax.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * --pb-pattern-enter comes from this Pattern's script and defaults to focused.
  */
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline {
@@ -27,10 +23,6 @@
   backdrop-filter: blur(18px);
 }
 
-.paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax-section {
-  min-height: max(540px, 80vh);
-}
-
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
   display: flex;
   flex-direction: row;
@@ -39,7 +31,6 @@
   padding-inline: clamp(20px, 6cqi, 96px);
 }
 
-/* The script marks every second section; the card moves to the other side. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax-section.pb-pattern-alt > .pb-ui-inner.pb-parallax-section__inner {
   justify-content: flex-end;
 }
@@ -67,7 +58,6 @@
   transform-origin: 50% 100%;
 }
 
-/* The frosted card; a section's own background field still wins. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax__text {
   --pb-bg: color-mix(in sRGB, var(--pb-pattern-surface) 82%, transparent);
 }
@@ -150,9 +140,6 @@
   transform: translateY(-50%) scale(1.08);
 }
 
-/* Holds the photo still in the stacked layout. PB writes an inline transform
-   and opacity on it at any width unless the section sets a breakpoint, and
-   only an animation can outrank an inline style without !important. */
 @keyframes pb-pattern-parallax-shoreline-still {
   to {
     transform: none;
@@ -162,10 +149,6 @@
 }
 
 @container pb-pattern-region (max-width: 47.99rem) {
-  .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax-section {
-    min-height: 0;
-  }
-
   .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
     display: block;
     min-height: 0;
@@ -183,7 +166,6 @@
     aspect-ratio: 4 / 3;
   }
 
-  /* The card overlaps the photo by a set amount, never the words on it. */
   .paragraphs-bundles.pb-parallax.pb-pattern--parallax-shoreline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner > .pb-parallax__text {
     margin-block: calc(40px * -1) var(--pb-px24);
     margin-inline: var(--pb-px14, 14px);

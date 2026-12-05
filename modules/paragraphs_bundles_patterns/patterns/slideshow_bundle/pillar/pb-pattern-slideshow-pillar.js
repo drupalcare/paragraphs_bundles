@@ -2,24 +2,10 @@
  * @file
  * Pattern Pillar: tab names and the timer bar for the Slideshow.
  *
- * Each numbered button gets its slide's Slide Title as a visible name
- * (data-pb-pattern-label, printed by CSS) and an accessible name that starts
- * with that name, "Consulting, slide 1 of 4", so the visible name is part of
- * the accessible name (WCAG 2.5.3). The open tab's bar is a CSS animation
- * that follows PB's own events, fired on the stage by the shared autoplay
- * (paragraphs_bundles/autoplay): `pb:slidechange` {index, total} names the
- * open tab and restarts the bar, for timer ticks and visitor moves alike, and
- * `pb:timerrestart` restarts it whenever PB starts its timer again: after a
- * visitor's move, leaving the slides with the pointer, resuming, and coming
- * back into view. The bar is held while PB's timer is stopped: paused,
- * pointer over the slides, off screen or in a hidden tab.
- *
- * It reads PB's state and never changes it; PB's script is untouched. The
- * lifecycle comes from the shared base (paragraphs_bundles/widget). On detach
- * every attribute it wrote is restored.
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
+
+// cspell:ignore slidechange timerrestart
 
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
@@ -29,7 +15,6 @@
    *
    * @param {number} number
    *   The slide number, from 1.
-   *
    * @return {string}
    *   The number as "01".
    */
@@ -61,7 +46,6 @@
     );
     const total = buttons.length;
 
-    // Names: the Slide Title, or the padded number when a slide has none.
     const names = buttons.map((button, index) => {
       const title = slides[index]?.querySelector(
         ':scope > .pb-slideshow__slide-inner > .pb-slideshow__title',
@@ -120,9 +104,6 @@
     /**
      * Holds or releases the bar for one reason.
      *
-     * Releasing never restarts the bar: PB fires pb:timerrestart when its
-     * timer really starts again, which may be later (still off screen).
-     *
      * @param {string} reason
      *   Why PB's timer is stopped.
      * @param {boolean} on
@@ -137,7 +118,6 @@
       root.classList.toggle('pb-pattern-is-held', holds.size > 0);
     };
 
-    // Only this pattern's own slideshow counts, never one nested in a slide.
     stage.addEventListener(
       'pb:slidechange',
       (event) => {
@@ -180,7 +160,7 @@
       signal,
     });
 
-    // Matches PB's own visibility test for the stage (more than 20 percent).
+    // Same as VISIBLE_RATIO in paragraph-bundle-slideshow.js:60.
     const io = new IntersectionObserver(
       (entries) => hold('offscreen', !(entries[0].intersectionRatio > 0.2)),
       { threshold: [0, 0.2, 0.5, 1] },
@@ -200,8 +180,6 @@
       root.classList.remove('pb-pattern-is-running', 'pb-pattern-is-held');
     });
 
-    // The first render fires no pb:slidechange (paragraph-bundle-slideshow.js
-    // creates its rotation after it), so the open tab is read once here.
     root.classList.toggle('pb-pattern-is-held', holds.size > 0);
     showCurrent(
       buttons.findIndex((button) => button.classList.contains('pb-is-active')),

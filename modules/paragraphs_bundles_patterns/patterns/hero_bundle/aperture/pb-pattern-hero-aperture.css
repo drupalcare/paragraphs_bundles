@@ -1,9 +1,6 @@
 /**
  * @file
  * Pattern Aperture for the Hero: a circle of photo opens, the title rises.
- *
- * The Hero text box is the editor's. Defaults sit on the text wrapper and in
- * :where() rules, so --pb-tx, --pb-bg and the editor's padding win.
  */
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture {
@@ -24,20 +21,15 @@
 }
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-u-image-full img {
-  position: absolute;
   display: block;
   width: 100%;
-  height: 100%;
+  min-block-size: 100%;
   object-fit: cover;
-  inset: 0;
 }
 
-/* Phone: the words sit under the photo. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-u-image-full {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  max-block-size: 72vh;
 }
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-hero__text-wrapper {
@@ -89,7 +81,6 @@
   line-height: 1.02;
 }
 
-/* The button: the Link title printed by the text box's link. No title, no pill. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: inline-flex;
   clear: none;
@@ -118,17 +109,20 @@
   box-shadow: inset 0 0 0 1.5px var(--pb-pattern-stage-color);
 }
 
-/* The photo opens only after the script has run: without it the photo shows. */
 @container pb-pattern-region (min-width: 44rem) {
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .hero-bundle-inner {
-    min-block-size: 88vh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* PB clearfix pseudo-elements would become grid cells. */
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .hero-bundle-inner::before,
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .hero-bundle-inner::after {
+    content: none;
   }
 
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-u-image-full {
-    position: absolute;
-    max-block-size: none;
-    aspect-ratio: auto;
-    inset: 0;
+    grid-area: 1 / 1;
   }
 
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-u-image-full::after {
@@ -145,14 +139,15 @@
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-hero__text-wrapper {
     --pb-tx: var(--pb-pattern-stage-color);
 
-    position: absolute;
+    position: relative;
     z-index: 2;
     display: flex;
+    grid-area: 1 / 1;
     align-items: flex-end;
-    height: 100%;
+    height: auto;
     color: var(--pb-pattern-stage-color);
     background: transparent;
-    inset: 0;
+    inset: auto;
   }
 
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-hero__text-inner {
@@ -180,7 +175,6 @@
     clip-path: circle(150% at var(--pb-pattern-aperture-at));
   }
 
-  /* The words built by the script. Words start below their own clip box. */
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-pattern-word {
     display: inline-block;
     overflow: hidden;
@@ -224,5 +218,57 @@
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-pattern-word > span,
   .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-hero__text-inner > .pb-ui-link[title]::after {
     transition: none;
+  }
+}
+
+/* No height field (sections saved before it): the design height. The field
+   classes match the hero module breakpoint, 62rem. */
+@media (min-width: 62rem) {
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--h"]) .pb-u-image-full img {
+    position: absolute;
+    height: 100%;
+    min-block-size: 0;
+    inset: 0;
+  }
+
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--h"]) .pb-u-image-full {
+    aspect-ratio: 4 / 5;
+    max-block-size: 72vh;
+  }
+
+  @container pb-pattern-region (min-width: 44rem) {
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--h"]) .hero-bundle-inner {
+      min-block-size: 88vh;
+    }
+
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--h"]) .pb-u-image-full {
+      max-block-size: none;
+      aspect-ratio: auto;
+    }
+  }
+}
+
+@media (max-width: 61.99875rem) {
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--sh"]) .pb-u-image-full img {
+    position: absolute;
+    height: 100%;
+    min-block-size: 0;
+    inset: 0;
+  }
+
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--sh"]) .pb-u-image-full {
+    aspect-ratio: 4 / 5;
+    max-block-size: 72vh;
+  }
+
+  @container pb-pattern-region (min-width: 44rem) {
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--sh"]) .hero-bundle-inner {
+      min-block-size: 88vh;
+    }
+
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture:not([class*="pb-hero--sh"]) .pb-u-image-full {
+      max-block-size: none;
+      aspect-ratio: auto;
+    }
   }
 }

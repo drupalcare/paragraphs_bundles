@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Bloom for the Modal: tells CSS where the opening button is.
- *
- * Reads the button's center and writes it to two variables on the dialog. PB's
- * script still owns opening, closing, the focus trap, Escape and inert. The
- * listener runs in the capture phase so the position is written before PB's
- * click handler opens the dialog. A keyboard click has the same position.
  */
 
 ((Drupal) => {

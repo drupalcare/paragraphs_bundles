@@ -40,7 +40,6 @@
   margin-block: 0;
 }
 
-/* A short accent rule above the title in place of the hairline. */
 .paragraphs-bundles.pb-image.pb-pattern--image-caption-line .pb-content__title--below::before {
   display: block;
   inline-size: 3rem;

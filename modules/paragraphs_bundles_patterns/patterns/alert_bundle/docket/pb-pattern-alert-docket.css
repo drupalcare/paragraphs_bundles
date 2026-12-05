@@ -1,15 +1,6 @@
 /**
  * @file
  * Pattern Docket for the Alert.
- *
- * The tab is taken out of the grid and pinned to the inner box, so it runs edge
- * to edge whatever padding the editor picks. Its width is reserved on the
- * message, never on the box's own padding, so the editor's padding cannot let
- * the words slide under the tab. PB's state bar touches the tab in the same
- * color and reads as part of it.
- *
- * White on the four state colors, calculated from their hex values and not
- * measured on a page: success 5.5, info 6.7, warning 5.0, error 6.5 to 1.
  */
 
 :where(.pb-pattern--alert-docket > .pb-ui-inner) {
@@ -19,7 +10,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--alert-docket > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -28,15 +18,25 @@
   --pb-pattern-docket-tab: clamp(2.75rem, 12cqi, 4.5rem);
 }
 
-/* PB builds this grid only where :has() is available. The columns match. */
 .paragraphs-bundles.pb-alert.pb-pattern--alert-docket > .pb-ui-inner {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
 }
 
+.paragraphs-bundles.pb-pattern.pb-alert.pb-pattern--alert-docket[data-alert-state] > .pb-ui-inner {
+  grid-template-columns: var(--pb-pattern-docket-tab) minmax(0, 1fr) auto auto;
+}
+
+.paragraphs-bundles.pb-alert.pb-pattern--alert-docket > .pb-ui-inner > .pb-alert--top:not(.pb--has-state) {
+  grid-row: 1;
+  grid-column: 3 / -1;
+  align-self: end;
+}
+
 .paragraphs-bundles.pb-alert.pb-pattern--alert-docket[data-alert-state] > .pb-ui-inner > .pb-alert--top > .pb-alert__state-icon {
   position: absolute;
   display: flex;
+  grid-area: auto;
   align-items: center;
   justify-content: center;
   inline-size: var(--pb-pattern-docket-tab);
@@ -59,7 +59,7 @@
   grid-column: 2;
   align-self: center;
   min-width: 0;
-  padding-inline-start: calc(var(--pb-pattern-docket-tab) + var(--pb-px12));
+  padding-inline-start: var(--pb-px12);
 }
 
 .paragraphs-bundles.pb-alert.pb-pattern--alert-docket > .pb-ui-inner > .pb-alert__content > .pb-content__title {

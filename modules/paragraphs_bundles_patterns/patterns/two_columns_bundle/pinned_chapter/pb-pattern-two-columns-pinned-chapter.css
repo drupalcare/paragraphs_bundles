@@ -1,15 +1,6 @@
 /**
  * @file
  * Pattern Pinned chapter for the Two columns layout.
- *
- * The left column stays pinned (PB's own sticky column, forced on) while the
- * right column scrolls past, with a thin line beside the left column that
- * fills as the right column is read. The line is always drawn; its fill needs
- * scroll-driven animations and shows only where they exist, with motion
- * allowed. Both appear only while the columns sit side by side (the editor's
- * layout breakpoint). The left column has its own raised ground and title.
- * Sticky stops working under a theme ancestor with overflow set: then the
- * columns simply scroll together.
  */
 
 :where(.pb-pattern--two-columns-pinned-chapter .pb-two-columns > .pb-col-left) {
@@ -27,7 +18,6 @@
   line-height: 1.1;
 }
 
-/* The static rule beside the left column, drawn whatever the browser. */
 .paragraphs-bundles.pb-layout.pb-pattern--two-columns-pinned-chapter .pb-two-columns > .pb-col-left::before {
   position: absolute;
   display: none;

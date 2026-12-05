@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Swatch for the Tabs.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The script copies each panel's picture into its tab.
  */
 
 :where(.pb-pattern--tabs-swatch > .pb-ui-inner) {
@@ -40,7 +36,7 @@
   color: inherit;
   border-radius: 12px;
   background: transparent;
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   scroll-snap-align: start;
 }
@@ -85,6 +81,7 @@
 }
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) {
+  position: relative;
   overflow: hidden;
   border-radius: 16px;
   aspect-ratio: 3 / 2;
@@ -92,6 +89,11 @@
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) :is(.pb-ui-inner, .pb-image__wrapper, .pb-image__wrapper :not(img), a) {
   height: 100%;
+}
+
+.paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) > .pb-ui-inner {
+  position: absolute;
+  inset: 0;
 }
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) :is(.pb-content__title, .pb-image__desc) {
@@ -133,7 +135,6 @@
   }
 }
 
-/* The card of words over the picture; its text stays the editor's. */
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__panel > :not(:first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow)) {
   position: relative;
   max-width: 520px;
@@ -173,10 +174,6 @@
   }
 }
 
-/* From 45rem of its own width: the rail at the end of the row, the words on
-   the picture in a corner. These rules must outweigh PB's viewport breakpoint
-   rules for vertical tabs. row-reverse places the rail at the end in both
-   reading directions. */
 @container pb-pattern-region (min-width: 45rem) {
   .paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__tabset.pb-u-vertical-tabs.pb-ui-row {
     flex-direction: row-reverse;
@@ -212,6 +209,8 @@
 
   .paragraphs-bundles.pb-tabs.pb-pattern--tabs-swatch .pb-tabs__panel > :not(:first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow)) {
     position: absolute;
+    overflow-y: auto;
+    max-block-size: calc(100% - var(--pb-px24) * 2);
     margin: 0;
     inset-block-end: var(--pb-px24);
     inset-inline-start: var(--pb-px24);

@@ -1,13 +1,7 @@
+/* cspell:ignore keyline */
 /**
  * @file
  * Pattern Keyline for the Hero: visible alignment lines.
- *
- * A page-ground split with a framed photo at the inline end. Lines run under
- * the kicker, along the title row and across the photo's top and bottom edges;
- * where the browser has view timelines they draw in as the hero enters, and
- * they are simply there otherwise. Lines are aligned to rows, not to exact
- * baselines, because the editor's font size moves the baseline.
- * The Hero text box is the editor's: its --pb-tx, --pb-bg and padding win.
  */
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline {
@@ -20,14 +14,13 @@
   --pb-pattern-keyline-from: 100%;
 }
 
-/* Phone: photo 16:10 on top between two lines, words below, bar full width. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .hero-bundle-inner {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   background-color: var(--pb-pattern-surface);
 }
 
-/* PB's clearfix pseudo-elements would become empty grid cells. */
+/* PB clearfix pseudo-elements would become grid cells. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .hero-bundle-inner::before,
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .hero-bundle-inner::after {
   content: none;
@@ -36,17 +29,14 @@
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-u-image-full {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 16 / 10;
   border-block: 1px solid var(--pb-pattern-keyline-line);
 }
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-u-image-full img {
-  position: absolute;
   display: block;
   width: 100%;
-  height: 100%;
+  min-block-size: 100%;
   object-fit: cover;
-  inset: 0;
 }
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-wrapper {
@@ -80,7 +70,6 @@
   height: auto;
 }
 
-/* The kicker: a small boxed label, ink on the raised ground. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-inner .pb-content__kicker {
   display: inline-block;
   align-self: flex-start;
@@ -96,7 +85,6 @@
   font-weight: 700;
 }
 
-/* The title row: one line above it (under the kicker) and one along its foot. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-content__title {
   margin-block: 1rem 1.25rem;
   padding-block: 1rem;
@@ -115,8 +103,6 @@
   line-height: 1.6;
 }
 
-/* The bar: the Link title across the whole column between two rules, no
-   sides, an arrow at the end. No Link title, no bar. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: flex;
   clear: none;
@@ -133,8 +119,7 @@
   border-block: 1px solid var(--pb-tx, var(--pb-pattern-ink));
 }
 
-/* The arrow: Google Material east, trimmed to its drawing, centred on the
-   bar's height (52px) at its inline end. */
+/* 52px: the bar min-height above. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-inner > .pb-ui-link[title]::before {
   position: absolute;
   display: block;
@@ -162,9 +147,6 @@
   translate: -4px 0;
 }
 
-/* Phone: words and the button first, the photo after, its height capped so
-   the call to action stays near the top. Visual order only; the DOM order is
-   unchanged. */
 @container pb-pattern-region (max-width: 47.99rem) {
   .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-wrapper {
     order: 1;
@@ -172,13 +154,9 @@
 
   .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-u-image-full {
     order: 2;
-    aspect-ratio: 16 / 9;
-    max-block-size: 15rem;
   }
 }
 
-/* Wide: 7/5 grid, photo at the inline end between two lines that run the
-   full width of the hero (background layers at the photo's top and foot). */
 @container pb-pattern-region (min-width: 48rem) {
   .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .hero-bundle-inner {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -192,7 +170,6 @@
     background-size:
       100% 1px,
       100% 1px;
-    min-block-size: clamp(26rem, 55vh, 40rem);
     padding-block: var(--pb-pattern-keyline-inset);
     padding-inline: clamp(1.25rem, 4cqi, 4rem);
   }
@@ -200,7 +177,6 @@
   .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-u-image-full {
     grid-row: 1;
     grid-column: 2;
-    aspect-ratio: auto;
     border-block: 0;
   }
 
@@ -221,7 +197,6 @@
   }
 }
 
-/* The draw-in, only where view timelines exist and motion is welcome. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-content__title {
@@ -257,5 +232,51 @@
 @media (prefers-reduced-motion: reduce) {
   .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-hero__text-inner > .pb-ui-link[title]::before {
     transition: none;
+  }
+}
+
+/* No height field (sections saved before it): the design height. The field
+   classes match the hero module breakpoint, 62rem. */
+@media (min-width: 62rem) {
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline:not([class*="pb-hero--h"]) .pb-u-image-full img {
+    position: absolute;
+    height: 100%;
+    min-block-size: 0;
+    inset: 0;
+  }
+
+  @container pb-pattern-region (max-width: 47.99rem) {
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline:not([class*="pb-hero--h"]) .pb-u-image-full {
+      aspect-ratio: 16 / 9;
+      max-block-size: 15rem;
+    }
+  }
+
+  @container pb-pattern-region (min-width: 48rem) {
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline:not([class*="pb-hero--h"]) .hero-bundle-inner {
+      min-block-size: clamp(26rem, 55vh, 40rem);
+    }
+  }
+}
+
+@media (max-width: 61.99875rem) {
+  .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline:not([class*="pb-hero--sh"]) .pb-u-image-full img {
+    position: absolute;
+    height: 100%;
+    min-block-size: 0;
+    inset: 0;
+  }
+
+  @container pb-pattern-region (max-width: 47.99rem) {
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline:not([class*="pb-hero--sh"]) .pb-u-image-full {
+      aspect-ratio: 16 / 9;
+      max-block-size: 15rem;
+    }
+  }
+
+  @container pb-pattern-region (min-width: 48rem) {
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline:not([class*="pb-hero--sh"]) .hero-bundle-inner {
+      min-block-size: clamp(26rem, 55vh, 40rem);
+    }
   }
 }

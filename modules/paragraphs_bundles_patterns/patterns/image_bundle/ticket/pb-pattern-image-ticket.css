@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Ticket for the Image.
- *
- * The notches sit on the seam between photo and caption, whose height depends
- * on the words, so the photo and the title each cut their own half of every
- * notch. A mask on the whole card cannot find that seam without a script.
  */
 
 .paragraphs-bundles.pb-image.pb-pattern--image-ticket {
@@ -14,10 +10,12 @@
 .paragraphs-bundles.pb-image.pb-pattern--image-ticket .pb-image__inner > :is(.pb-ui-link, .pb-image__wrapper, .pb-content__title, .pb-image__desc) {
   display: block;
   box-sizing: border-box;
+  inline-size: 100%;
   max-inline-size: min(100%, 44rem);
   margin-inline: auto;
 }
 
+/* Photo and title each cut half of every notch: the seam moves with the text. */
 .paragraphs-bundles.pb-image.pb-pattern--image-ticket .pb-image__wrapper {
   mask:
     radial-gradient(circle var(--pb-pattern-ticket-notch) at 0 100%, transparent calc(100% - 0.5px), #000 calc(100% + 0.5px)) left / 51% 100% no-repeat,

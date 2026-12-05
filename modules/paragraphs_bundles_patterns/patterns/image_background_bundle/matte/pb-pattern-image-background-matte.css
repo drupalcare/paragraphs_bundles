@@ -2,11 +2,7 @@
  * @file
  * Pattern Matte for the Image Background.
  *
- * The root is its own size container, so its padding cannot use cqi; a
- * percentage resolves to the same width on the root and on its painted rings.
- * background-clip also clips background-color, so the mat is painted by a ring
- * element above the root: PB's overlay when the editor picked a color, the
- * ::before fallback otherwise. Editor padding stays on the inner element.
+ * The root is its own size container, so its padding uses % not cqi.
  */
 
 .paragraphs-bundles.pb-image-background.pb-pattern--image-background-matte {
@@ -20,6 +16,8 @@
   background-origin: content-box;
 }
 
+/* No min height field (sections saved before it): the design height. The
+   field prints an #id rule, which out-ranks this :where(). */
 :where(.pb-pattern--image-background-matte) {
   min-height: clamp(20rem, 44vw, 40rem);
   padding: var(--pb-pattern-matte);
@@ -31,20 +29,30 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--image-background-matte > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
 
-/* The words sit in the middle of the panel's height. Without this a tall panel
-   leaves them at the top with the empty part below. Editor padding and colors
-   stay on the element as before. */
 .paragraphs-bundles.pb-image-background.pb-pattern--image-background-matte > .pb-ui-inner {
   display: flex;
   flex-direction: column;
   justify-content: center;
 }
 
+/* Out-ranks PB's flex-grow: 1 and the APEX pb_content node-width rule (0-4-0). */
+.paragraphs-bundles.pb-image-background.pb-pattern--image-background-matte > .pb-ui-inner.pb-image-background__inner {
+  flex-grow: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin-inline: 0;
+}
+
+.paragraphs-bundles.pb-image-background.pb-pattern--image-background-matte > .pb-ui-inner:not([class*="pb-u-padding"]) {
+  padding-inline: clamp(16px, 4cqi, 40px);
+}
+
+/* background-clip also clips the color, so a ring element paints the mat. */
 @supports (mask-composite: exclude) {
   .paragraphs-bundles.pb-image-background.pb-pattern--image-background-matte::before,
   .paragraphs-bundles.pb-image-background.pb-pattern--image-background-matte > .img-color-overlay {

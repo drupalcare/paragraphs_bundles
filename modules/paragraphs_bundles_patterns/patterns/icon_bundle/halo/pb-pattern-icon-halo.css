@@ -1,9 +1,6 @@
 /**
  * @file
  * Pattern Halo for the Icon.
- *
- * The ring is a conic gradient hollowed by a mask. PB's script fades the icon
- * wrapper's opacity, so the only transition added here is on the ring itself.
  */
 
 @property --pb-pattern-halo-angle {
@@ -16,10 +13,6 @@
   padding: clamp(16px, 4cqi, 40px);
 }
 
-/* The icon, title and words share one centered axis. The header is a centered
-   column but the title field and the body default to start-aligned text, so
-   they sat left of the icon. The pattern owns the alignment, and the body
-   gets a readable column that stays centered. */
 .paragraphs-bundles.pb-icon.pb-pattern--icon-halo .pb-content__full {
   inline-size: 100%;
   text-align: center;
@@ -53,9 +46,6 @@
   aspect-ratio: 1;
 }
 
-/* Rest state: a full track in the line color, a raised disc behind the icon,
-   and the colored arc drawn over the track on hover. At rest and on a phone
-   the ring is already there. */
 .paragraphs-bundles.pb-icon.pb-pattern--icon-halo .icon-wrapper::before {
   position: absolute;
   content: "";

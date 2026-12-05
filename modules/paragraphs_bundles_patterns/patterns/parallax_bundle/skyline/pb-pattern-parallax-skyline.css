@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Skyline for the Parallax.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * --pb-pattern-enter and --pb-pattern-progress come from this Pattern's script.
  */
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline {
@@ -25,11 +21,9 @@
 }
 
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax-section {
-  min-height: max(600px, 85vh);
   counter-increment: pb-pattern-row;
 }
 
-/* The photo settles on the inline-end side. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner > .pb-parallax__bg {
   position: absolute;
   inset-block-start: -12%;
@@ -43,15 +37,11 @@
   scale: calc(1.12 - 0.12 * var(--pb-pattern-enter, 1));
 }
 
-/* Two columns: the card takes the first and the section grows with its words,
-   so a long body is never cut off. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 }
 
-/* The card holds a grid: the number on its own row, the words below it, so
-   they can never meet whatever the body's length. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner > .pb-parallax__text {
   position: relative;
   z-index: 2;
@@ -65,7 +55,6 @@
   margin-inline: 0;
 }
 
-/* The card's dark ground; a section's own background field still wins. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax__text {
   --pb-bg: var(--pb-pattern-skyline-card);
 }
@@ -150,7 +139,6 @@
   font-weight: 600;
 }
 
-/* A square button, in its own space at the end of the link, never on its words. */
 .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .field--name-pb-content-link a::before {
   position: absolute;
   width: var(--pb-pattern-target);
@@ -190,9 +178,6 @@
   border-color: var(--pb-pattern-skyline-card);
 }
 
-/* Holds the photo still in the stacked layout. PB writes an inline transform
-   and opacity on it at any width unless the section sets a breakpoint, and
-   only an animation can outrank an inline style without !important. */
 @keyframes pb-pattern-parallax-skyline-still {
   to {
     transform: none;
@@ -202,10 +187,6 @@
 }
 
 @container pb-pattern-region (max-width: 61.99rem) {
-  .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax-section {
-    min-height: 0;
-  }
-
   .paragraphs-bundles.pb-parallax.pb-pattern--parallax-skyline .pb-parallax-section > .pb-ui-inner.pb-parallax-section__inner {
     display: block;
     min-height: 0;
@@ -257,7 +238,6 @@
   }
 }
 
-/* The title band runs edge to edge; this keeps it off the edge. */
 :where(.pb-pattern--parallax-skyline .pb-content__full > .pb-content__title) {
   padding-inline: var(--pb-px16);
 }

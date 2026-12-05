@@ -10,9 +10,9 @@ needs:
 settings: {}
 pictures:
   image_grid_section_bundle.pb_content_image:
-    style: pb_original_size
-    responsive: false
-    view_mode: pb_media_original_picture
+    style: pb_responsive_image_narrow
+    responsive: true
+    view_mode: pb_media_responsive_narrow
 libraries:
   - paragraphs_bundles/widget
   - paragraphs_bundles/motion

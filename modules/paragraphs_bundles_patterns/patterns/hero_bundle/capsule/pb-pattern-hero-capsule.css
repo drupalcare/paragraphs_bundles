@@ -1,15 +1,7 @@
+/* cspell:ignore padi */
 /**
  * @file
- * Pattern Capsule for the Hero: a pill-shaped photo, a moving color twin and
- * a sticker for the button.
- *
- * The photo is a rounded capsule on the page ground; the twin is the accent
- * color shifted behind it. The sticker is the Link title printed by the
- * hero's one link (::after) and positioned against the hero inner, so the
- * Hero's text wrapper, text box and link are static in this Pattern. It is
- * still a descendant of the link, so a click on it follows the link. CSS
- * cannot measure attr(title): the 18-character limit lives in the description.
- * The Hero text box is the editor's: its --pb-tx, --pb-bg and padding win.
+ * Pattern Capsule for the Hero: a pill-shaped photo, a color twin, a sticker.
  */
 
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule {
@@ -26,7 +18,6 @@
   --pb-pattern-capsule-tilt: 8deg;
 }
 
-/* Hovering the hero slides the twin a little further. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule:hover {
   --pb-pattern-capsule-dx: 20px;
   --pb-pattern-capsule-dy: 20px;
@@ -36,7 +27,6 @@
   --pb-pattern-capsule-dx: -20px;
 }
 
-/* Phone: capsule 3:4 centered at 78% width, words below. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule .hero-bundle-inner {
   position: relative;
   display: grid;
@@ -46,7 +36,7 @@
   background: var(--pb-pattern-surface);
 }
 
-/* PB's clearfix pseudo-elements would become empty grid cells. */
+/* PB clearfix pseudo-elements would become grid cells. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule .hero-bundle-inner::before,
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule .hero-bundle-inner::after {
   content: none;
@@ -63,7 +53,6 @@
   content: none;
 }
 
-/* The twin: the accent color, the capsule's shape, shifted behind it. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule .pb-u-image-full::before {
   position: absolute;
   z-index: 0;
@@ -97,7 +86,6 @@
   background: transparent;
 }
 
-/* With a sticker the words clear its overhang (2rem) plus 1rem. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule .pb-hero__text-wrapper:has(.pb-ui-link[title]) {
   margin-block-start: 3rem;
 }
@@ -142,8 +130,7 @@
   line-height: 1.6;
 }
 
-/* The sticker: 104px round, accent ground, two lines of Link title, tilted,
-   with a 2px surface ring so it reads on any photo. No Link title, no sticker. */
+/* The 18-character Link title limit lives in pattern.yml. */
 .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule .pb-hero__text-inner > .pb-ui-link[title]::after {
   position: absolute;
   z-index: 2;
@@ -151,8 +138,7 @@
   clear: none;
   place-items: center;
   box-sizing: border-box;
-  /* Percent margins read the hero inner's width: the capsule is 78% wide and
-     4:3 tall, so its foot is 104% of that width below the top padding. */
+  /* The capsule foot: 78% of the hero width x 4/3 = 104%. */
   margin-block-start: calc(104% - 4.5rem);
   padding: 0.75rem;
   content: attr(title);
@@ -172,7 +158,6 @@
   inset-inline-end: calc(11% + 0.5rem);
 }
 
-/* Wide: capsule at the start, words at the end, centered together. */
 @container pb-pattern-region (min-width: 48rem) {
   .paragraphs-bundles.pb-hero.pb-pattern--hero-capsule {
     --pb-pattern-capsule-pad: clamp(1.5rem, 5vh, 3rem);

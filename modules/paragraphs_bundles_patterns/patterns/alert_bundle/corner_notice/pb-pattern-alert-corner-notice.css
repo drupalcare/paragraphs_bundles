@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Corner notice for the Alert.
- *
- * The root leaves the page flow, so it opts out of the size container that
- * every Pattern gets: a container could trap the fixed position. Nothing here
- * may use cqi or @container; sizes come from rem, vw and vh. The height is
- * capped so the card stays small, and long text scrolls instead of being cut.
  */
 
 .paragraphs-bundles.pb-alert.pb-pattern--alert-corner-notice {
@@ -28,12 +23,11 @@
 :where(.pb-pattern--alert-corner-notice > .pb-ui-inner) {
   padding: clamp(0.75rem, 2vw, 1rem);
   color: var(--pb-pattern-ink);
-  border-radius: min(0.75rem, var(--pb-pattern-edge-room, 0.75rem)); /* square when stretched: pb-patterns-base.css */
+  border-radius: min(0.75rem, var(--pb-pattern-edge-room, 0.75rem));
   background: var(--pb-pattern-surface);
   box-shadow: 0 0.75rem 2rem color-mix(in oklab, var(--pb-pattern-shadow) 20%, transparent);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--alert-corner-notice > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -42,12 +36,10 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: start;
-  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  font-size: clamp(0.9375rem, 1.2vw, 1rem);
   line-height: 1.4;
 }
 
-/* Words and controls each keep their own column, so the close button never
-   sits above or beside the words. */
 .paragraphs-bundles.pb-alert.pb-pattern--alert-corner-notice > .pb-ui-inner > .pb-alert--top {
   display: contents;
 }
@@ -106,7 +98,6 @@
   }
 }
 
-/* A fixed box repeats on every printed page. */
 @media print {
   .paragraphs-bundles.pb-alert.pb-pattern--alert-corner-notice {
     position: static;
@@ -120,7 +111,6 @@
   }
 }
 
-/* On a phone the close button leads the row, so it has a place of its own. */
 @media (max-width: 30rem) {
   .paragraphs-bundles.pb-alert.pb-pattern--alert-corner-notice > .pb-ui-inner {
     grid-template-columns: auto auto minmax(0, 1fr) auto;

@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Watermark for the Icon.
- *
- * PB's script fades the wrapper's opacity and the editor's icon color is
- * written at id level on the span, so the faintness is the glyph's own opacity
- * and the size is a scale of the editor's Icon Font Size.
  */
 
 :where(.pb-pattern--icon-watermark > .pb-ui-inner) {
@@ -13,7 +9,6 @@
   background: var(--pb-pattern-raised);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--icon-watermark > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -62,7 +57,6 @@
   }
 }
 
-/* The title is the display face; the icon stays a faint 10 percent mark. */
 :where(.paragraphs-bundles.pb-icon.pb-pattern--icon-watermark .pb-content__title) {
   font-family: var(--pb-pattern-font-display);
   font-size: clamp(1.375rem, 1rem + 2cqi, 2.25rem);

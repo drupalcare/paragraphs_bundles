@@ -1,19 +1,13 @@
 /**
  * @file
  * Pattern Unveil for the Image.
- *
- * The panel exists only where scroll timelines are supported and motion is
- * welcome, so every other visitor simply sees the photo.
  */
 
-/* The finished state is a designed page in its own right, in every browser:
-   a display title over a short rule, then a comfortable measure of text. The
-   wipe below is only the entrance. Editor colors win. */
 :where(.pb-pattern--image-unveil > .pb-ui-inner) {
   color: var(--pb-pattern-ink);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
+/* The base .pb-ui-inner color out-ranks the :where() ink above. */
 .paragraphs-bundles.pb-pattern--image-unveil > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }

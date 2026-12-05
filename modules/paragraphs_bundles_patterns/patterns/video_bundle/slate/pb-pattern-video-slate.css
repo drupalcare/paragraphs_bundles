@@ -1,20 +1,12 @@
 /**
  * @file
  * Pattern Slate for Video: the words get a solid column, the film runs beside.
- *
- * Text never sits on moving pictures. Colors sit on the inner element as
- * --pb-* tokens or under :where(), so the editor's settings win. Layout is
- * specific because PB's own rule on the inner element sets display at class
- * specificity.
  */
 
 .paragraphs-bundles.pb-video.pb-pattern--video-slate {
   --pb-pattern-slate-band: clamp(12rem, 58cqi, 22rem);
   --pb-pattern-slate-share: clamp(20rem, 38cqi, 34rem);
   --pb-pattern-slate-pause: max(var(--pb-pattern-target), 2.75rem);
-
-  /* The bundle's plate also sits under :where(), and which file loads last is
-     not ours to choose. Its tokens are Slate's, so either rule paints Slate. */
   --pb-video-ink: var(--pb-pattern-ink);
   --pb-video-surface: var(--pb-pattern-surface);
   --pb-video-radius: 0;
@@ -54,8 +46,6 @@
   line-height: 1.08;
 }
 
-/* A Pattern's base rule strips a link's padding; this restores a 44px target.
-   Inline links inside running text are left alone. */
 .paragraphs-bundles.pb-video.pb-pattern--video-slate .pb-video__content :is(a.pb-ui-btn, a.button, .pb-link a):where(:not(.contextual *)) {
   display: inline-flex;
   align-items: center;

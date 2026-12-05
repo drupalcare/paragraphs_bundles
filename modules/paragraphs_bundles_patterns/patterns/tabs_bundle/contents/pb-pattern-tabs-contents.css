@@ -1,10 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Contents for the Tabs.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * No script: the rail fills from the tab order with :has().
  */
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents {
@@ -82,7 +79,6 @@
   opacity: 1;
 }
 
-/* The rail: one segment per tab, the earlier ones and the active one filled. */
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__tablist > button::after {
   position: absolute;
   width: 2px;
@@ -99,6 +95,7 @@
 }
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) {
+  position: relative;
   overflow: hidden;
   margin-block-end: var(--pb-px24);
   border-radius: 16px;
@@ -107,6 +104,11 @@
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) :is(.pb-ui-inner, .pb-image__wrapper, .pb-image__wrapper :not(img), a) {
   height: 100%;
+}
+
+.paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) > .pb-ui-inner {
+  position: absolute;
+  inset: 0;
 }
 
 .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) :is(.pb-content__title, .pb-image__desc) {
@@ -148,8 +150,6 @@
   }
 }
 
-/* From 48rem of its own width: the rail beside the chapter. These rules must
-   outweigh PB's viewport breakpoint rules for vertical tabs. */
 @container pb-pattern-region (min-width: 48rem) {
   .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__tabset.pb-u-vertical-tabs.pb-ui-row {
     flex-direction: row;
@@ -191,7 +191,6 @@
   }
 }
 
-/* From 68.75rem of its own width: picture and words side by side. */
 @container pb-pattern-region (min-width: 68.75rem) {
   .paragraphs-bundles.pb-tabs.pb-pattern--tabs-contents .pb-tabs__panels > .pb-tabs__panel {
     flex-direction: row;

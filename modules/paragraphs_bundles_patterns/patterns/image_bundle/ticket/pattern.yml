@@ -1,5 +1,5 @@
 label: 'Ticket'
-description: 'The photo and caption are cut like a paper ticket stub, with half-circle notches and a dashed tear line; the ticket shape ignores the bundle''s corner radius and border settings.'
+description: "The photo and caption are cut like a paper ticket stub, with half-circle notches and a dashed tear line; the ticket shape ignores the bundle's corner radius and border settings."
 weight: 2
 stage: boxed
 ground: light
@@ -11,6 +11,6 @@ settings:
   pb_content_title_position: below
 pictures:
   image_bundle.pb_content_image:
-    style: pb_original_size
-    responsive: false
-    view_mode: pb_media_original_size
+    style: pb_card
+    responsive: true
+    view_mode: pb_media_card

@@ -1,10 +1,7 @@
+/* cspell:ignore Dockrail dockrail */
 /**
  * @file
  * Pattern Dockrail for the Carousel.
- *
- * Three portrait cards and one glass dock. PB's two control bars dissolve into
- * the viewport grid; the dock's ground is a pseudo-element behind them. The
- * ring around Pause restarts on every slide change (see the script).
  */
 
 @property --pb-pattern-progress {
@@ -32,7 +29,6 @@
   padding: 0;
 }
 
-/* The dock's ground, behind prev, dots, counter, play and next. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-dockrail.pb-u-horizontal-carousel.pb-has-arrows .pb-carousel__viewport::before {
   grid-row: 2;
   grid-column: 2 / 7;
@@ -201,8 +197,6 @@
   border-radius: 6px;
 }
 
-/* Cards: 100% below the breakpoint, three across above it. The gap comes from
-   the script reading the real gap the editor set. */
 .paragraphs-bundles.pb-carousel.pb-pattern--carousel-dockrail.pb-u-horizontal-carousel .pb-carousel__wrapper.pb-u-small-screen .pb-carousel__slide {
   flex: 0 0 100%;
 }
@@ -277,7 +271,6 @@
   }
 }
 
-/* On a wide region the dock opens into a rail above the cards. */
 @container pb-pattern-region (min-width: 60rem) {
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-dockrail.pb-u-horizontal-carousel.pb-has-arrows .pb-carousel__viewport::before,
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-dockrail.pb-u-horizontal-carousel .pb-carousel__options-bar .pb-nav__prev,
@@ -294,7 +287,6 @@
   }
 }
 
-/* Too narrow for dots beside the counter: the counter and arrows carry it. */
 @container pb-pattern-region (max-width: 27.5rem) {
   .paragraphs-bundles.pb-carousel.pb-pattern--carousel-dockrail.pb-u-horizontal-carousel .pb-carousel__dots {
     display: none;
