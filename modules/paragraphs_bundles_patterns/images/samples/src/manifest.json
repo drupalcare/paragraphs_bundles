@@ -5,10 +5,10 @@
     "design": "waves",
     "svg": "sample-landscape-1.svg",
     "brand_box": [
-      692,
-      506,
-      1232.5203036846137,
-      574
+      688,
+      484,
+      1231.9,
+      596.0
     ]
   },
   "sample-landscape-2.jpg": {
@@ -17,10 +17,10 @@
     "design": "bubbles",
     "svg": "sample-landscape-2.svg",
     "brand_box": [
-      692,
-      506,
-      1232.5203036846137,
-      574
+      688,
+      484,
+      1231.9,
+      596.0
     ]
   },
   "sample-landscape-3.jpg": {
@@ -29,10 +29,10 @@
     "design": "hexagons",
     "svg": "sample-landscape-3.svg",
     "brand_box": [
-      692,
-      506,
-      1232.5203036846137,
-      574
+      688,
+      484,
+      1231.9,
+      596.0
     ]
   },
   "sample-portrait-1.jpg": {
@@ -41,10 +41,10 @@
     "design": "waves",
     "svg": "sample-portrait-1.svg",
     "brand_box": [
-      359,
-      916,
-      1084.5024099742286,
-      1005
+      356,
+      887,
+      1084.6,
+      1032.6
     ]
   },
   "sample-portrait-2.jpg": {
@@ -53,10 +53,10 @@
     "design": "hexagons",
     "svg": "sample-portrait-2.svg",
     "brand_box": [
-      359,
-      916,
-      1084.5024099742286,
-      1005
+      356,
+      887,
+      1084.6,
+      1032.6
     ]
   },
   "sample-portrait-3.jpg": {
@@ -65,10 +65,10 @@
     "design": "bubbles",
     "svg": "sample-portrait-3.svg",
     "brand_box": [
-      359,
-      916,
-      1084.5024099742286,
-      1005
+      356,
+      887,
+      1084.6,
+      1032.6
     ]
   },
   "sample-square-1.jpg": {
@@ -77,10 +77,10 @@
     "design": "bubbles",
     "svg": "sample-square-1.svg",
     "brand_box": [
-      480,
-      902,
-      1443.3365466323048,
-      1018
+      477,
+      866,
+      1443.1,
+      1054.8
     ]
   },
   "sample-square-2.jpg": {
@@ -89,10 +89,10 @@
     "design": "hexagons",
     "svg": "sample-square-2.svg",
     "brand_box": [
-      480,
-      902,
-      1443.3365466323048,
-      1018
+      477,
+      866,
+      1443.1,
+      1054.8
     ]
   }
 }

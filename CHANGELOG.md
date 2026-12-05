@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-04
+
 ### Bundles
 
 - Carousel: page one stays centred when the slides change size after the page loads, for example when a web font or theme stylesheet arrives late. The carousel now lays itself out again when its slides resize, not only when its frame does.
