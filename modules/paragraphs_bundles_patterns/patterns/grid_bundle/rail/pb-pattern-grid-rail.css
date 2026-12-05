@@ -1,9 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Rail for the Grid: tall portrait flip cards in a snapping row.
- *
- * The row is never a user scroller (overflow-x: hidden); the buttons, a touch
- * swipe and keyboard focus move it. Click-only and sideways, as in Hand.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail {
@@ -20,7 +18,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--grid-rail > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -78,7 +75,6 @@
   background: var(--pb-bg, var(--pb-pattern-raised));
 }
 
-/* Front: the photo fills the card; the title is a glass plate at the foot. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__front > .pb-image {
   position: absolute;
   overflow: hidden;
@@ -110,21 +106,16 @@
   padding-inline: var(--pb-px18);
 }
 
-/* A nested paragraph's --pb-bg is transparent and its --pb-tx is the region's,
-   so the plate names its own pair here. An editor's colors on it still win. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__front > .paragraphs-bundles:not(.pb-image) > .pb-ui-inner {
   --pb-tx: var(--pb-pattern-stage-color);
   --pb-lk: var(--pb-pattern-stage-color);
   --pb-bg: var(--pb-pattern-stage-bg);
 }
 
-/* Every word on the plate takes the plate's own color, so a theme's dark body
-   color cannot land on the photo behind it. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__front > .paragraphs-bundles:not(.pb-image) > .pb-ui-inner :is(.pb-content__full, p, div, span) {
   color: inherit;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__front .pb-content__title {
   margin-block: 0;
   color: inherit;
@@ -133,7 +124,6 @@
   line-height: 1.2;
 }
 
-/* Back: the quote, and below it the name of who said it (the Title). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__back {
   overflow-y: auto;
   justify-content: space-between;
@@ -158,7 +148,6 @@
   line-height: 1.28;
 }
 
-/* The tall opening quote mark also keeps the first line below the button's corner. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__back .pb-content__full > :not(.pb-content__title)::before {
   display: block;
   content: "\201C";
@@ -167,14 +156,12 @@
   line-height: 0.8;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__back .pb-content__title {
   margin-block: 0;
   color: inherit;
   font-size: var(--pb-px15);
 }
 
-/* The turn control. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__toggle {
   right: auto;
   width: var(--pb-pattern-target);
@@ -196,13 +183,11 @@
   outline-offset: 2px;
 }
 
-/* Click only: PB's hover and focus flips are removed; only the button turns. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__inner,
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__scene:not(.pb-is-flipped) .pb-3d-flip-box__inner:focus-within {
   transform: translateZ(0);
 }
 
-/* The bar: counter, track, then both buttons at the end, its own row. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-pattern-rail__bar {
   display: flex;
   align-items: center;
@@ -300,7 +285,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Always sideways, whichever way the editor set each card. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y).pb-is-flipped .pb-3d-flip-box__inner {
     transform: rotateY(180deg);
   }
@@ -322,7 +306,7 @@
 
     @keyframes pb-pattern-rail-in {
       from {
-        transform: scale(0.86) rotate(4deg) translateY(24px);
+        transform: rotate(4deg) translateY(24px);
         opacity: 0.3;
       }
     }
@@ -334,7 +318,6 @@
     transition: none;
   }
 
-  /* PB fades the faces on hover and focus here; only the button may turn. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__front,
   .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-3d-flip-box__scene:not(.pb-is-flipped) .pb-3d-flip-box__inner:focus-within .pb-3d-flip-box__front {
     opacity: 1;
@@ -358,7 +341,6 @@
   }
 }
 
-/* On a phone the track takes its own line and the buttons center under it. */
 @container pb-pattern-region (max-width: 30rem) {
   .paragraphs-bundles.pb-grid.pb-pattern--grid-rail .pb-pattern-rail__bar {
     flex-wrap: wrap;

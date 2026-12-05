@@ -1,12 +1,6 @@
 /**
  * @file
  * Pattern Rail: a bottom bar with previous, next, track and counter; click-only.
- *
- * The row is overflow-x: hidden (no scrollbar, no wheel), so the buttons, a
- * touch swipe and keyboard focus are what move it. PB's hover and focus flip
- * sources are stopped on their way to PB's listeners; the CSS removes the
- * matching flips. Without this script the row shows its first cards and the
- * cards turn as PB's default.
  */
 
 ((Drupal) => {
@@ -122,8 +116,6 @@
     const resizeObserver = new ResizeObserver(update);
     resizeObserver.observe(strip);
 
-    // Touch swipe: the row is overflow hidden, so it does not pan by itself.
-    // CSS turns snapping off while the finger moves it.
     let start = null;
     strip.addEventListener(
       'pointerdown',

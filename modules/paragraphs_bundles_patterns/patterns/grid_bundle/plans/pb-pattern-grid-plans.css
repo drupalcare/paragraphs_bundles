@@ -1,14 +1,10 @@
 /**
  * @file
  * Pattern Plans for the Grid: plan cards, the second raised, a switch turns all.
- *
- * Click-only and sideways, as in Hand. The editor's card height comes first;
- * min-block-size only raises a card too short for the layout.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans {
   --pb-pattern-plans-radius: 28px;
-  /* PB puts the button 0.5rem from the top; 0.5rem + 44px + 12px clear. */
   --pb-pattern-plans-cue: 4rem;
 }
 
@@ -18,7 +14,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--grid-plans > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -30,7 +25,6 @@
   margin-inline: auto;
 }
 
-/* The switch: its own row above the cards, away from every card button. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-pattern-plans__switch {
   display: flex;
   width: max-content;
@@ -97,13 +91,10 @@
 }
 
 :where(.pb-pattern--grid-plans .pb-3d-flip-box__back) {
-  /* Nested in a Grid, PB resets --pb-bg to transparent, so this face shows
-     the Grid's light ground: its words use the ink that goes with it. */
   color: var(--pb-tx, var(--pb-pattern-ink));
   background: var(--pb-bg, var(--pb-pattern-surface));
 }
 
-/* Front: an arched photo, the name and the price. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__front > .pb-image {
   position: relative;
   overflow: hidden;
@@ -132,7 +123,6 @@
   height: auto;
 }
 
-/* The back keeps its words below the button's corner. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__back {
   overflow-y: auto;
   padding-block-start: var(--pb-pattern-plans-cue);
@@ -158,7 +148,6 @@
   line-height: 1.5;
 }
 
-/* The turn control. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__toggle {
   right: auto;
   width: var(--pb-pattern-target);
@@ -180,7 +169,6 @@
   outline-offset: 2px;
 }
 
-/* Click only: PB's hover and focus flips are removed; only the button turns. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__inner,
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__scene:not(.pb-is-flipped) .pb-3d-flip-box__inner:focus-within {
   transform: translateZ(0);
@@ -202,7 +190,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Always sideways, whichever way the editor set each card. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y).pb-is-flipped .pb-3d-flip-box__inner {
     transform: rotateY(180deg);
   }
@@ -217,7 +204,6 @@
     transition: none;
   }
 
-  /* PB fades the faces on hover and focus here; only the button may turn. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__front,
   .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__scene:not(.pb-is-flipped) .pb-3d-flip-box__inner:focus-within .pb-3d-flip-box__front {
     opacity: 1;
@@ -237,7 +223,6 @@
   }
 }
 
-/* A card without a picture: keep the text clear of the corner flip button. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-plans .pb-3d-flip-box__front:not(:has(> .pb-image)) {
   padding-block-start: var(--pb-pattern-plans-cue);
 }

@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Mosaic for the Image Grid: the photo grows into the viewer.
- *
- * PB owns the viewer. This script only adds to it, so opening, closing, focus
- * and the focus trap stay PB's. PB writes the shown photo into the viewer as a
- * copy of its section, so the copy's paragraph class says which is showing.
- * The viewer's aria-hidden attribute alone says whether it is open.
  */
 
 ((Drupal) => {
@@ -17,7 +12,6 @@
    *
    * @param {HTMLElement} content - PB's viewer content element.
    * @param {HTMLElement[]} sections - The sections in order.
-   *
    * @return {number} The index, or -1 when nothing is showing.
    */
   const shownIndex = (content, sections) => {
@@ -34,7 +28,6 @@
    * @param {HTMLElement} lightbox - PB's viewer.
    * @param {number} total - How many photos there are.
    * @param {AbortSignal} signal - Removes the line when aborted.
-   *
    * @return {function(number): void} Writes the current number.
    */
   const addCounter = (lightbox, total, signal) => {
@@ -120,7 +113,6 @@
 
     const writeCounter = addCounter(lightbox, sections.length, signal);
 
-    // PB stops the click on the button, so this listens on the way down.
     wrapper.addEventListener(
       'click',
       (event) => {
@@ -139,7 +131,6 @@
           return;
         }
         const first = photo.getBoundingClientRect();
-        // PB opens the viewer in this same click; the frame after it is ready.
         requestAnimationFrame(() => {
           if (!signal.aborted) {
             grow(content, first, signal);

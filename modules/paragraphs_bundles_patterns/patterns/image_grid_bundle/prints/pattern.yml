@@ -13,8 +13,6 @@ pictures:
     style: pb_image_grid
     responsive: false
     view_mode: pb_image_grid
-# Loaded before the script. The image grid library opens the viewer the print
-# grows into.
 libraries:
   - paragraphs_bundles/widget
   - paragraphs_bundles/motion

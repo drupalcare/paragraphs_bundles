@@ -1,18 +1,6 @@
 /**
- * @param Drupal
  * @file
  * Pattern Stage for the Accordion: autoplay, Pause, one open step.
- *
- * The progress line is the clock: a step ends when its CSS animation ends, so
- * holding the animation holds the step and the script keeps no timer. A step
- * the visitor picks stops autoplay for good; hover and focus hold it; reduced
- * motion starts it stopped, and turning reduced motion on during a visit
- * stops it.
- *
- * Opening and closing always go through PB's button, so PB keeps its ARIA and
- * its collapse; the collapse (paragraphs_bundles/collapse) also keeps a closed
- * pane inert. Runs after PB's accordion: pattern.yml declares the accordion
- * library, so its behavior is attached first in the same pass.
  */
 
 ((Drupal) => {
@@ -44,10 +32,8 @@
     const isOpen = (button) => button.getAttribute('aria-expanded') === 'true';
     const current = () => buttons.findIndex(isOpen);
 
-    // Autoplay must not rewrite the address at every step.
     buttons.forEach((button) => button.removeAttribute('data-fragment'));
 
-    // One open at a time: PB has no setting for it, so close the others.
     sections.addEventListener(
       'click',
       (event) => {
@@ -93,8 +79,6 @@
     };
     const playing = () => root.classList.contains(PLAYING);
 
-    // Holding pauses the line, and the line is the clock. A visitor who has
-    // moved focus or the pointer into the stage has control of it.
     const hold = (value) => root.classList.toggle(HELD, value);
     root.addEventListener('pointerenter', () => hold(true), { signal });
     root.addEventListener('pointerleave', () => hold(false), { signal });
@@ -112,7 +96,6 @@
       signal,
     });
 
-    // A step ends when its progress line has filled.
     sections.addEventListener(
       'animationend',
       (event) => {
@@ -127,7 +110,6 @@
       { signal },
     );
 
-    // A step the visitor picks stops autoplay for good.
     sections.addEventListener(
       'click',
       (event) => {
@@ -167,7 +149,6 @@
       }
     });
 
-    // Open the first step without PB's page-load scroll.
     if (current() < 0) {
       open(0);
     }

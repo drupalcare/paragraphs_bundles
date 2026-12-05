@@ -2,31 +2,6 @@
 /**
  * @file
  * Pattern Monolith for the 3D Carousel: tall dark slabs in a coverflow fan.
- *
- * Each slab is a Hero: the photo fills it and the words sit on a solid band
- * at its foot. Under the fan, a control strip: a slim Pause block at the
- * start whose fill drains over the slide time, then at the end a large slide
- * number with a small "/ N" and two tall slim arrow blocks. PB's script owns
- * the fan and its controls; nothing here moves a card.
- *
- * Portrait slabs: PB's coverflow script measures the first card's real width
- * (paragraph-bundle-3d-carousel.js, getCoverflowLayout) and spaces the fan by
- * it, and shrinks every card by transform about its centre (0.62 for the
- * front card). So a narrower card is a portrait card the script lays out
- * correctly; the card is centred by margins measured from the ring's width
- * (see "The slabs") so the script's x offsets start from the middle. The height stays PB's (lheight /
- * sheight classes). Because the front card is drawn at 0.62, the body and
- * link sizes are divided by that scale so they read at 15px on screen. The
- * scale is read from PB's own transform by this Pattern's script
- * (--pb-pattern-monolith-scale); 0.62 is only the fallback before it runs.
- * On a narrow ring the slab box is widened to the ring divided by the scale,
- * so the drawn front slab fills the ring instead of a third of it.
- *
- * PB sizes every div inside a slide's Hero text wrapper with an important
- * flag (width and height auto), so the band is laid out on the wrapper and
- * flex growth, never on those divs' sizes. Nested rules read
- * `.pb-hero:not(.pb-pattern)`, so a Hero with its own Pattern, or any Hero
- * outside this Pattern, is not changed.
  */
 
 @property --pb-pattern-progress {
@@ -39,11 +14,11 @@
   --pb-pattern-monolith-slab: 25rem;
   --pb-pattern-monolith-grow: 1;
   --pb-pattern-monolith-band: 40%;
+  /* CF_CENTRE_SCALE in paragraph-bundle-3d-carousel.js:116. */
   --pb-pattern-monolith-scale: 0.62;
   --pb-pattern-monolith-words: calc(0.9375rem / var(--pb-pattern-monolith-scale));
 }
 
-/* The dark stage, on the bundle's inner box so the editor's own ground wins. */
 :where(.pb-pattern--3d-carousel-monolith > .pb-ui-inner) {
   padding-block-end: var(--pb-px12);
   padding-inline: var(--pb-px12);
@@ -51,10 +26,6 @@
   background-color: var(--pb-pattern-stage-bg);
 }
 
-/* The stage is a flex column: the fan takes what the control strip leaves.
-   The front slab is drawn at 0.62 of its box about its centre, so its foot
-   stays well above the strip (550px box: drawn from 104px to 446px; the fan
-   keeps 502px). */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith > .pb-3d-carousel__inner {
   display: flex;
   flex-direction: column;
@@ -65,17 +36,6 @@
   min-height: 0;
 }
 
-/* ---- The slabs. ---- */
-
-/* The box is 25rem, or on a narrow ring the ring (less 24px) divided by the
-   draw scale, so the drawn front slab never shrinks below the ring's width
-   (390 screen: 151px drawn before, the ring's 245px now). A box wider than
-   the ring is centred by its margins, both measured from the ring's width;
-   the start inset is 0 and the end is auto so the box is never
-   over-constrained. PB spaces the fan by this width, so on a narrow ring
-   the step grows too (390 screen: 109px to 176px) and PB's own visibility
-   rule shows one slab each side instead of two; the hidden ones leave the
-   tab order. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__ring > .pb-3d-carousel__slide {
   --pb-pattern-monolith-box: min(calc((100% - var(--pb-px24)) / var(--pb-pattern-monolith-scale)), calc(var(--pb-pattern-monolith-slab) * var(--pb-pattern-monolith-grow)));
 
@@ -89,29 +49,6 @@
   inset-inline: 0 auto;
 }
 
-/* On a wide band (1200px and up) the slabs grow by one factor, width and
-   height together, so the drawn front slab and the fan fill the band instead
-   of the middle 800px of 1297 (front slab 248 to 337px drawn). The height is
-   the editor's own lheight times the factor: this Pattern's script reads it
-   from PB's height class (data-pb-pattern-lheight, in px). The fan keeps
-   PB's 60px over the slide (paragraph-bundle-3d-carousel.css, Height
-   Variants), measured on the slab as drawn (the box times the draw scale),
-   and the box is centred on it: PB draws the box at 0.62 about its centre, so
-   a fan as tall as the box left 142px empty above the front slab at 1440. The
-   stage is the fan plus the control strip. PB's maxima are lifted only here.
-   The words keep their drawn size, so on the wider slab they take fewer
-   lines and the band no longer reaches the picture; the slab body and the
-   band therefore share one lighter ground (the stage mixed with its text
-   color) so the slab reads as one object against the stage. Without the script the width
-   grows and the height stays the editor's. Below 1200px the editor's lheight
-   and sheight apply unchanged; on a band 1200px or wider the height always
-   comes from the Large height, whatever breakpoint the editor chose. PB spaces
-   the fan by the slab's real width, so the fan widens with it. Known limits:
-   PB re-measures that width only after a window resize of 50px or more, so a
-   smaller resize across the 1200px line (or a band change with no window
-   resize) keeps the old spacing until the next one; and the taller height
-   arrives when the script attaches, so on a wide screen the content below a
-   Monolith can move down once on load. */
 @container pb-pattern-region (min-width: 75rem) {
   .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith > .pb-3d-carousel__inner {
     --pb-pattern-monolith-grow: 1.36;
@@ -152,20 +89,17 @@
   height: 100%;
 }
 
-/* PB's clearfix pseudo-elements are not used. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::before,
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::after {
   content: none;
 }
 
-/* The photo fills the whole slab. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-u-image-full {
   position: absolute;
   overflow: hidden;
   inset: 0;
 }
 
-/* Outranks PB's slide image sizes and the Hero's height classes. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-u-image-full img {
   position: absolute;
   display: block;
@@ -177,9 +111,6 @@
   inset: 0;
 }
 
-/* The band at the foot: at least 40% of the slab, growing with the words.
-   Its ground is the editor's carousel ground when set, else the stage at 90%
-   (rule C3: words never sit bare on a photo). */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-wrapper {
   position: absolute;
   display: flex;
@@ -194,13 +125,6 @@
   inset-inline: 0;
 }
 
-/* Flex growth, not height: PB holds this box's height at auto. It scrolls
-   when the words outgrow the slab. Specific on purpose (rule C2): the words
-   keep their pair under any theme. The box is a grid, and a field wrapper
-   with overflow hidden has no minimum height, so its row used to shrink and
-   clip the body's last line under the link line; rows at their content
-   height keep every line, and the box scrolls instead. `safe` keeps the top
-   reachable when the words overflow. */
 .paragraphs-bundles.pb-pattern.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner {
   position: relative;
   overflow-x: hidden;
@@ -253,8 +177,6 @@
   height: auto;
 }
 
-/* The Hero's link: a stage-color line with a thick underline. No Link title,
-   no line. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: inline-flex;
   clear: none;
@@ -274,9 +196,6 @@
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]:is(:hover, :focus-visible)::after {
   text-decoration-thickness: 4px;
 }
-
-/* ---- The control strip: Pause at the start; the number and the arrows at
-   the end. ---- */
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__options {
   position: relative;
@@ -298,7 +217,6 @@
   column-gap: var(--pb-px12);
 }
 
-/* PB's clearfix pseudo-elements would become extra grid cells. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__options-inner::before,
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__options-inner::after {
   content: none;
@@ -366,8 +284,6 @@
   outline-offset: 3px;
 }
 
-/* The drain: a fill that empties from the top down over the slide time. Full
-   and still when paused, held, under reduced motion or without the script. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-monolith .pb-3d-carousel__options :is(.pb-nav__pause, .pb-nav__play)::before {
   position: absolute;
   block-size: calc((1 - var(--pb-pattern-progress)) * 100%);
@@ -397,9 +313,6 @@
   }
 }
 
-/* The number: PB's counter set large, with "/ N" small beside it. The total
-   is a figure, not a word, and is hidden from the accessible name (PB's own
-   aria-label already says "Slide n of N"). Specific on purpose (rule C2). */
 .paragraphs-bundles.pb-pattern.pb-pattern--3d-carousel-monolith .pb-3d-carousel__options-inner > .pb-slideshow__number {
   display: flex;
   grid-area: count;

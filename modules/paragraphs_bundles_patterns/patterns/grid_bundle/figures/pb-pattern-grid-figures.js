@@ -1,9 +1,6 @@
 /**
  * @file
  * Pattern Figures: numbers count up once.
- *
- * Without this script the tiles still turn and read as plain text. With
- * reduced motion on, the numbers show their final value and do not count.
  */
 
 ((Drupal) => {
@@ -15,7 +12,6 @@
    *
    * @param {HTMLElement} title
    *   The title element.
-   *
    * @return {{node: Text, value: number}|null}
    *   The text node and its number.
    */
@@ -47,12 +43,17 @@
         '.pb-3d-flip-box__front .pb-content__title',
       );
       const found = title ? numberNode(title) : null;
+      if (title) {
+        title.style.setProperty(
+          '--pb-pattern-figures-chars',
+          String(title.textContent.trim().length),
+        );
+      }
       if (found) {
         counters.push({ ...found, frame: 0 });
       }
     });
 
-    // Puts every number back to its final value and stops its frame loop.
     const settle = () => {
       counters.forEach((counter) => {
         window.cancelAnimationFrame(counter.frame);
@@ -75,14 +76,7 @@
     };
 
     let revealed = false;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          reveal();
-        }
-      },
-      { threshold: 0.3 },
-    );
+    let observer = null;
     const reveal = () => {
       if (revealed) {
         return;
@@ -94,18 +88,30 @@
         counters.forEach(countUp);
       }
     };
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          reveal();
+        }
+      },
+      { threshold: 0.3 },
+    );
 
     signal.addEventListener(
       'abort',
       () => {
         observer.disconnect();
         settle();
+        root
+          .querySelectorAll('.pb-3d-flip-box__front .pb-content__title')
+          .forEach((title) => {
+            title.style.removeProperty('--pb-pattern-figures-chars');
+          });
         root.classList.remove('pb-pattern-is-in');
       },
       { once: true },
     );
 
-    // Reduced motion turned on later: show the final numbers at once.
     motion.onReducedMotionChange(signal, (reduced) => {
       if (reduced) {
         reveal();

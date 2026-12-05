@@ -1,11 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Cards for the Accordion.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The photo sits in the pane; the pane stays painted while closed (the rules
- * below), and PB's collapse sets only its height, never its display.
  */
 
 :where(.pb-pattern--accordion-cards > .pb-ui-inner) {
@@ -20,8 +16,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: var(--pb-px16);
-  /* An open card moves its neighbors. The browser would follow one of them and
-     scroll the page, taking the card that was clicked out of view. */
   overflow-anchor: none;
 }
 
@@ -38,7 +32,6 @@
   background: var(--pb-bt-a, var(--pb-pattern-raised));
 }
 
-/* The photo stays painted while its card is closed. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__item.pb-ui-row > .pb-accordion__pane {
   position: static;
   display: block;
@@ -80,8 +73,6 @@
   transform: scale(1.06);
 }
 
-/* The button is the card's face: the title sits on a band of the card's own
-   ground, so the editor's text color stays readable over any photo. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__button {
   position: relative;
   z-index: 1;
@@ -130,7 +121,6 @@
   transform: scale(0.9);
 }
 
-/* The open card: photo and title in the first column, words in the second. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__item.pb-ui-row:has(> .pb-accordion__heading > .pb-accordion__button[aria-expanded="true"]) {
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-column: 1 / -1;
@@ -151,7 +141,6 @@
   font-size: clamp(1.75rem, 4cqi, 3rem);
 }
 
-/* In a corner of the photo with no text, clear of the title. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__item:has(> .pb-accordion__heading > .pb-accordion__button[aria-expanded="true"]) .pb-icon-toggle {
   inset-block: var(--pb-px12) auto;
 }
@@ -166,13 +155,10 @@
   padding-inline: clamp(24px, 4cqi, 56px);
 }
 
-/* The pane has no vertical padding (a closed pane is 0 tall), so the space
-   under the words comes from the last child. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__pane > :last-child {
   margin-block-end: var(--pb-px24);
 }
 
-/* Previous and next: their own row at the end of the open card's words. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-pattern-cards-step {
   display: flex;
   align-items: center;
@@ -226,7 +212,6 @@
   --pb-pattern-cards-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='160 -800 640 640'%3E%3Cpath d='M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z'/%3E%3C/svg%3E");
 }
 
-/* The arrows point the way of reading. */
 [dir="rtl"] .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-pattern-cards-btn::before {
   transform: scaleX(-1);
 }
@@ -249,14 +234,12 @@
     aspect-ratio: 4 / 3;
   }
 
-  /* The photo stays above the words, the height of the card's face. */
   .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__item:has(> .pb-accordion__heading > .pb-accordion__button[aria-expanded="true"]) .pb-accordion__pane > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) {
     aspect-ratio: 4 / 3;
     inset: 0 0 auto;
   }
 }
 
-/* A card opens in place and the cards after it fill the gap it leaves. */
 @container pb-pattern-region (min-width: 44rem) {
   .paragraphs-bundles.pb-accordion.pb-pattern--accordion-cards .pb-accordion__sections {
     grid-auto-flow: row dense;

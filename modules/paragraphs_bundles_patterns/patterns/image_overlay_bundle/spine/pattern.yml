@@ -1,5 +1,5 @@
 label: 'Spine'
-description: 'The title runs up the side of the photo like a book spine and lies flat across the photo when pointed at. In right-to-left languages it stays horizontal at the side. Long titles are cut short.'
+description: 'The title runs up the side of the photo like a book spine and lies flat across the photo, showing the whole title, when pointed at or focused. On touch screens it lies flat. In right-to-left languages it stays horizontal at the side. Upright, long titles are cut short.'
 weight: 3
 stage: boxed
 ground: dark

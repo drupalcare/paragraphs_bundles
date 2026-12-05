@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Orbit dock for the 3D Carousel.
- *
- * Wide photo cards on the ring with a caption chip, and a floating dock above
- * the ring whose Pause button carries a progress ring. PB's script owns the
- * ring and its controls; this file only lays them out.
  */
 
 @property --pb-pattern-progress {
@@ -19,11 +15,8 @@
 
 :where(.pb-pattern--3d-carousel-orbit-dock > .pb-ui-inner) {
   --pb-tx: var(--pb-pattern-ink);
-
-  max-width: 50rem;
 }
 
-/* The floor glow under the ring; the dock floats above it: the stage is a flex column. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-orbit-dock > .pb-3d-carousel__inner {
   position: relative;
   display: flex;
@@ -69,7 +62,6 @@
   gap: var(--pb-px4);
 }
 
-/* PB's clearfix pseudo-elements would become two extra grid cells. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-orbit-dock .pb-3d-carousel__options-inner::before,
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-orbit-dock .pb-3d-carousel__options-inner::after {
   content: none;
@@ -163,7 +155,6 @@
   opacity: 0.6;
 }
 
-/* Wide photo cards with a caption chip. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-orbit-dock .pb-3d-carousel__ring > .pb-3d-carousel__slide {
   overflow: hidden;
   border-radius: 20px;
@@ -190,8 +181,6 @@
   object-fit: cover;
 }
 
-/* The chip is the title on a glass ground, bottom corner of the card. The
-   description has no place in the chip design. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-orbit-dock .pb-3d-carousel__slide .pb-image__desc {
   display: none;
 }
@@ -217,8 +206,6 @@
   inset-inline-start: var(--pb-px16);
 }
 
-/* PB forces heading backgrounds transparent with !important, so the ground
-   is a layer behind the title. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-orbit-dock .pb-3d-carousel__slide .pb-content__title::before {
   position: absolute;
   z-index: -1;

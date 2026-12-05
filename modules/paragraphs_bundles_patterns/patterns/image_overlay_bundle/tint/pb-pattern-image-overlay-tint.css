@@ -1,20 +1,11 @@
 /**
  * @file
  * Pattern Tint for the Image Overlay.
- *
- * At rest the photo is turned to gray and multiplied by the editor's
- * background color, which gives a one-color photo from any picture. Pointing
- * at it or focusing it brings back the full color. The title sits on a solid
- * label in the editor's colors, so it reads on both states. The multiply layer
- * is a pseudo-element, so the title is never blended and the link keeps the
- * whole photo as its target.
  */
 
 .paragraphs-bundles.pb-image-overlay.pb-pattern--image-overlay-tint {
   --pb-pattern-tint-color: var(--pb-bg, var(--pb-pattern-accent));
   --pb-pattern-tint-time: 0.7s;
-  /* A full-strength multiply turns the photo almost black; half strength keeps
-     it plainly visible and still one color. */
   --pb-pattern-tint-strength: 0.5;
 }
 
@@ -24,7 +15,12 @@
 }
 
 .paragraphs-bundles.pb-image-overlay.pb-pattern--image-overlay-tint .pb-image-overlay__inner .pb-overlay__container {
+  container-type: inline-size;
   background-color: transparent;
+}
+
+.paragraphs-bundles.pb-image-overlay.pb-image-overlay--fade.pb-pattern--image-overlay-tint .pb-image-overlay__inner .pb-overlay__container {
+  opacity: 1;
 }
 
 .paragraphs-bundles.pb-image-overlay.pb-pattern--image-overlay-tint .pb-image-overlay__inner .pb-overlay__container::before {
@@ -47,7 +43,6 @@
   opacity: 0;
 }
 
-/* The label: always visible, in the editor's colors. */
 .paragraphs-bundles.pb-image-overlay.pb-pattern--image-overlay-tint .pb-image-overlay__inner .pb-overlay__title {
   display: block;
   width: auto;
@@ -64,8 +59,6 @@
   line-height: 1.25;
 }
 
-/* PB forces heading backgrounds transparent with !important, so the label's
-   ground is painted behind the words by a pseudo-element. */
 .paragraphs-bundles.pb-image-overlay.pb-pattern--image-overlay-tint .pb-image-overlay__inner .pb-overlay__title::before {
   position: absolute;
   z-index: -1;
@@ -77,7 +70,7 @@
 :where(.paragraphs-bundles.pb-image-overlay.pb-pattern--image-overlay-tint .pb-overlay__title) {
   padding-block: clamp(0.5rem, 2cqi, 1rem);
   padding-inline: clamp(0.75rem, 3cqi, 1.5rem);
-  font-size: clamp(0.875rem, 3.2cqi, 1.375rem);
+  font-size: clamp(0.9375rem, 3.2cqi, 1.375rem);
 }
 
 @media (prefers-reduced-motion: reduce) {

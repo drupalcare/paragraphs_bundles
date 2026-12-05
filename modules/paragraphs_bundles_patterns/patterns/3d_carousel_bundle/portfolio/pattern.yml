@@ -1,3 +1,4 @@
+# cspell:ignore coverflow dcar lheight sheight caro slidechange timerrestart
 label: 'Portfolio'
 description: 'Clean white cards in a shallow fan, with a Hero in every card: photo and words side by side on wide screens, stacked on phones. A tidy control column stands at the end of the stage, like a document viewer: Previous on top, the count, a diamond Pause, Next at the bottom. On phones the column becomes a row under the stage. Plays on its own; Pause stops it. Leave the Pattern field of each Hero inside it empty: a Hero with its own Pattern keeps that look instead.'
 weight: 4
@@ -12,6 +13,7 @@ settings:
   pb_display_3d_car_style: coverflow
   pb_content_3dcar_lheight: '500'
   pb_content_3dcar_sheight: '450'
+  pb_display_width: pb__pmw_100
   pb_display_3d_caro_breakpoints: pb__768
   pb_display_3d_play_stop: 7000
 pictures:
@@ -19,8 +21,6 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
-# Loaded before the script. The 3D carousel library builds the ring and, for
-# a script that listens, fires pb:slidechange and pb:timerrestart on it.
 libraries:
   - paragraphs_bundles/widget
   - paragraph_bundle_3d_carousel/paragraph-bundle-3d-carousel

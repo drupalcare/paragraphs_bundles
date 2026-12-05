@@ -1,14 +1,6 @@
 /**
  * @file
  * Pattern Mosaic for the Image Grid.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, gap) is
- * written with :where() or left to PB's own ID-scoped rules, so the editor
- * wins. The one exception is grid-template-columns: PB writes the Grid Image
- * Width on an ID selector, and a bento cannot be drawn from one column width,
- * so :not(#pb-pattern-columns) lifts that single declaration over it. No
- * element has that ID; it only adds specificity. The pattern description
- * tells the editor the field has no effect here.
  */
 
 :where(.pb-pattern--image-grid-mosaic > .pb-ui-inner) {
@@ -35,13 +27,11 @@
   color: inherit;
 }
 
-/* Tiles start at child 2: child 1 is the viewer. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section:nth-child(6n + 2),
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section:nth-child(6n + 7) {
   grid-column: span 2;
 }
 
-/* A last tile that would leave half a row empty takes the whole row. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section:nth-child(6n + 3):last-child,
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section:nth-child(6n + 5):last-child {
   grid-column: span 2;
@@ -73,7 +63,6 @@
     grid-column: span 8;
   }
 
-  /* A last tile that would leave a gap in the bento fills it. */
   .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section:nth-child(6n + 2):last-child,
   .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section:nth-child(6n + 5):last-child {
     grid-column: span 12;
@@ -110,7 +99,6 @@
   transform: scale(1.06);
 }
 
-/* Caption on a scrim. The editor's section colors arrive on an ID selector. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid .pb-image-grid__title {
   height: auto;
   pointer-events: none;
@@ -124,7 +112,6 @@
   padding-inline: var(--pb-px16) calc(var(--pb-pattern-target) + var(--pb-px20));
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);
@@ -133,7 +120,6 @@
   line-height: 1.2;
 }
 
-/* The expand button: a glass circle in the corner away from the caption. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid .pb-grid__expand,
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid.not-clickable .pb-grid__expand {
   --pb-tx: var(--pb-pattern-stage-color);
@@ -168,8 +154,6 @@
   fill: var(--pb-pattern-stage-color);
 }
 
-/* Phone: the expand button is in the top corner, so the caption can use the
-   whole width of a half-width tile. */
 @container pb-pattern-region (max-width: 44.99rem) {
   .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid .field--name-pb-content-title {
     padding-inline: var(--pb-px12);
@@ -180,7 +164,6 @@
   }
 }
 
-/* Viewer: dark, photo centered, caption under it, round arrows at the edges. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-grid__lightbox {
   --pb-tx: var(--pb-pattern-stage-color);
   --pb-bg: transparent;
@@ -191,7 +174,6 @@
   backdrop-filter: blur(12px);
 }
 
-/* PB's fade scales the viewer: a transform there would throw off the grow. */
 @keyframes pb-pattern-image-grid-mosaic-fade {
   from {
     opacity: 0;
@@ -235,7 +217,6 @@
   text-align: center;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-mosaic .pb-grid__lightbox-content .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);

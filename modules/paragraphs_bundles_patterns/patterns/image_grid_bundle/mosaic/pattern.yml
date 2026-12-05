@@ -13,8 +13,6 @@ pictures:
     style: pb_original_size
     responsive: false
     view_mode: pb_media_original_picture
-# Loaded before the script. The image grid library opens the viewer the photo
-# grows into.
 libraries:
   - paragraphs_bundles/widget
   - paragraphs_bundles/motion

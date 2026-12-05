@@ -1,19 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Lantern for the 3D Carousel: a light ring of Hero cards.
- *
- * Each card is a Hero: photo on top, words on a raised panel below. Cards
- * behind the front one fade and blur a little. Under the ring, a slim track
- * holds PB's counter as a round knob that the Pattern script slides to n/N
- * (--pb-pattern-pos); Previous and Next are bare chevrons at the two ends of
- * the track. PB's script owns the ring and its controls; nothing here moves
- * a card.
- *
- * PB sizes every div inside a slide's Hero text wrapper with an important
- * flag (paragraph-bundle-3d-carousel.css: width and height auto), so the card
- * is laid out on the Hero's own boxes, the wrapper and flex growth, never on
- * those divs' sizes. Nested rules read `.pb-hero:not(.pb-pattern)`, so a Hero
- * with its own Pattern, or any Hero outside this Pattern, is not changed.
  */
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern {
@@ -25,7 +13,6 @@
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
 
-/* The stage is a flex column: the ring takes what the controls leave. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern > .pb-3d-carousel__inner {
   display: flex;
   flex-direction: column;
@@ -35,8 +22,6 @@
   flex: 1 1 auto;
   min-height: 0;
 }
-
-/* ---- The cards. ---- */
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__ring > .pb-3d-carousel__slide {
   overflow: hidden;
@@ -48,7 +33,6 @@
   box-shadow: 0 14px 32px color-mix(in sRGB, var(--pb-pattern-shadow) 14%, transparent);
 }
 
-/* The cards behind the front one fade and blur a little (2px). */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__ring > .pb-3d-carousel__slide:not(.pb-is-active) {
   filter: blur(2px) opacity(0.6);
 }
@@ -57,7 +41,6 @@
   filter: none;
 }
 
-/* The Hero fills the card: photo row, then the words row. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner {
   display: grid;
   grid-template-rows: var(--pb-pattern-lantern-photo) minmax(0, 1fr);
@@ -66,7 +49,6 @@
   background: var(--pb-pattern-raised);
 }
 
-/* PB's clearfix pseudo-elements would become empty grid cells. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::before,
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .hero-bundle-inner::after {
   content: none;
@@ -79,7 +61,6 @@
   min-height: 0;
 }
 
-/* Outranks PB's slide image sizes and the Hero's height classes. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-u-image-full img {
   position: absolute;
   display: block;
@@ -104,8 +85,6 @@
   inset: auto;
 }
 
-/* Flex growth, not height: PB holds this box's height at auto. It scrolls
-   when the words outgrow the card. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner {
   position: relative;
   overflow-x: hidden;
@@ -128,7 +107,7 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--pb-tx, var(--pb-pattern-muted));
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -150,8 +129,6 @@
   height: auto;
 }
 
-/* The Hero's link: a text line under the body, underlined. No Link title, no
-   line. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]::after {
   display: inline-flex;
   clear: none;
@@ -171,8 +148,6 @@
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__slide .pb-hero:not(.pb-pattern) .pb-hero__text-inner > .pb-ui-link[title]:is(:hover, :focus-visible)::after {
   text-decoration-thickness: 2px;
 }
-
-/* ---- The track: chevrons at its ends, the knob on it. ---- */
 
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__options {
   position: relative;
@@ -196,8 +171,6 @@
   margin-inline: auto;
 }
 
-/* The track line sits under the knob in the middle column. PB's clearfix
-   pseudo-elements are not used. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__options-inner::before {
   display: block;
   grid-row: 1;
@@ -233,7 +206,6 @@
   grid-column: 3;
 }
 
-/* Pause only exists if a slide time was set; it then takes a fourth column. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__options :is(.pb-nav__pause, .pb-nav__play) {
   grid-row: 1;
   grid-column: 4;
@@ -246,8 +218,6 @@
   fill: currentColor;
 }
 
-/* PB nudges the arrows with a physical translate; here they move along the
-   reading direction instead. */
 .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern .pb-3d-carousel__options :is(.pb-nav__prev, .pb-nav__next) {
   transition:
     translate 0.25s var(--pb-pattern-ease-out),
@@ -284,10 +254,6 @@
   outline-offset: 0;
 }
 
-/* The knob: PB's counter as a round number badge, slid along the track. A
-   percentage margin on a grid item reads the column's width, so the knob
-   travels exactly the track, and the logical margin mirrors it in RTL.
-   Specific on purpose (rule C2): its words keep their pair under any theme. */
 .paragraphs-bundles.pb-pattern.pb-pattern--3d-carousel-lantern .pb-3d-carousel__options-inner > .pb-slideshow__number {
   display: grid;
   grid-row: 1;
@@ -310,7 +276,6 @@
   line-height: 1;
 }
 
-/* ---- Wide: rounder cards, half photo, a longer track. ---- */
 @container pb-pattern-region (min-width: 48rem) {
   .paragraphs-bundles.pb-3d-carousel.pb-pattern--3d-carousel-lantern {
     --pb-pattern-lantern-track: 280px;

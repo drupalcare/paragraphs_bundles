@@ -1,17 +1,12 @@
 /**
  * @file
  * Pattern Hand for the Grid: flip cards fanned like a hand of playing cards.
- *
- * Click-only and always sideways: the script stops PB's hover and focus flip,
- * and the rules below remove the matching CSS. The editor's card height comes
- * first; min-block-size only raises a card that is too short for the fan.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand {
   --pb-pattern-hand-width: 260px;
   --pb-pattern-hand-overlap: var(--pb-px18);
   --pb-pattern-hand-radius: 16px;
-  /* PB puts the button 0.5rem from the top; 0.5rem + 44px + 12px clear. */
   --pb-pattern-hand-cue: 4rem;
 }
 
@@ -21,7 +16,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--grid-hand > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -73,8 +67,6 @@
   --pb-pattern-hand-from: -200%;
 }
 
-/* Where five cards do not fit, the cards wrap flat and apart. Same specificity
-   as the nth-child rules above, later in the file, so it replaces them. */
 @container pb-pattern-region (max-width: 74.99rem) {
   .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-grid__wrapper > .pb-3d-flip-box:nth-child(n) {
     --pb-pattern-hand-r: 0deg;
@@ -84,7 +76,6 @@
   }
 }
 
-/* Lifted: after the container rule, so it wins in both layouts. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-grid__wrapper > .pb-3d-flip-box:is(:hover, :focus-within) {
   --pb-pattern-hand-r: 0deg;
   --pb-pattern-hand-y: -26px;
@@ -92,7 +83,6 @@
   z-index: 5;
 }
 
-/* The card. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__scene {
   min-block-size: 27.5rem;
   border-radius: var(--pb-pattern-hand-radius);
@@ -110,8 +100,6 @@
 }
 
 :where(.pb-pattern--grid-hand .pb-3d-flip-box__front) {
-  /* Nested in a Grid, PB resets --pb-bg to transparent, so this face shows
-     the Grid's light ground: its words use the ink that goes with it. */
   color: var(--pb-tx, var(--pb-pattern-ink));
   background: var(--pb-bg, var(--pb-pattern-surface));
 }
@@ -121,7 +109,6 @@
   background: var(--pb-bg, var(--pb-pattern-raised));
 }
 
-/* Front: the photo takes the top 58%; the corner button sits on the photo. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__front > .pb-image {
   position: relative;
   overflow: hidden;
@@ -149,7 +136,6 @@
   padding-inline: var(--pb-px22);
 }
 
-/* The back keeps its words below the button's corner. */
 :where(.pb-pattern--grid-hand .pb-3d-flip-box__back > .paragraphs-bundles > .pb-ui-inner) {
   padding-block: var(--pb-pattern-hand-cue) var(--pb-px24);
   padding-inline: var(--pb-px24);
@@ -168,7 +154,6 @@
   line-height: 1.05;
 }
 
-/* The turn control: a quiet icon in the corner. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__toggle {
   right: auto;
   width: var(--pb-pattern-target);
@@ -190,14 +175,12 @@
   outline-offset: 2px;
 }
 
-/* Click only: PB's hover and focus flips are removed; only the button turns. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__inner,
 .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__scene:not(.pb-is-flipped) .pb-3d-flip-box__inner:focus-within {
   transform: translateZ(0);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Always sideways, whichever way the editor set each card. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__scene:is(.pb-3d-flip-box--flip-x, .pb-3d-flip-box--flip-y).pb-is-flipped .pb-3d-flip-box__inner {
     transform: rotateY(180deg);
   }
@@ -239,7 +222,6 @@
     transition: none;
   }
 
-  /* PB fades the faces on hover and focus here; only the button may turn. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__scene:not(.pb-is-flipped):hover .pb-3d-flip-box__front,
   .paragraphs-bundles.pb-grid.pb-pattern--grid-hand .pb-3d-flip-box__scene:not(.pb-is-flipped) .pb-3d-flip-box__inner:focus-within .pb-3d-flip-box__front {
     opacity: 1;
@@ -259,7 +241,6 @@
   }
 }
 
-/* A card without a picture: keep the text clear of the corner flip button. */
 :where(.pb-pattern--grid-hand .pb-3d-flip-box__front:not(:has(> .pb-image)) > .paragraphs-bundles > .pb-ui-inner) {
   padding-block-start: var(--pb-pattern-hand-cue);
 }

@@ -1,10 +1,6 @@
 /**
- * @param Drupal
  * @file
  * Pattern Agenda for the Accordion: copy-link buttons and a row of numbers.
- *
- * The copy link is PB's own shareable address (data-fragment). The dock opens
- * an item through PB's button and follows the scroll.
  */
 
 ((Drupal) => {
@@ -35,7 +31,6 @@
     const added = [];
     const timers = new Set();
 
-    // Copy link: only where the browser allows it and the item has an address.
     if (navigator.clipboard) {
       buttons.forEach((button, index) => {
         const slug = button.getAttribute('data-fragment');
@@ -77,7 +72,6 @@
       });
     }
 
-    // The dock: one number per item.
     const dock = document.createElement('nav');
     dock.className = 'pb-pattern-agenda-dock';
     dock.setAttribute('aria-label', Drupal.t('Jump to an item'));
@@ -90,7 +84,6 @@
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = 'pb-ui-btn pb-pattern-agenda-chip control-btn';
-      // The name starts with the visible number so voice control can use it.
       chip.setAttribute('aria-label', title ? `${number}, ${title}` : number);
       const label = document.createElement('span');
       label.textContent = number;

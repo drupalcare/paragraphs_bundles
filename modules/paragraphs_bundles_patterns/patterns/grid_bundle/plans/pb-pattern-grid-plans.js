@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Plans: a segmented switch turns every card in a wave, click-only.
- *
- * The cards turn through PB's own toggle buttons, so PB keeps inert and
- * aria-hidden on the face-down side. PB's hover and focus sources are stopped
- * on their way to PB's listeners; the CSS removes the matching flips. Without
- * this script the cards turn as PB's default and no switch is added.
  */
 
 ((Drupal) => {
@@ -87,7 +82,6 @@
             item.setAttribute('aria-pressed', i === side ? 'true' : 'false');
           });
           clearTimers();
-          // Read at click time, so a preference changed since load applies.
           const step = motion.reducedMotion() ? 0 : WAVE_STEP_MS;
           root
             .querySelectorAll('.pb-3d-flip-box__scene')

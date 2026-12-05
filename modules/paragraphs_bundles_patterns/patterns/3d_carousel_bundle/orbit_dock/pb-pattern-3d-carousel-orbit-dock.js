@@ -2,20 +2,10 @@
  * @file
  * Pattern Orbit dock: total slide count and the ring around Pause.
  *
- * The script reads PB's own state and never writes it: the ring's fill is a
- * CSS animation, and the class restarts it in step with PB's timer. PB's 3D
- * carousel fires pb:slidechange on the ring for every slide shown (timer
- * ticks and visitor moves) and pb:timerrestart each time its rotation timer
- * starts (after a move, on Play, when the ring comes back into view or the
- * tab is shown again), both from js/pb-autoplay.js. The fill restarts on
- * either.
- *
- * Runs after PB's 3D carousel: pattern.yml declares its library, so its
- * behavior is attached first in the same pass.
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+// cspell:ignore slidechange timerrestart
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
 
@@ -57,7 +47,6 @@
     );
 
     const onRingEvent = (event) => {
-      // A carousel nested in a slide reports on its own ring.
       if (event.target === ring) {
         restartRing(root);
       }
@@ -66,7 +55,7 @@
     ring.addEventListener('pb:timerrestart', onRingEvent, { signal });
     restartRing(root);
 
-    // Matches PB's own visibility test for the ring (20 percent).
+    // Same threshold as VISIBLE_RATIO in paragraph-bundle-3d-carousel.js:53.
     const io = new IntersectionObserver(
       (entries) =>
         root.classList.toggle('pb-pattern-is-held', !entries[0].isIntersecting),

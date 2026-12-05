@@ -1,11 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
- * Pattern Figures for the Grid: number tiles that tip back to a photo. The
- * number is plain text in the tile's own text color, so it reads on any
- * ground; the photo lives on the back only.
- *
- * PB's own hover and focus flip is kept: it is what this Pattern asks for. The
- * editor's card height comes first; min-block-size only ever raises a tile.
+ * Pattern Figures for the Grid: number tiles that tip back to a photo.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures {
@@ -19,7 +15,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--grid-figures > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -40,7 +35,6 @@
   height: 100%;
 }
 
-/* The item title sits above the card: the card takes the height that is left. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box > .pb-ui-inner > .pb-content__full {
   display: flex;
   flex-direction: column;
@@ -65,20 +59,15 @@
 
 :where(.pb-pattern--grid-figures .pb-3d-flip-box__front) {
   padding: var(--pb-px24);
-  /* Nested in a Grid, PB resets --pb-bg to transparent, so this face shows
-     the Grid's light ground: its words use the ink that goes with it. */
   color: var(--pb-tx, var(--pb-pattern-ink));
   background: var(--pb-bg, var(--pb-pattern-surface));
 }
 
 :where(.pb-pattern--grid-figures .pb-3d-flip-box__back) {
-  /* Nested in a Grid, PB resets --pb-bg to transparent, so this face shows
-     the Grid's light ground: its words use the ink that goes with it. */
   color: var(--pb-tx, var(--pb-pattern-ink));
   background: var(--pb-bg, var(--pb-pattern-surface));
 }
 
-/* A short bar in the top inline-start corner; it grows when the tile is seen. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__front::before {
   position: absolute;
   width: 28px;
@@ -95,24 +84,21 @@
   width: 64px;
 }
 
-/* Front: the number, and the label under it. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__front .paragraphs-bundles {
   height: auto;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__front .pb-content__title {
   margin-block: 0;
   white-space: nowrap;
   letter-spacing: -0.05em;
   color: inherit;
-  font-size: clamp(2.75rem, 36cqi, 15rem);
+  font-size: clamp(2.75rem, calc(144cqi / max(4, var(--pb-pattern-figures-chars, 4))), 15rem);
   font-weight: 800;
   line-height: 0.82;
   font-variant-numeric: tabular-nums;
 }
 
-/* The number is sized to its own tile, so four digits always stay on one line. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__front .pb-content__full {
   container-type: inline-size;
 }
@@ -124,7 +110,6 @@
   font-weight: 600;
 }
 
-/* Back: the photo fills the face; the sentence is a glass plate at the foot. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__back .pb-image {
   position: absolute;
   overflow: hidden;
@@ -148,22 +133,17 @@
 }
 
 :where(.pb-pattern--grid-figures .pb-3d-flip-box__back > .paragraphs-bundles:not(.pb-image) > .pb-ui-inner) {
-  /* Light words with the dark glass they sit on, whatever the theme's text.
-     A token, not a color: PB paints this inner with var(--pb-tx), and an
-     editor's own text color (PB's ID-scoped rule) still replaces it. */
   --pb-tx: var(--pb-pattern-stage-color);
 
   margin: var(--pb-px12);
   padding-block: var(--pb-px14);
   padding-inline: var(--pb-px16);
   border-radius: 12px;
-  /* 82%: at least 5.5:1 for the light words even over a white photo. */
   background: color-mix(in sRGB, var(--pb-pattern-stage-bg) 82%, transparent);
   font-size: var(--pb-px15);
   line-height: 1.45;
 }
 
-/* The turn control: a quiet icon in the corner, away from every word. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-figures .pb-3d-flip-box__toggle {
   right: auto;
   width: var(--pb-pattern-target);

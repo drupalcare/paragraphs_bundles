@@ -1,5 +1,5 @@
 label: 'Wedge'
-description: 'A triangle of color waits in the bottom corner with the title and sweeps diagonally across the photo when pointed at. The color and opacity you set are used as they are, so keep the title short.'
+description: 'A triangle of color waits in the bottom corner with the title and sweeps diagonally across the photo, showing the whole title, when pointed at or focused. On touch screens it starts swept. The color and opacity you set are used as they are, so keep the title short.'
 weight: 1
 stage: boxed
 ground: dark

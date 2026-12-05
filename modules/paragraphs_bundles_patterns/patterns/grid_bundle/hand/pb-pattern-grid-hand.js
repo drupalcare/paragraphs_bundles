@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Hand: click-only turning, and the deal-in class.
- *
- * PB's flip box turns on hover and focus as well as on its button. Here only
- * the button may turn a card, so the pointer and focus events are stopped on
- * their way to PB's listeners; the CSS removes the matching :hover and
- * :focus-within flips. Without this script the cards turn as PB's default.
  */
 
 ((Drupal) => {

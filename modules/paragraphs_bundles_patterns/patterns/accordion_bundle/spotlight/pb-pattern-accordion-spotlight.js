@@ -1,15 +1,6 @@
 /**
- * @param Drupal
  * @file
  * Pattern Spotlight for the Accordion: the bottom bar and one open panel.
- *
- * Opening and closing always go through PB's button, so PB keeps its ARIA and
- * its collapse; the collapse (paragraphs_bundles/collapse) also keeps a closed
- * pane inert. The photos stay painted by pb-pattern-accordion-spotlight.css,
- * which places them from the item, not the pane.
- *
- * Runs after PB's accordion: pattern.yml declares the accordion library, so
- * its behavior is attached first in the same pass.
  */
 
 ((Drupal) => {
@@ -43,10 +34,8 @@
         '0',
       );
 
-    // A panel that opens must not rewrite the address.
     buttons.forEach((button) => button.removeAttribute('data-fragment'));
 
-    // One open at a time: PB has no setting for it, so close the others.
     sections.addEventListener(
       'click',
       (event) => {
@@ -138,7 +127,6 @@
       }),
     );
 
-    // Open the first panel without PB's page-load scroll.
     if (current() < 0) {
       open(0);
     }

@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Prints for the Image Grid.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, grid
- * width, gap) is written with :where() or left to PB's own ID-scoped rules,
- * so the editor wins.
  */
 
 :where(.pb-pattern--image-grid-prints > .pb-ui-inner) {
@@ -13,7 +9,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--image-grid-prints > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -30,15 +25,12 @@
 
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-image-grid__wrapper > .pb-image-grid-section {
   position: relative;
-  /* z-index waits until the print has settled, so a print going back down
-     stays above its neighbors instead of dropping under them mid-move. */
   transition:
     rotate 0.5s var(--pb-pattern-ease-out),
     translate 0.5s var(--pb-pattern-ease-out),
     box-shadow 0.5s,
     z-index 0s 0.5s;
   rotate: var(--pb-pattern-prints-tilt, 0deg);
-  /* Its own layer: the move does not repaint the page or shake the caption. */
   will-change: rotate, translate;
   box-shadow: 0 2px 14px color-mix(in oklab, var(--pb-pattern-shadow) 18%, transparent);
 }
@@ -76,14 +68,12 @@
   box-shadow: 0 14px 34px color-mix(in oklab, var(--pb-pattern-shadow) 26%, transparent);
 }
 
-/* Keeps the lifted print under the cursor. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-image-grid__wrapper > .pb-image-grid-section:hover::after {
   position: absolute;
   content: "";
   inset: -12px;
 }
 
-/* The caption sits on the strip under the photo. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-image-grid__wrapper > .pb-image-grid-section .pb-image__wrapper.pb-image-grid {
   display: grid;
   grid-template-rows: auto auto;
@@ -124,7 +114,6 @@
   padding-inline: var(--pb-px4);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-image-grid__wrapper > .pb-image-grid-section .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);
@@ -134,7 +123,6 @@
   line-height: 1.25;
 }
 
-/* Without a link the whole photo opens the viewer; the caption stays clear. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid.not-clickable .pb-grid__expand {
   position: relative;
   z-index: 2;
@@ -148,7 +136,6 @@
   display: none;
 }
 
-/* With a link the photo is the link, so the viewer gets its own corner button. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid:not(.not-clickable) .pb-grid__expand {
   --pb-tx: var(--pb-pattern-ink);
   --pb-bg: transparent;
@@ -175,7 +162,6 @@
   outline-offset: -4px;
 }
 
-/* Viewer: the print enlarged on a dark table, a four-part bar along the foot. */
 @keyframes pb-pattern-image-grid-prints-fade {
   from {
     opacity: 0;
@@ -234,7 +220,6 @@
   padding-inline: var(--pb-px4);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-prints .pb-grid__lightbox-content .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);

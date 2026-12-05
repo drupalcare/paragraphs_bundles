@@ -2,21 +2,10 @@
  * @file
  * Pattern Folio: the "Page 2 of 6" words under the ring.
  *
- * PB's 3D carousel prints only the current number in its counter. Its script
- * fires pb:slidechange {index, total} on the ring each time the slide shown
- * changes (js/pb-autoplay.js), for timer ticks and visitor moves alike. The
- * script writes the translated words (Drupal.t) into data-pb-pattern-page on
- * PB's counter; CSS prints them in place of the bare number. The counter's
- * accessible name and live announcement stay PB's own.
- *
- * Runs after PB's 3D carousel: pattern.yml declares its library, so its
- * behavior is attached first in the same pass. That first pass reports the
- * first slide before this script listens, so the words are also written once
- * from the ring's `pb-is-active` card.
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+// cspell:ignore slidechange
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
 
@@ -67,7 +56,6 @@
     ring.addEventListener(
       'pb:slidechange',
       (event) => {
-        // A carousel nested in a slide reports on its own ring.
         if (event.target === ring) {
           write(number, event.detail.index, event.detail.total);
         }

@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Bento for the Grid: four Hero cards in a bento layout.
- *
- * The Hero text box is the editor's: its colors and padding come from
- * --pb-tx / --pb-bg on .pb-hero__text-inner. This file sets defaults one level
- * up on the text wrapper and :where() rules, so the editor always wins.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento {
@@ -33,7 +29,6 @@
   background: var(--pb-pattern-stage-bg);
 }
 
-/* The photo fills the card; ::after is the scrim (the clearfix pseudo). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero .pb-u-image-full {
   position: absolute;
   inset: 0;
@@ -83,7 +78,7 @@
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero .pb-content__kicker {
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-size: var(--pb-px12);
+  font-size: var(--pb-px15);
 }
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero .pb-content__title {
@@ -93,7 +88,6 @@
   line-height: 1.15;
 }
 
-/* The summary is every child of the text box except the kicker and title. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero__text-inner > :not(.pb-ui-link, .pb-content__kicker, .pb-content__title),
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero__text-inner > .pb-ui-link > :not(.pb-content__kicker, .pb-content__title) {
   overflow: hidden;
@@ -110,6 +104,7 @@
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero:is(:hover, :focus-within) .pb-hero__text-inner > .pb-ui-link > :not(.pb-content__kicker, .pb-content__title),
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero:first-child .pb-hero__text-inner > :not(.pb-ui-link, .pb-content__kicker, .pb-content__title),
 .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero:first-child .pb-hero__text-inner > .pb-ui-link > :not(.pb-content__kicker, .pb-content__title) {
+  overflow-y: auto;
   max-height: 12rem;
   padding-block-start: var(--pb-px6);
   opacity: 1;
@@ -118,6 +113,7 @@
 @media (hover: none) {
   .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero__text-inner > :not(.pb-ui-link, .pb-content__kicker, .pb-content__title),
   .paragraphs-bundles.pb-grid.pb-pattern--grid-bento .pb-hero__text-inner > .pb-ui-link > :not(.pb-content__kicker, .pb-content__title) {
+    overflow-y: auto;
     max-height: 12rem;
     padding-block-start: var(--pb-px6);
     opacity: 1;

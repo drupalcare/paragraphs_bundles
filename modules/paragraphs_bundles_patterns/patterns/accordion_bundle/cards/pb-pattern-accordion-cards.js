@@ -1,15 +1,6 @@
 /**
- * @param Drupal
  * @file
  * Pattern Cards for the Accordion: one open card, previous and next.
- *
- * Works from PB's own markup and state. Opening and closing always go through
- * PB's button, so PB keeps its ARIA and its collapse; the collapse
- * (paragraphs_bundles/collapse) also keeps a closed pane inert. The closed
- * card's photo stays painted by pb-pattern-accordion-cards.css.
- *
- * Runs after PB's accordion: pattern.yml declares the accordion library, so
- * its behavior is attached first in the same pass.
  */
 
 ((Drupal) => {
@@ -44,10 +35,8 @@
     const isOpen = (button) => button.getAttribute('aria-expanded') === 'true';
     const current = () => buttons.findIndex(isOpen);
 
-    // A card that opens must not rewrite the address.
     buttons.forEach((button) => button.removeAttribute('data-fragment'));
 
-    // One open at a time: PB has no setting for it, so close the others.
     sections.addEventListener(
       'click',
       (event) => {
@@ -64,11 +53,7 @@
       { signal },
     );
 
-    // The grid row a card sits on while every card is closed. The open card
-    // is placed on that row, so it grows from where it was clicked. Counted
-    // from the card's place in the list, never from the current layout.
     let row = 0;
-    // The section title, when there is one, takes a full row above the cards.
     const titleRows = Array.from(sections.children)
       .slice(0, Array.from(sections.children).indexOf(items[0]))
       .filter((child) => getComputedStyle(child).display !== 'none').length;
@@ -82,7 +67,6 @@
     sections.addEventListener(
       'click',
       (event) => {
-        // Previous and next keep the row: only a visitor's click moves it.
         if (!event.isTrusted) {
           return;
         }

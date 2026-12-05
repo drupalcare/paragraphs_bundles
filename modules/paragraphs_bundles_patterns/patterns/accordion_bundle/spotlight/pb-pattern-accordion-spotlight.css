@@ -1,11 +1,8 @@
+/* cspell:ignore nums */
+
 /**
  * @file
  * Pattern Spotlight for the Accordion.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The ground is a stage: its text token is set on the root element and the
- * editor's rule on the inner element overrides it.
  */
 
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight {
@@ -29,7 +26,6 @@
   gap: var(--pb-px8);
 }
 
-/* PB's title and expand-all rows are children of the same container. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-accordion__sections > :not(.pb-accordion__item) {
   flex: 0 0 100%;
 }
@@ -54,8 +50,6 @@
   flex-grow: 6.5;
 }
 
-/* The photo stays painted while closed: it is placed from the item, so the
-   height PB's collapse sets on the pane never clips it. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-accordion__item.pb-ui-row > .pb-accordion__pane {
   position: static;
   display: block;
@@ -106,23 +100,23 @@
   filter: grayscale(1) brightness(0.74);
 }
 
-/* The words: at the foot of the open panel, on a band of the ground color so
-   the editor's text color stays readable. Hidden once a closed panel fades. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-accordion__pane > :not(:first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow)) {
   position: absolute;
   z-index: 1;
+  overflow-y: auto;
+  max-block-size: calc(100% - 4.5rem);
   padding-block: var(--pb-px64) clamp(20px, 3cqi, 40px);
   padding-inline: clamp(20px, 3.5cqi, 48px);
   background: linear-gradient(to top, var(--pb-pattern-spotlight-ground) 62%, transparent);
   inset-block-end: 0;
   inset-inline: 0;
+  overscroll-behavior: contain;
 }
 
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-accordion__item:has(> .pb-accordion__heading > .pb-accordion__button[aria-expanded="false"]) .pb-accordion__pane > :not(:first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow)) {
   visibility: hidden;
 }
 
-/* The header: a full-height strip when closed, a pill when open. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-accordion__button {
   position: absolute;
   z-index: 2;
@@ -198,7 +192,6 @@
   height: 36px;
 }
 
-/* The bar: counter, one segment per panel, previous and next. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-spotlight .pb-pattern-spotlight-nav {
   display: grid;
   grid-template-columns: auto 1fr auto;

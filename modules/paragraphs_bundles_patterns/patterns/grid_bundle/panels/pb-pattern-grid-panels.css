@@ -1,9 +1,6 @@
 /**
  * @file
- * Pattern Panels for the Grid: Hero strips, one opens wide. CSS only.
- *
- * Defaults sit on the text wrapper and in :where() rules so the editor's
- * --pb-tx, --pb-bg and padding on .pb-hero__text-inner win.
+ * Pattern Panels for the Grid: Hero strips, one opens wide.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-panels {
@@ -24,7 +21,6 @@
   counter-increment: pb-pattern-panel;
 }
 
-/* The strip number: top inline-start, never over words. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper > .pb-hero::before {
   position: absolute;
   z-index: 3;
@@ -36,7 +32,7 @@
   border: 1px solid var(--pb-pattern-stage-line);
   border-radius: 999px;
   background: color-mix(in sRGB, var(--pb-pattern-stage-bg) 55%, transparent);
-  font-size: var(--pb-px13);
+  font-size: var(--pb-px15);
   font-weight: 700;
   inset-block-start: var(--pb-px14);
   inset-inline-start: var(--pb-px14);
@@ -46,7 +42,6 @@
   border-radius: var(--pb-pattern-panels-radius);
 }
 
-/* Phone: words under the photo, every strip open. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-hero .pb-u-image-full {
   position: relative;
   overflow: hidden;
@@ -84,7 +79,6 @@
   padding-inline: var(--pb-px4);
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-hero .pb-content__title {
   margin-block: 0;
   letter-spacing: -0.02em;
@@ -99,7 +93,6 @@
     min-block-size: 34rem;
   }
 
-  /* --pb-pattern-panels-n: the strip count, for the open width below. */
   :where(.pb-pattern--grid-panels .pb-grid__wrapper):has(> :nth-child(3)) {
     --pb-pattern-panels-n: 3;
   }
@@ -165,7 +158,6 @@
     inset: 0;
   }
 
-  /* The words keep the open strip's width, so they never reflow as it grows. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-hero .pb-hero__text-inner {
     overflow: hidden;
     width: calc((100cqi - (var(--pb-pattern-panels-n, 5) - 1) * var(--pb-pattern-panels-gap)) * 4 / (var(--pb-pattern-panels-n, 5) + 3) - 2.5rem);
@@ -177,7 +169,6 @@
     padding-inline: var(--pb-px20);
   }
 
-  /* Closed strip: only the title, turned upright. The rest is hidden visually. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-hero .pb-content__title {
     transform: rotate(180deg);
     white-space: nowrap;
@@ -195,7 +186,6 @@
     clip-path: inset(50%);
   }
 
-  /* Open: hovered, focused, or the first when none is. */
   .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper > .pb-hero:is(:hover, :focus-within),
   .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper:not(:has(.pb-hero:hover, .pb-hero:focus-within)) > .pb-hero:first-child {
     flex-grow: 4;
@@ -205,6 +195,11 @@
   .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper:not(:has(.pb-hero:hover, .pb-hero:focus-within)) > .pb-hero:first-child .pb-u-image-full img {
     transform: none;
     filter: none;
+  }
+
+  .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper > .pb-hero:is(:hover, :focus-within) .pb-hero__text-inner,
+  .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper:not(:has(.pb-hero:hover, .pb-hero:focus-within)) > .pb-hero:first-child .pb-hero__text-inner {
+    overflow-y: auto;
   }
 
   .paragraphs-bundles.pb-grid.pb-pattern--grid-panels .pb-grid__wrapper > .pb-hero:is(:hover, :focus-within) .pb-content__title,

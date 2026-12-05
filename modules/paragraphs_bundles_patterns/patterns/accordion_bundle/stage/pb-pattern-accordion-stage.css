@@ -1,11 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Stage for the Accordion.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
- * The photo is placed from the sections element, so the height PB's collapse
- * sets on the pane never clips it.
  */
 
 :where(.pb-pattern--accordion-stage > .pb-ui-inner) {
@@ -78,7 +74,6 @@
   opacity: 1;
 }
 
-/* The progress line under the open step is the autoplay timer. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-accordion__button::after {
   position: absolute;
   height: 3px;
@@ -118,14 +113,12 @@
   }
 }
 
-/* The photo: inside the open step until the stage has room beside the steps. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-accordion__item.pb-ui-row > .pb-accordion__pane {
   width: auto;
   margin: 0;
   padding: 0;
 }
 
-/* The text keeps clear of the step button above it. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-accordion__pane > :not(.pb-image, .pb-image-wide, .pb-image-narrow) {
   padding-block-start: var(--pb-px12);
 }
@@ -158,13 +151,10 @@
   line-height: 1.6;
 }
 
-/* The pane has no vertical padding (a closed pane is 0 tall), so the space
-   under the words comes from the last child. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-accordion__pane > :last-child {
   margin-block-end: var(--pb-px24);
 }
 
-/* Pause or Play and the counter: their own row below the steps. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-pattern-stage-controls {
   display: flex;
   align-items: center;
@@ -217,7 +207,6 @@
   font-weight: 700;
 }
 
-/* From 55rem of its own width: the steps on one side, the photo on the other. */
 @container pb-pattern-region (min-width: 55rem) {
   .paragraphs-bundles.pb-accordion.pb-pattern--accordion-stage .pb-accordion__sections {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

@@ -1,11 +1,6 @@
 /**
  * @file
  * Pattern Reel for the Image Grid: the story bars in the viewer.
- *
- * PB owns the viewer. This script adds to it and drives PB's own Previous and
- * Next buttons, so opening, closing, focus and the focus trap stay PB's. PB
- * writes the shown photo into the viewer as a copy of its section, so the
- * copy's paragraph class says which photo is showing.
  */
 
 ((Drupal) => {
@@ -17,7 +12,6 @@
    *
    * @param {HTMLElement} content - PB's viewer content element.
    * @param {HTMLElement[]} sections - The sections in order.
-   *
    * @return {number} The index, or -1 when nothing is showing.
    */
   const shownIndex = (content, sections) => {
@@ -34,7 +28,6 @@
    * @param {HTMLElement} lightbox - PB's viewer.
    * @param {number} total - How many photos there are.
    * @param {AbortSignal} signal - Removes the line when aborted.
-   *
    * @return {function(number): void} Writes the current number.
    */
   const addCounter = (lightbox, total, signal) => {
@@ -56,11 +49,6 @@
 
   /**
    * Shows one photo by pressing PB's own Next or Previous button.
-   *
-   * PB keeps its position private and has no jump, but stepping keeps PB's
-   * position, focus and return-focus exactly right. Photos passed on the way
-   * have their address blanked for the moment of the step so they are not
-   * downloaded for nothing; the last step loads normally.
    *
    * @param {number} target - The index to show.
    * @param {HTMLElement} content - PB's viewer content element.

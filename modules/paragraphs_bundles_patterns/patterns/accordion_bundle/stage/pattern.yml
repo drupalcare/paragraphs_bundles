@@ -1,3 +1,4 @@
+# cspell:ignore accor
 label: 'Stage'
 description: 'Big numbered steps on one side and one photo stage on the other; it plays through the steps with a visible Pause.'
 weight: 1
@@ -16,8 +17,6 @@ pictures:
     style: pb_responsive_image_narrow
     responsive: true
     view_mode: pb_media_responsive_narrow
-# Loaded before the script. The accordion library drives every pane the
-# script opens or closes through PB's buttons.
 libraries:
   - paragraphs_bundles/widget
   - paragraphs_bundles/motion

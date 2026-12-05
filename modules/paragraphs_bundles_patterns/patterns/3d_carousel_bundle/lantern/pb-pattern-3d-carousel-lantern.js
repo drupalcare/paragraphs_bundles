@@ -2,21 +2,10 @@
  * @file
  * Pattern Lantern: slides the counter knob along its track.
  *
- * PB's 3D carousel fires pb:slidechange {index, total} on the ring each time
- * the slide shown changes (js/pb-autoplay.js), for timer ticks and visitor
- * moves alike. The script writes the position of the front card as a fraction
- * from 0 to 1 into --pb-pattern-pos on the controls; CSS turns that into the
- * knob's place on the track. The knob's number and its accessible name stay
- * PB's own.
- *
- * Runs after PB's 3D carousel: pattern.yml declares its library, so its
- * behavior is attached first in the same pass. That first pass reports the
- * first slide before this script listens, so the knob is also placed once
- * from the ring's `pb-is-active` card.
- *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+// cspell:ignore slidechange
 ((Drupal) => {
   const { attachWidgets } = Drupal.paragraphsBundles;
 
@@ -53,7 +42,6 @@
     ring.addEventListener(
       'pb:slidechange',
       (event) => {
-        // A carousel nested in a slide reports on its own ring.
         if (event.target === ring) {
           place(controls, event.detail.index, event.detail.total);
         }

@@ -1,14 +1,6 @@
 /**
  * @file
  * Pattern Index for the Image Grid.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, gap) is
- * written with :where() or left to PB's own ID-scoped rules, so the editor
- * wins. The one exception is grid-template-columns: PB writes the Grid Image
- * Width on an ID selector, and a list has one column whatever the width, so
- * :not(#pb-pattern-columns) lifts that single declaration over it. No element
- * has that ID; it only adds specificity. The pattern description tells the
- * editor the field has no effect here.
  */
 
 :where(.pb-pattern--image-grid-index > .pb-ui-inner) {
@@ -17,7 +9,6 @@
   background: var(--pb-pattern-surface);
 }
 
-/* The base rule `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }` out-ranks the :where ink above, so ink is restated here. An editor colour or an ancestor's --pb-tx still wins; unset falls back to ink. */
 .paragraphs-bundles.pb-pattern--image-grid-index > .pb-ui-inner {
   color: var(--pb-tx, var(--pb-pattern-ink));
 }
@@ -42,11 +33,11 @@
   border-block-end: 1px solid var(--pb-br, var(--pb-pattern-line));
 }
 
-/* The row: number, then title and photo, then the expand button in its own column. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image__wrapper.pb-image-grid {
   --pb-pattern-index-gap: clamp(12px, 2cqi, 32px);
   --pb-pattern-index-photo: 132px;
   --pb-pattern-index-photo-h: 84px;
+  --pb-pattern-index-grow: 1.3;
 
   position: relative;
   display: grid;
@@ -64,11 +55,10 @@
   content: counter(pb-pattern-index, decimal-leading-zero);
   color: var(--pb-pattern-muted);
   font-family: var(--pb-pattern-font-ui);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
 }
 
-/* A tint wipes across the row on hover. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image__wrapper.pb-image-grid::after {
   position: absolute;
   z-index: -1;
@@ -88,7 +78,6 @@
   clip-path: inset(0);
 }
 
-/* A linked row keeps its link a real box, so it stays in keyboard order. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-ui-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--pb-pattern-index-photo);
@@ -148,7 +137,7 @@
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section:focus-within .pb-image__wrapper.pb-image-grid img,
 [dir="rtl"] .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section:hover .pb-image__wrapper.pb-image-grid img,
 [dir="rtl"] .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section:focus-within .pb-image__wrapper.pb-image-grid img {
-  transform: scale(1.9);
+  transform: scale(var(--pb-pattern-index-grow));
   clip-path: inset(0 round 4px);
 }
 
@@ -161,6 +150,7 @@
 
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid .field--name-pb-content-title {
   padding: 0;
+  padding-inline-end: max(0px, calc(var(--pb-pattern-index-photo) * (var(--pb-pattern-index-grow) - 1) + 12px - var(--pb-pattern-index-gap)));
   transition: translate 0.5s var(--pb-pattern-ease-out);
 }
 
@@ -174,7 +164,6 @@
   translate: -12px 0;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);
@@ -183,7 +172,6 @@
   line-height: 1.1;
 }
 
-/* The expand button keeps its own column, so it never meets the title. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid .pb-grid__expand,
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid.not-clickable .pb-grid__expand {
   --pb-tx: var(--pb-pattern-ink);
@@ -233,6 +221,7 @@
   .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image__wrapper.pb-image-grid {
     --pb-pattern-index-photo: 88px;
     --pb-pattern-index-photo-h: 88px;
+    --pb-pattern-index-grow: 1;
 
     grid-template-columns: 2.4em minmax(0, 1fr) var(--pb-pattern-index-photo);
     gap: var(--pb-px12) var(--pb-pattern-index-gap);
@@ -275,7 +264,6 @@
   }
 }
 
-/* Viewer: black cinema, photo and big caption, Previous | 01 02 03 | Next. */
 @keyframes pb-pattern-image-grid-index-fade {
   from {
     opacity: 0;
@@ -326,7 +314,6 @@
   padding-inline: 0;
 }
 
-/* Width on the inner element: the box itself belongs to the page or node width (owner 2026-11-26). */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-grid__lightbox-content .pb-content__title {
   margin-block: 0;
   font-family: var(--pb-pattern-font-display);
@@ -340,7 +327,7 @@
   margin: 0;
   color: var(--pb-pattern-stage-muted);
   font-family: var(--pb-pattern-font-ui);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 500;
   line-height: 44px;
   inset-block-start: var(--pb-px16);
@@ -367,7 +354,6 @@
   fill: var(--pb-pattern-stage-color);
 }
 
-/* The numbered control, centered in the foot, between the two arrows. */
 .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-grid__lightbox .pb-pattern-rail {
   position: absolute;
   display: flex;
@@ -404,7 +390,7 @@
   border-radius: 48px;
   background: none;
   font-family: var(--pb-pattern-font-ui);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
@@ -445,7 +431,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 47.5rem) {
+@media (max-width: 47.5rem) and (min-height: 37.5rem) {
   .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-grid__lightbox .pb-grid__lightbox-content {
     inset-block: 72px 150px;
   }
@@ -481,7 +467,6 @@
   }
 }
 
-/* The expand button sits under the title on narrow screens. */
 @container pb-pattern-region (max-width: 37.5rem) {
   .paragraphs-bundles.pb-image-grid.pb-pattern--image-grid-index .pb-image-grid__wrapper > .pb-image-grid-section .pb-image-grid .field--name-pb-content-title {
     padding-block-end: calc(var(--pb-pattern-target) + var(--pb-px8));

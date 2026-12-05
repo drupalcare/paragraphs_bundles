@@ -1,9 +1,7 @@
+/* cspell:ignore nums */
 /**
  * @file
  * Pattern Agenda for the Accordion.
- *
- * Whatever the editor can set on the bundle (colors, padding, border, radius)
- * is written with :where() or as var(--pb-*, default), so the editor wins.
  */
 
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda {
@@ -39,7 +37,6 @@
   border-block-end: 0;
 }
 
-/* The line and the dot of each item. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__item.pb-ui-row::before {
   position: absolute;
   width: 2px;
@@ -70,7 +67,6 @@
   background: currentColor;
 }
 
-/* The number sits in the rail, in place of a clock time. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__button::before {
   position: absolute;
   width: var(--pb-pattern-agenda-rail);
@@ -133,9 +129,6 @@
   column-gap: var(--pb-px20);
 }
 
-/* Open items only: before the script runs, a closed pane is hidden by PB's
-   display: none, which this would beat. PB drops pb-is-active only after a
-   close has finished, so the grid stays while the pane shuts. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__item.pb-ui-row.pb-is-active > .pb-accordion__pane:has(> :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow)) {
   display: grid;
 }
@@ -172,13 +165,10 @@
   line-height: 1.6;
 }
 
-/* The pane has no vertical padding (a closed pane is 0 tall), so the space
-   under the words comes from the last child. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__pane > :last-child {
   margin-block-end: var(--pb-px28);
 }
 
-/* Copy link: its own row, on its own, under the words. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-pattern-agenda-copy {
   display: inline-flex;
   align-items: center;
@@ -216,7 +206,6 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='154 -664 652 424'%3E%3Cpath d='M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-/* The row of numbers sits under the list, never over its text. */
 .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-pattern-agenda-dock {
   display: flex;
   justify-content: center;
@@ -273,7 +262,6 @@
   .paragraphs-bundles.pb-accordion.pb-pattern--accordion-agenda .pb-accordion__item.pb-ui-row {
     --pb-pattern-agenda-rail: 2rem;
 
-    /* The dot ends 2.25rem from the rail's edge, so the bar starts 16px after it. */
     padding-inline-start: calc(var(--pb-pattern-agenda-rail) + 2.25rem);
   }
 

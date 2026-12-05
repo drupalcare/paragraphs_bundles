@@ -1,10 +1,6 @@
 /**
  * @file
  * Pattern Stack for the Grid: split Hero cards that stick and pile up.
- *
- * Scroll-driven where supported, a plain sticky stack elsewhere. Defaults sit
- * on the text wrapper and in :where() rules, so the editor's text box colors
- * and padding win.
  */
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-stack {
@@ -55,8 +51,6 @@
   --pb-pattern-stack-i: 5;
 }
 
-/* The card: photo over words, side by side from 44rem. The clearfix
-   pseudo-elements would become grid cells and push the photo out of place. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-stack .pb-hero .hero-bundle-inner::before,
 .paragraphs-bundles.pb-grid.pb-pattern--grid-stack .pb-hero .hero-bundle-inner::after {
   content: none;
@@ -111,7 +105,6 @@
   padding: clamp(1.25rem, 4cqi, 3.25rem);
 }
 
-/* The running count, before the words. */
 .paragraphs-bundles.pb-grid.pb-pattern--grid-stack .pb-hero .pb-hero__text-wrapper::before {
   display: block;
   clear: none;
@@ -120,7 +113,7 @@
   content: counter(pb-pattern-stack, decimal-leading-zero) " / " counter(pb-pattern-stack-total, decimal-leading-zero);
   letter-spacing: 0.12em;
   color: var(--pb-pattern-muted);
-  font: 650 var(--pb-px13) / 1 monospace;
+  font: 650 var(--pb-px15) / 1 monospace;
 }
 
 .paragraphs-bundles.pb-grid.pb-pattern--grid-stack .pb-hero .pb-content__title {
