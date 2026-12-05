@@ -1,3 +1,4 @@
+# cspell:ignore coverflow dcar lheight sheight caro slidechange timerrestart
 label: 'Monolith'
 description: 'Tall dark slabs standing in a fan, with a Hero in every slab: the photo fills the slab and the words sit on a solid band at its foot. Under the fan, a large slide number and two tall slim arrow blocks, with a slim Pause block whose fill drains over each slide. Plays on its own; Pause stops it. Leave the Pattern field of each Hero inside it empty: a Hero with its own Pattern keeps that look instead.'
 weight: 3
@@ -12,6 +13,7 @@ settings:
   pb_display_3d_car_style: coverflow
   pb_content_3dcar_lheight: '550'
   pb_content_3dcar_sheight: '450'
+  pb_display_width: pb__pmw_100
   pb_display_3d_caro_breakpoints: pb__768
   pb_display_3d_play_stop: 6000
 pictures:
