@@ -1,0 +1,2 @@
+- [x] 2026-12-03 "in this page we have a bug in the redablity and how the buttons are displayed on the page http://d11a.test/node/62 the opened text must be able to read." (said during: owner test of shared-JS refactor) — ready for owner, measured on d11a 2026-12-03
+- [x] 2026-12-03 "http://d11a.test/node/68 this page has issue on hover for transcript you dont see the text, and also we need to animate the open or close and it should not jump. this is extra work" (said during: owner test of shared-JS refactor) — ready for owner, measured on d11a 2026-12-03
