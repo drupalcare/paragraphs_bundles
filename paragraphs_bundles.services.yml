@@ -30,7 +30,7 @@ services:
     alias: paragraphs_bundles.css.file_manager
 
   # ---------------------------------------------------------------------------
-  # Colour normalizer — hex/rgb triplet and rgba overlay for dynamic CSS.
+  # Color normalizer — hex/rgb triplet and rgba overlay for dynamic CSS.
   # ---------------------------------------------------------------------------
   paragraphs_bundles.css.color_normalizer:
     class: Drupal\paragraphs_bundles\Service\Css\PbColorNormalizer
@@ -39,7 +39,7 @@ services:
     alias: paragraphs_bundles.css.color_normalizer
 
   # ---------------------------------------------------------------------------
-  # User-var builder — non-colour editor field values as --pb-* declarations.
+  # User-var builder — non-color editor field values as --pb-* declarations.
   # ---------------------------------------------------------------------------
   paragraphs_bundles.css.user_var_builder:
     class: Drupal\paragraphs_bundles\Service\Css\PbDynamicUserVarBuilder
@@ -257,6 +257,8 @@ services:
   # section. Each Pattern module tags a provider that hands its `pictures` map.
   # A bridge module tags a view mode keeper for the media view modes a site
   # chose on purpose; the binder keeps those instead of re-drawing them.
+  # A bridge module tags a view mode mapper to draw a Pattern's mode in its own
+  # mode; without one, or without that display, the Pattern's mode is used.
   # ---------------------------------------------------------------------------
   paragraphs_bundles.picture_binder:
     class: Drupal\paragraphs_bundles\Service\Picture\PbPictureBinder
@@ -266,6 +268,7 @@ services:
     tags:
       - { name: service_collector, tag: paragraphs_bundles.picture_map_provider, call: addProvider }
       - { name: service_collector, tag: paragraphs_bundles.picture_view_mode_keeper, call: addViewModeKeeper }
+      - { name: service_collector, tag: paragraphs_bundles.picture_view_mode_mapper, call: addViewModeMapper }
 
   Drupal\paragraphs_bundles\Service\Picture\PbPictureBinderInterface:
     alias: paragraphs_bundles.picture_binder

@@ -22,6 +22,11 @@ services:
     tags:
       - { name: paragraphs_bundles.picture_map_provider }
 
+  Drupal\paragraphs_bundles_patterns\PatternPictureModules:
+    arguments:
+      $moduleExtensionList: '@extension.list.module'
+      $moduleHandler: '@module_handler'
+
   Drupal\paragraphs_bundles_patterns\PatternInserter:
     arguments:
       $selectionManager: '@plugin.manager.entity_reference_selection'

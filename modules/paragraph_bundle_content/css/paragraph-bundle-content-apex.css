@@ -2,7 +2,7 @@
  * @file
  * Paragraph Bundle Content - APEX Theme layout overrides.
  *
- * Mirrors Solo pb_content behaviour using APEX region markup
+ * Mirrors Solo pb_content behavior using APEX region markup
  * (#main-container, .apex-main__inner, .apex-main__slot-inner--content).
  */
 .page-node-type-pb-content #main-container.apex-main {
@@ -57,24 +57,16 @@
      (edge to edge, no gutter) they are padded instead. .pb-width-own and
      .pb-u-image-full are never in the list themselves, so they still run
      edge to edge. */
-  :is(
-    .apex-main__slot-inner--content :is(
-      .region > nav > :not(.contextual),
-      .pb-slideshow__title,
-      .pb-content__title,
-      .pb-content__kicker,
-      .pb-content__lede,
-      .region > .apex-block:not(.block-system-main-block)
-    ):not(.pb-content__full:not(.pb-width-own) *),
-    .node--view-mode-full > .node__content > *:not(.paragraphs-bundles, .contextual),
-    .node--view-mode-full > .node__content > .paragraphs-bundles.pb-link-section,
-    .node--view-mode-full .pb-content__full:not(
-      .pb-width-own,
-      .pb-content__full:not(.pb-width-own) .pb-content__full
-    )
-  ) {
+  :is(.apex-main__slot-inner--content :is(.region > nav > :not(.contextual), .pb-slideshow__title, .pb-content__title, .pb-content__kicker, .pb-content__lede, .region > .apex-block:not(.block-system-main-block)):not(.pb-content__full:not(.pb-width-own) *), .node--view-mode-full > .node__content > *:not(.paragraphs-bundles, .contextual), .node--view-mode-full > .node__content > .paragraphs-bundles.pb-link-section, .node--view-mode-full .pb-content__full:not(.pb-width-own, .pb-content__full:not(.pb-width-own) .pb-content__full)) {
     box-sizing: border-box;
     padding-inline: var(--apex-region-padding-inline);
+
+    /* An absolute overlay fills the padding box, so it is inset by the same
+       gutter to stay on the image. */
+    &.pb-image-overlay__inner > .pb-overlay__container {
+      width: auto;
+      inset-inline: var(--apex-region-padding-inline);
+    }
   }
 }
 

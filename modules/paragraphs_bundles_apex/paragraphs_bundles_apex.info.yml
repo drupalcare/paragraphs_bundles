@@ -1,6 +1,6 @@
 name: 'Paragraphs Bundles APEX'
 type: module
-description: 'Renders Paragraphs Bundles media through APEX layout-aware responsive images. Adds view modes and changes nothing until a site selects one.'
+description: 'Renders Paragraphs Bundles media through APEX layout-aware responsive images. Adds view modes and draws Paragraphs Bundles Pattern pictures through them.'
 core_version_requirement: ^11.3 || ^12
 package: 'Paragraphs Bundles'
 lifecycle: stable

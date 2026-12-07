@@ -6,7 +6,7 @@ ground: light
 placement: outer-margin
 serves: [cultural, publication, creative]
 needs:
-  - 'Add a large image. The page draws it at the Wide (PB) sizes, up to 1700 pixels wide, and the glass shows only when that picture is at least 1.4 times wider than it is shown, so on very wide regions there is no glass.'
+  - 'Add a large image. The page draws it at the Wide (PB) sizes, up to 1700 pixels wide (1920 on APEX sites), and the glass shows only when that picture is at least 1.4 times wider than it is shown, so on very wide regions there is no glass.'
 settings: {}
 pictures:
   image_bundle.pb_content_image:

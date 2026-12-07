@@ -33,3 +33,13 @@ services:
     class: Drupal\paragraphs_bundles_apex\Picture\PbApexPictureViewModeKeeper
     tags:
       - { name: paragraphs_bundles.picture_view_mode_keeper }
+
+  # ---------------------------------------------------------------------------
+  # Tells Paragraphs Bundles' picture binder to draw a Pattern's PB media view
+  # mode in the APEX mode of the same shape. A media type without the APEX
+  # display keeps the PB mode.
+  # ---------------------------------------------------------------------------
+  paragraphs_bundles_apex.picture_view_mode_mapper:
+    class: Drupal\paragraphs_bundles_apex\Picture\PbApexPictureViewModeMapper
+    tags:
+      - { name: paragraphs_bundles.picture_view_mode_mapper }

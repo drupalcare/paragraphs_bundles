@@ -5,8 +5,9 @@ An optional bridge between Paragraphs Bundles and
 rendered by APEX's responsive image formatter, which sizes pictures from the
 **width of the box they land in** rather than from viewport breakpoints.
 
-**It changes nothing until a site chooses it.** Enabling this module only adds
-three view modes to a select list. Existing sites keep the PB defaults.
+Enabling this module adds three view modes to a select list and draws Pattern
+pictures through them (see "Patterns draw through APEX" below). Paragraph
+displays you set yourself are not changed.
 
 ## What it installs
 
@@ -69,13 +70,18 @@ formatter to emit a CSS background, not an `img` element. The APEX formatter
 renders an element, so swapping it there breaks the parallax rather than
 degrading it.
 
-## Patterns keep your APEX choice
+## Patterns draw through APEX
 
-A Paragraphs Bundles Pattern names the media view mode of the pictures in its
-section, and PB's picture binder re-draws them in that mode. When a field's
-display is already set to one of this module's three APEX modes, the binder
-keeps it: this module registers them with PB as modes a Pattern must not
-replace. A field still on a PB mode follows the Pattern as before.
+A Paragraphs Bundles Pattern names the PB media view mode of the pictures in
+its section, and PB's picture binder re-draws them in that mode. This module
+tells the binder which APEX mode draws the same shape:
+`pb_media_responsive_narrow` → `pb_apex_narrow`, `pb_media_responsive_wide` →
+`pb_apex_wide`, `pb_media_card` and `pb_image_grid` → `pb_apex_card`. Original
+size and parallax pictures keep their PB mode: every APEX mode crops, and a
+parallax picture is a CSS background. A media type without the APEX display is
+drawn in the Pattern's PB mode. When a field's display is already set to one of
+this module's three APEX modes, the binder keeps it. Uninstalling this module
+returns Pattern pictures to their PB modes; no content changes either way.
 
 ## Why bother
 
@@ -159,7 +165,7 @@ Restore the mode, or point the display at one that exists.
 
 ## Demo QA
 
-1. Enable the module; confirm nothing on the site changes.
+1. Enable the module; confirm sections without a Pattern do not change.
 2. Confirm `/admin/structure/media/manage/pb_media_image/display` lists the
    three APEX view modes.
 3. Switch `hero_bundle`'s `pb_content_image` to **PB Media APEX Wide**.

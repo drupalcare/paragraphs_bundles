@@ -10,6 +10,71 @@
   const MAX_ZOOM = 3;
 
   /**
+   * Reads the image candidates of a srcset attribute.
+   *
+   * @param {string} srcset
+   *   The srcset value.
+   *
+   * @return {Array<{url: string, width: number}>}
+   *   Each candidate's absolute URL and its w descriptor, 0 when it has none.
+   */
+  const candidates = (srcset) => {
+    const list = [];
+    let rest = srcset;
+    while (rest) {
+      rest = rest.replace(/^[\s,]+/, '');
+      if (!rest) {
+        break;
+      }
+      let url = rest.match(/^\S+/)[0];
+      rest = rest.slice(url.length);
+      let descriptors = '';
+      if (url.endsWith(',')) {
+        url = url.replace(/,+$/, '');
+      } else {
+        const end = rest.indexOf(',');
+        descriptors = end < 0 ? rest : rest.slice(0, end);
+        rest = end < 0 ? '' : rest.slice(end + 1);
+      }
+      const width = descriptors.match(/(?:^|\s)(\d+)w(?:\s|$)/);
+      try {
+        list.push({
+          url: new URL(url, document.baseURI).href,
+          width: width ? Number(width[1]) : 0,
+        });
+      } catch {
+        // An unparsable candidate is skipped, as the browser skips it.
+      }
+    }
+    return list;
+  };
+
+  /**
+   * Finds the largest file of the set the browser chose the shown photo from.
+   *
+   * @param {HTMLImageElement} image
+   *   The shown image.
+   *
+   * @return {{url: string, width: number}}
+   *   The file's URL and pixel width; the shown file when no set lists it.
+   */
+  const largest = (image) => {
+    const picture = image.parentElement;
+    const sources =
+      picture && picture.matches('picture')
+        ? [...picture.querySelectorAll(':scope > source')]
+        : [];
+    const shown = { url: image.currentSrc, width: image.naturalWidth };
+    const chosen = [...sources, image]
+      .map((element) => candidates(element.getAttribute('srcset') || ''))
+      .find((set) => set.some((candidate) => candidate.url === shown.url));
+    return (chosen || []).reduce(
+      (best, candidate) => (candidate.width > best.width ? candidate : best),
+      shown,
+    );
+  };
+
+  /**
    * Sets up one pattern instance.
    *
    * @param {HTMLElement} root
@@ -31,20 +96,23 @@
     signal.addEventListener('abort', () => lens.remove(), { once: true });
 
     let active = false;
+    let file = { url: '', width: 0 };
 
     /**
-     * Tells whether the shown photo is large enough to enlarge.
+     * Tells whether the photo's largest file is large enough to enlarge.
      *
      * @return {boolean} Whether the lens may show.
      */
     const canMagnify = () => {
       const { width } = image.getBoundingClientRect();
+      if (!image.complete || !image.currentSrc) {
+        return false;
+      }
+      file = largest(image);
       return (
         window.matchMedia(FINE_POINTER).matches &&
-        image.complete &&
-        !!image.currentSrc &&
         width > 0 &&
-        image.naturalWidth / width >= MIN_RATIO
+        file.width / width >= MIN_RATIO
       );
     };
 
@@ -65,7 +133,7 @@
       }
 
       const size = lens.offsetWidth;
-      const zoom = Math.min(image.naturalWidth / box.width, MAX_ZOOM);
+      const zoom = Math.min(file.width / box.width, MAX_ZOOM);
       // The lens sits at the inline start, which is the right edge in RTL.
       const rtl = getComputedStyle(wrapper).direction === 'rtl';
       const origin = rtl ? shell.width - size : 0;
@@ -101,7 +169,7 @@
           return;
         }
         active = true;
-        lens.style.backgroundImage = cssUrl(image.currentSrc);
+        lens.style.backgroundImage = cssUrl(file.url);
         place(event);
       },
       { signal },

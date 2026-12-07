@@ -13,6 +13,8 @@
  * Filename:     paragraph-bundle-image-grid.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
+ *
+ * cspell:ignore Alaa Haddad
  */
 
 ((Drupal) => {
@@ -71,6 +73,19 @@
      * @type {Function|null}
      */
     let restoreInert = null;
+    /**
+     * Counts lightbox moves; a full image that arrives late is dropped
+     * unless it belongs to the latest one.
+     *
+     * @type {number}
+     */
+    let moveId = 0;
+    /**
+     * Full-size images requested so far, by URL.
+     *
+     * @type {Map<string, {done: boolean, ready: Promise<boolean>}>}
+     */
+    const fullImages = new Map();
 
     /**
      * @return {void}
@@ -159,13 +174,85 @@
     };
 
     /**
+     * Fetches and decodes a full-size image once.
+     *
+     * @param {string} url - The full-size image URL.
+     *
+     * @return {{done: boolean, ready: Promise<boolean>}}
+     *   The entry; ready settles TRUE once the image is decoded, FALSE when it
+     *   failed (a failed URL is tried again on the next request).
+     */
+    const loadFullImage = (url) => {
+      const known = fullImages.get(url);
+      if (known) {
+        return known;
+      }
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = url;
+      const entry = { done: false, ready: Promise.resolve(false) };
+      entry.ready = image.decode().then(
+        () => {
+          entry.done = true;
+          return true;
+        },
+        () => {
+          fullImages.delete(url);
+          return false;
+        },
+      );
+      fullImages.set(url, entry);
+      return entry;
+    };
+
+    /**
+     * Starts loading the full images on either side of the current one.
+     *
+     * @return {void}
+     */
+    const preloadNeighbors = () => {
+      if (currentIndex < 0 || items.length < 2) {
+        return;
+      }
+      [1, -1].forEach((step) => {
+        const url =
+          items[
+            (currentIndex + step + items.length) % items.length
+          ].getAttribute('data-full-image-url') || '';
+        if (url) {
+          loadFullImage(url);
+        }
+      });
+    };
+
+    /**
+     * @param {boolean} loading - TRUE while the full image is on its way.
+     *
+     * @return {void}
+     */
+    const setLoading = (loading) => {
+      modalContent.classList.toggle('pb-is-loading', loading);
+      if (loading) {
+        modalContent.setAttribute('aria-busy', 'true');
+      } else {
+        modalContent.removeAttribute('aria-busy');
+      }
+    };
+
+    /**
      * Shows the current tile, at its full-size image, in the lightbox.
+     *
+     * A full image not yet decoded starts as the tile's own loaded picture,
+     * so the stage is never empty, and replaces it once ready.
      *
      * @return {void}
      */
     const updateModalContent = () => {
       const section = items[currentIndex];
       const fullImageUrl = section.getAttribute('data-full-image-url') || '';
+      moveId += 1;
+      const move = moveId;
+      let pending = null;
       const clonedElement = section.cloneNode(true);
       if (!(clonedElement instanceof HTMLElement)) {
         return;
@@ -180,17 +267,54 @@
           button.remove();
         });
       const imageElement = clonedElement.querySelector('img');
-      if (imageElement instanceof HTMLImageElement) {
-        imageElement.src = fullImageUrl;
+      if (imageElement instanceof HTMLImageElement && fullImageUrl) {
+        const tileImage = section.querySelector('img');
+        const placeholder =
+          tileImage instanceof HTMLImageElement &&
+          tileImage.complete &&
+          tileImage.naturalWidth > 0
+            ? tileImage.currentSrc || tileImage.src
+            : '';
+        const full = loadFullImage(fullImageUrl);
+        if (!full.done) {
+          pending = full;
+        }
+        // A responsive tile would keep choosing its small candidate over src.
+        if (imageElement.parentElement instanceof HTMLPictureElement) {
+          imageElement.parentElement
+            .querySelectorAll(':scope > source')
+            .forEach((source) => {
+              source.remove();
+            });
+        }
+        imageElement.removeAttribute('srcset');
+        imageElement.removeAttribute('sizes');
+        imageElement.src = pending && placeholder ? placeholder : fullImageUrl;
         imageElement.removeAttribute('height');
         imageElement.removeAttribute('width');
       }
       modalContent.replaceChildren(clonedElement);
+      setLoading(Boolean(pending));
       // Flush styles so the fade-in below replays for every image.
       motion.forceReflow(modalContent);
       modalContent.style.opacity = '1';
       modalContent.classList.remove('pb-is-fade-in');
       requestAnimationFrame(() => modalContent.classList.add('pb-is-fade-in'));
+
+      (pending ? pending.ready : Promise.resolve(false)).then((decoded) => {
+        if (move !== moveId) {
+          return;
+        }
+        if (
+          decoded &&
+          imageElement instanceof HTMLImageElement &&
+          imageElement.getAttribute('src') !== fullImageUrl
+        ) {
+          imageElement.src = fullImageUrl;
+        }
+        setLoading(false);
+        preloadNeighbors();
+      });
     };
 
     /**
@@ -251,6 +375,8 @@
         button.setAttribute('aria-expanded', 'false');
       });
       currentIndex = -1;
+      moveId += 1;
+      setLoading(false);
 
       if (returnFocus) {
         releaseFocus();
@@ -325,7 +451,7 @@
       if (!releaseFocus) {
         return;
       }
-      const target = event.target;
+      const { target } = event;
       if (
         target instanceof HTMLElement &&
         (target.isContentEditable || target.matches('input, textarea, select'))
@@ -369,7 +495,7 @@
     wrapper.addEventListener(
       'click',
       (event) => {
-        const target = event.target;
+        const { target } = event;
         if (!(target instanceof Element)) {
           return;
         }

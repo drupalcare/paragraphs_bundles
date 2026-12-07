@@ -14,6 +14,8 @@ use Drupal\Core\Session\AccountInterface;
 use Drupal\paragraphs\Plugin\EntityReferenceSelection\ParagraphSelection;
 use Drupal\paragraphs\Plugin\Field\FieldWidget\ParagraphsWidget;
 
+// cspell:ignore insertable
+
 /**
  * Decides what the picker offers on a form, and builds a chosen Pattern.
  *
@@ -32,6 +34,7 @@ final class PatternInserter {
     private readonly PatternTreeBuilder $treeBuilder,
     private readonly SelectionPluginManagerInterface $selectionManager,
     private readonly EntityTypeManagerInterface $entityTypeManager,
+    private readonly PatternPictureModules $pictureModules,
   ) {}
 
   /**
@@ -145,6 +148,8 @@ final class PatternInserter {
   /**
    * Lists the modules to turn on before a Pattern can be used.
    *
+   * Its paragraph types' modules, and the modules its picture slots draw with.
+   *
    * @param PatternDefinition $pattern
    *   The Pattern.
    *
@@ -160,7 +165,8 @@ final class PatternInserter {
         $missing[] = $info[$bundle]['module_label'] ?? $bundle;
       }
     }
-    return array_values(array_unique($missing));
+    // The modules that ship the view modes and styles of its picture slots.
+    return array_values(array_unique([...$missing, ...$this->pictureModules->missing($pattern)]));
   }
 
   /**

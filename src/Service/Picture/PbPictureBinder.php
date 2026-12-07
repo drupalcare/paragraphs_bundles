@@ -24,11 +24,16 @@ use Drupal\paragraphs\ParagraphInterface;
  * instance Paragraphs Bundles APEX) owns modes a site picks on purpose, and a
  * Pattern must not re-draw them in a PB mode. Base PB names no such mode.
  *
+ * A tagged PbPictureViewModeMapperInterface service may replace the Pattern's
+ * mode with its own (a bridge module drawing the same shape another way). An
+ * item whose media type has no display in that mode is drawn in the Pattern's
+ * mode, and without that either it keeps the bundle display.
+ *
  * Cacheability: the decision reads the CSS classes of the paragraph and its
  * parents, so each parent visited is added as a cache dependency of the
  * picture field, and it reads the formatter's view mode, so the view display
- * is one too. The Pattern files and keepers are code, refreshed by a cache
- * rebuild.
+ * is one too. The Pattern files, keepers and mappers are code, refreshed by a
+ * cache rebuild.
  *
  * @phpstan-import-type PictureSlot from \Drupal\paragraphs_bundles\Service\Picture\PbPictureMapProviderInterface
  */
@@ -71,6 +76,13 @@ final class PbPictureBinder implements PbPictureBinderInterface {
   private array $keepers = [];
 
   /**
+   * The services that replace a Pattern's media view mode.
+   *
+   * @var list<\Drupal\paragraphs_bundles\Service\Picture\PbPictureViewModeMapperInterface>
+   */
+  private array $mappers = [];
+
+  /**
    * Slot keys of every provider, as keys, memoized for the request.
    *
    * @var array<string, true>|null
@@ -103,6 +115,18 @@ final class PbPictureBinder implements PbPictureBinderInterface {
   }
 
   /**
+   * Adds a view mode mapper. Called by the service collector.
+   *
+   * Kept off PbPictureBinderInterface so that interface does not change.
+   *
+   * @param \Drupal\paragraphs_bundles\Service\Picture\PbPictureViewModeMapperInterface $mapper
+   *   The mapper.
+   */
+  public function addViewModeMapper(PbPictureViewModeMapperInterface $mapper): void {
+    $this->mappers[] = $mapper;
+  }
+
+  /**
    * {@inheritdoc}
    */
   public function bind(array &$build, ParagraphInterface $paragraph, EntityViewDisplayInterface $display, string $view_mode): void {
@@ -123,7 +147,7 @@ final class PbPictureBinder implements PbPictureBinderInterface {
       $element = is_array($build[$field] ?? NULL) ? $build[$field] : [];
       $slot = $map[$paragraph->bundle() . '.' . $field] ?? NULL;
       if ($slot !== NULL && $slot['view_mode'] !== '' && !$this->kept($display, $field)) {
-        $element = $this->redraw($element, $slot['view_mode']);
+        $element = $this->redraw($element, $this->viewModes($slot['view_mode']));
       }
       CacheableMetadata::createFromRenderArray($element)
         ->merge($cacheability)
@@ -183,6 +207,28 @@ final class PbPictureBinder implements PbPictureBinderInterface {
       }
     }
     return FALSE;
+  }
+
+  /**
+   * Lists the media view modes to try for a Pattern's mode, first choice first.
+   *
+   * @param string $view_mode
+   *   The media view mode the Pattern names.
+   *
+   * @return list<string>
+   *   The first mapper's replacement, if any, then the Pattern's mode.
+   */
+  private function viewModes(string $view_mode): array {
+    foreach ($this->mappers as $mapper) {
+      $mapped = $mapper->mapViewMode($view_mode);
+      if ($mapped !== NULL && $mapped !== '' && $mapped !== $view_mode) {
+        return [$mapped, $view_mode];
+      }
+      if ($mapped !== NULL) {
+        break;
+      }
+    }
+    return [$view_mode];
   }
 
   /**
@@ -290,28 +336,34 @@ final class PbPictureBinder implements PbPictureBinderInterface {
    *
    * @param array<string|int, mixed> $element
    *   The field render array.
-   * @param string $view_mode
-   *   The media view mode.
+   * @param list<string> $view_modes
+   *   The media view modes to try, first choice first.
    *
    * @return array<string|int, mixed>
    *   The field render array.
    */
-  private function redraw(array $element, string $view_mode): array {
-    $builder = $this->entityTypeManager->getViewBuilder('media');
+  private function redraw(array $element, array $view_modes): array {
+    $builder = NULL;
     foreach (Element::children($element) as $delta) {
       $item = $element[$delta];
       if (!is_array($item) || !($item['#media'] ?? NULL) instanceof MediaInterface) {
         continue;
       }
-      if (($item['#view_mode'] ?? NULL) === $view_mode) {
-        continue;
-      }
       $media = $item['#media'];
-      // Without a display for this media type in that mode, core would fall
-      // back to the media default display, worse than the bundle's choice.
-      if (!array_key_exists($view_mode, $this->entityDisplayRepository->getViewModeOptionsByBundle('media', $media->bundle()))) {
+      // Without a display for this media type in a mode, core would fall back
+      // to the media default display, worse than the bundle's choice.
+      $options = $this->entityDisplayRepository->getViewModeOptionsByBundle('media', $media->bundle());
+      $view_mode = NULL;
+      foreach ($view_modes as $candidate) {
+        if (array_key_exists($candidate, $options)) {
+          $view_mode = $candidate;
+          break;
+        }
+      }
+      if ($view_mode === NULL || ($item['#view_mode'] ?? NULL) === $view_mode) {
         continue;
       }
+      $builder ??= $this->entityTypeManager->getViewBuilder('media');
       $langcode = $media->language()->getId();
       $new = $builder->view($media, $view_mode, $langcode);
       CacheableMetadata::createFromRenderArray($item)

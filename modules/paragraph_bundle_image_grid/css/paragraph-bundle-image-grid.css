@@ -9,6 +9,8 @@
  * Filename:     paragraph-bundle-image-grid.css
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
+ *
+ * cspell:ignore Alaa Haddad
  */
 
 .paragraphs-bundles.pb-image-grid-section h3 {
@@ -189,6 +191,27 @@
   display: none;
 }
 
+.paragraphs-bundles.pb-image-grid .pb-grid__lightbox-content.pb-is-loading::after {
+  position: absolute;
+  width: var(--pb-px48);
+  height: var(--pb-px48);
+  margin: calc(var(--pb-px48) / -2);
+  content: "";
+  animation: pb-image-grid-spin 800ms linear infinite;
+  pointer-events: none;
+  border: var(--pb-px4) solid color-mix(in sRGB, Canvas 35%, transparent);
+  border-block-start-color: Canvas;
+  border-radius: 50%;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+}
+
+@keyframes pb-image-grid-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes pb-image-grid-fade-out {
   from {
     transform: scale(1);
@@ -328,6 +351,7 @@
   .paragraphs-bundles.pb-image-grid .pb-grid__lightbox[aria-hidden="false"],
   .paragraphs-bundles.pb-image-grid .pb-grid__lightbox[aria-hidden="true"],
   .paragraphs-bundles.pb-image-grid .pb-grid__lightbox-content.pb-is-fade-in,
+  .paragraphs-bundles.pb-image-grid .pb-grid__lightbox-content.pb-is-loading::after,
   .paragraphs-bundles.pb-image-grid-section .pb-image-grid .pb-grid__expand,
   .paragraphs-bundles.pb-image-grid-section .pb-image-grid .pb-grid__expand svg,
   .paragraphs-bundles.pb-image-grid .pb-grid__lightbox .pb-modal__prev,

@@ -11,6 +11,8 @@
  * the region the Pattern sits in; every other theme keeps these values.
  */
 
+/* cspell:ignore keyline Dockrail */
+
 /* A text cap for the element inside a PB box. A Pattern sets it on the box and
    the child reads it with max-inline-size, so the box keeps the page or node
    width. Registered as a length, a ch or em value resolves in the box's own
@@ -42,6 +44,7 @@
   --pb-pattern-link: var(--pb-pattern-ink);
 
   container: pb-pattern-region / inline-size;
+  font-size: max(0.9375rem, 1em);
 }
 
 /*
