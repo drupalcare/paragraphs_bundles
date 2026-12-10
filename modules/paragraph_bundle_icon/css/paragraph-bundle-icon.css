@@ -1,3 +1,4 @@
+/* cspell:ignore alaa haddad */
 /**
  * @file
  * Paragraph Bundle Icon.
@@ -80,6 +81,32 @@
   box-shadow:
     0 var(--pb-px8) var(--pb-px16) 0 rgb(0, 0, 0, 0.22),
     0 var(--pb-px8) var(--pb-px24) 0 rgb(0, 0, 0, 0.2);
+}
+
+/* Line style: add `pb-icon--line` in Display > CSS classes to show the icon
+   beside its words, like a menu link (contact lines in a footer). The icon
+   size stays the Icon size setting; 1 rem matches a 16px menu icon. */
+.paragraphs-bundles.pb-icon.pb-icon--line > .pb-icon__inner {
+  display: block;
+}
+
+.paragraphs-bundles.pb-icon.pb-icon--line .pb-content__full {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  text-align: start;
+}
+
+.paragraphs-bundles.pb-icon.pb-icon--line .pb-icon__header {
+  flex: none;
+}
+
+.paragraphs-bundles.pb-icon.pb-icon--line .pb-content__full > .field {
+  min-inline-size: 0;
+}
+
+.paragraphs-bundles.pb-icon.pb-icon--line .pb-content__full p {
+  margin: 0;
 }
 
 .paragraphs-bundles.pb-icon a:focus-visible {
