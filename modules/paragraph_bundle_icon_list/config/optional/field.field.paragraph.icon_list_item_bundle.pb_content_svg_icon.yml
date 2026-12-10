@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.pb_content_svg_icon
+    - paragraphs.paragraphs_type.icon_list_item_bundle
+  module:
+    - options
+id: paragraph.icon_list_item_bundle.pb_content_svg_icon
+field_name: pb_content_svg_icon
+entity_type: paragraph
+bundle: icon_list_item_bundle
+label: 'SVG icon'
+description: 'Optional. An SVG icon from the theme. Shown when no image icon is uploaded, in place of the Google Material Symbols icon. A developer adds the SVG files in the theme folder <em>images/pb-svg-icons</em>.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

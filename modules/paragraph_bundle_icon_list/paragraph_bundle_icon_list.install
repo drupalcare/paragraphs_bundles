@@ -1,0 +1,72 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for paragraph_bundle_icon_list.
+ */
+
+declare(strict_types=1);
+
+use Drupal\Core\Config\FileStorage;
+
+/**
+ * Names the field storages this module's fields reuse from other PB modules.
+ *
+ * Read from the field instances this module ships, so the list cannot drift
+ * from them: every field.field file names its field, and a storage this
+ * module does not ship itself is a reused one.
+ *
+ * @return list<string>
+ *   Storage config names, e.g. field.storage.paragraph.pb_content_link.
+ */
+function paragraph_bundle_icon_list_reused_storage_names(): array {
+  $path = \Drupal::moduleHandler()->getModule('paragraph_bundle_icon_list')->getPath() . '/config/optional';
+  $files = new FileStorage($path);
+  $bundles = ['icon_list_bundle', 'icon_list_item_bundle'];
+  $names = [];
+  foreach ($files->listAll('field.field.paragraph.') as $field_config) {
+    $record = $files->read($field_config);
+    $field_name = is_array($record) ? ($record['field_name'] ?? NULL) : NULL;
+    if (!is_string($field_name) || !in_array($record['bundle'] ?? NULL, $bundles, TRUE)) {
+      continue;
+    }
+    $storage = 'field.storage.paragraph.' . $field_name;
+    if (!$files->exists($storage)) {
+      $names[$storage] = $storage;
+    }
+  }
+  ksort($names);
+  return array_values($names);
+}
+
+/**
+ * Implements hook_install().
+ *
+ * Optional config is skipped without a message when a field's storage is
+ * missing, and the reused storages belong to other PB modules: a site that
+ * deleted the icon fields from icon_bundle, or never ran an upgrade step, has
+ * lost them. Core installs this module's optional config AFTER this hook
+ * (ModuleInstaller::install(), InstallEntities, then hook_install, then
+ * Optional), so restoring the storages here lets every field instance of this
+ * module install in the same request. A storage that already exists is left
+ * alone, so no existing bundle's config or data changes.
+ */
+function paragraph_bundle_icon_list_install(bool $is_syncing): void {
+  // A config import brings the storages with it.
+  if ($is_syncing) {
+    return;
+  }
+
+  \Drupal::moduleHandler()->loadInclude('paragraphs_bundles', 'install');
+  foreach (paragraph_bundle_icon_list_reused_storage_names() as $storage) {
+    $provider = paragraphs_bundles_get_optional_config_provider($storage);
+    if ($provider === NULL) {
+      \Drupal::logger('paragraph_bundle_icon_list')->warning(
+        'No enabled Paragraphs Bundles module ships @storage, so the Icon list fields that reuse it cannot be installed.',
+        ['@storage' => $storage],
+      );
+      continue;
+    }
+    paragraphs_bundles_import_optional_config_if_missing($provider, $storage);
+  }
+}

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.pb_display_icon_list_gap
+    - paragraphs.paragraphs_type.icon_list_bundle
+  module:
+    - options
+id: paragraph.icon_list_bundle.pb_display_icon_list_gap
+field_name: pb_display_icon_list_gap
+entity_type: paragraph
+bundle: icon_list_bundle
+label: 'Gap'
+description: 'Space between an icon and its words.'
+required: false
+translatable: false
+default_value:
+  -
+    value: em0_5
+default_value_callback: ''
+settings: {  }
+field_type: list_string

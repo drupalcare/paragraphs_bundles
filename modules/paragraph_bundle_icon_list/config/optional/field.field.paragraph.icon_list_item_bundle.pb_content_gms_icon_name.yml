@@ -1,0 +1,18 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.pb_content_gms_icon_name
+    - paragraphs.paragraphs_type.icon_list_item_bundle
+id: paragraph.icon_list_item_bundle.pb_content_gms_icon_name
+field_name: pb_content_gms_icon_name
+entity_type: paragraph
+bundle: icon_list_item_bundle
+label: 'Icon name'
+description: 'Optional. The name of a Google Material Symbols icon, for example call or mail. Leave empty for no icon, or use an SVG icon or an image icon instead. An uploaded image or an SVG icon replaces this one.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

@@ -1,0 +1,15 @@
+name: 'Paragraph Bundle Icon List'
+type: module
+description: 'Provides an icon list paragraph type: a plain list of lines, each with an optional icon, its words and an optional link.'
+core_version_requirement: ^11.3 || ^12
+package: 'Paragraphs Bundles'
+dependencies:
+  - drupal:image
+  - drupal:link
+  - drupal:options
+  - entity_reference_revisions:entity_reference_revisions
+  - field_group:field_group
+  - link_attributes:link_attributes
+  - paragraphs:paragraphs
+  - paragraphs_bundles:paragraph_bundle_icon
+  - paragraphs_bundles:paragraphs_bundles

@@ -1,0 +1,157 @@
+/* cspell:ignore alaa haddad */
+/**
+ * @file
+ * Paragraph Bundle Icon List.
+ *
+ * Scoping contract: `.paragraphs-bundles.pb-icon-list` - never
+ * `.paragraph--type--*`.
+ *
+ * Size and gap come only from the fixed-choice fields. The template prints a
+ * modifier class per stored key (`pb-icon-list--size-{key}`, `--gap-{key}`;
+ * a key's underscore becomes a hyphen, em1_25 -> em1-25), and each class below
+ * sets one variable to a fixed value. No stored text reaches this file. An
+ * unknown stored key matches no rule and the defaults apply.
+ *
+ * Keys here must equal the allowed values of the storages
+ * pb_display_icon_list_size and pb_display_icon_list_gap.
+ *
+ * Un-layered like all PB CSS (see paragraphs-bundles.libraries.yml).
+ *
+ * Filename:     paragraph-bundle-icon-list.css
+ * Website:      https://www.flashwebcenter.com
+ * Developer:    Alaa Haddad https://www.alaahaddad.com.
+ */
+
+/* Defaults: the icon follows the text size (1em). */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner {
+  --pb-icon-list-size: 1em;
+  --pb-icon-list-gap: 0.5em;
+}
+
+/* Icon size. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--size-em1 {
+  --pb-icon-list-size: 1em;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--size-em1-25 {
+  --pb-icon-list-size: 1.25em;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--size-em1-5 {
+  --pb-icon-list-size: 1.5em;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--size-px16 {
+  --pb-icon-list-size: 16px;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--size-px20 {
+  --pb-icon-list-size: 20px;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--size-px24 {
+  --pb-icon-list-size: 24px;
+}
+
+/* Gap between an icon and its words. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--gap-em0-25 {
+  --pb-icon-list-gap: 0.25em;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--gap-em0-5 {
+  --pb-icon-list-gap: 0.5em;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--gap-em0-75 {
+  --pb-icon-list-gap: 0.75em;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--gap-px4 {
+  --pb-icon-list-gap: 4px;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--gap-px8 {
+  --pb-icon-list-gap: 8px;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__inner.pb-icon-list--gap-px12 {
+  --pb-icon-list-gap: 12px;
+}
+
+/* A plain list: no bullets, no indent. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__item {
+  margin: 0;
+  padding: 0;
+}
+
+/* <address> is italic by default; the contact lines are not. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__address {
+  font-style: normal;
+}
+
+/* One line: the icon, then the words. The row is the link when there is one. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__row {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--pb-icon-list-gap);
+  max-inline-size: 100%;
+}
+
+/* WCAG 2.5.8: a linked row is at least 24px tall. */
+.paragraphs-bundles.pb-icon-list a.pb-icon-list__link {
+  min-block-size: 24px;
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__text {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+/* The icon box is a fixed square, so a font icon cannot show its ligature
+   name wide before the font loads. Centered on the first line of text. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__icon {
+  display: inline-flex;
+  overflow: hidden;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pb-icon-list-size);
+  block-size: var(--pb-icon-list-size);
+  margin-block: calc((1lh - var(--pb-icon-list-size)) / 2);
+  line-height: 1;
+}
+
+/* Beats `body .material-symbols-*{font-size:24px}` (0,1,1). */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__icon :is(.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp) {
+  font-size: var(--pb-icon-list-size);
+  line-height: 1;
+}
+
+/* SVG from the theme: the SVG is 1em of this wrapper's font size. */
+.paragraphs-bundles.pb-icon-list .pb-icon-list__icon .pb-svg {
+  font-size: var(--pb-icon-list-size);
+}
+
+.paragraphs-bundles.pb-icon-list .pb-icon-list__icon img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.paragraphs-bundles.pb-icon-list a.pb-icon-list__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .paragraphs-bundles.pb-icon-list .pb-icon-list__icon .pb-svg svg {
+    fill: currentColor;
+  }
+}

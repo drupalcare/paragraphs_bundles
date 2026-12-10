@@ -1,0 +1,38 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - options
+    - paragraphs
+id: paragraph.pb_display_icon_list_gap
+field_name: pb_display_icon_list_gap
+entity_type: paragraph
+type: list_string
+settings:
+  allowed_values:
+    -
+      value: em0_25
+      label: '0.25em'
+    -
+      value: em0_5
+      label: '0.5em'
+    -
+      value: em0_75
+      label: '0.75em'
+    -
+      value: px4
+      label: '4px'
+    -
+      value: px8
+      label: '8px'
+    -
+      value: px12
+      label: '12px'
+  allowed_values_function: ''
+module: options
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

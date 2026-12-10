@@ -1,0 +1,7 @@
+langcode: en
+status: true
+dependencies: {  }
+id: icon_list_item_bundle
+label: 'Icon list item'
+description: 'One line in an icon list: an optional icon, the words, and an optional link.'
+behavior_plugins: {  }

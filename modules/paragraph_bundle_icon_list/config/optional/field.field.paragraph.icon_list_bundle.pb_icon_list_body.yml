@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.pb_icon_list_body
+    - paragraphs.paragraphs_type.icon_list_bundle
+    - paragraphs.paragraphs_type.icon_list_item_bundle
+  module:
+    - entity_reference_revisions
+id: paragraph.icon_list_bundle.pb_icon_list_body
+field_name: pb_icon_list_body
+entity_type: paragraph
+bundle: icon_list_bundle
+label: Lines
+description: 'The lines of the list. Each line has its words, an optional icon and an optional link.'
+required: true
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      icon_list_item_bundle: icon_list_item_bundle
+    negate: 0
+    target_bundles_drag_drop:
+      icon_list_bundle:
+        weight: 4
+        enabled: false
+      icon_list_item_bundle:
+        weight: 5
+        enabled: true
+field_type: entity_reference_revisions
