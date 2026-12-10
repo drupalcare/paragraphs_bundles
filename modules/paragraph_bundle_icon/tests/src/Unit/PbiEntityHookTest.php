@@ -74,23 +74,16 @@ final class PbiEntityHookTest extends TestCase {
   /**
    * A paragraph of a given bundle, with no field values readable.
    *
-   * The hook decides by field, not by bundle: only the icon name field is
-   * reported as present, and only when asked.
-   *
    * @param string $bundle
    *   Paragraph bundle.
-   * @param bool $carries_icon_name
-   *   Whether the paragraph has the icon name field.
    *
    * @return \Drupal\paragraphs\ParagraphInterface
    *   Mock paragraph.
    */
-  private function paragraph(string $bundle, bool $carries_icon_name = TRUE): ParagraphInterface {
+  private function paragraph(string $bundle): ParagraphInterface {
     $paragraph = $this->createMock(ParagraphInterface::class);
     $paragraph->method('bundle')->willReturn($bundle);
-    $paragraph->method('hasField')->willReturnCallback(
-      static fn(string $field): bool => $carries_icon_name && $field === self::NAME_FIELD,
-    );
+    $paragraph->method('hasField')->willReturn(FALSE);
 
     return $paragraph;
   }
@@ -167,7 +160,7 @@ final class PbiEntityHookTest extends TestCase {
   }
 
   /**
-   * A paragraph without the icon name field never touches the icon subset.
+   * Another bundle's paragraph never touches the icon subset.
    *
    * Every paragraph save on the site runs through these hooks. Invalidating
    * `library_info` on all of them would rebuild the whole library registry on
@@ -177,39 +170,13 @@ final class PbiEntityHookTest extends TestCase {
     $this->invalidator->expects($this->never())->method('invalidateTags');
 
     $hook = new PbiEntityHook();
-    $hook->paragraphInsert($this->paragraph('simple_bundle', FALSE));
-    $hook->paragraphUpdate($this->paragraph('simple_bundle', FALSE));
-    $hook->paragraphDelete($this->paragraph('simple_bundle', FALSE));
+    $hook->paragraphInsert($this->paragraph('simple_bundle'));
+    $hook->paragraphUpdate($this->paragraph('simple_bundle'));
+    $hook->paragraphDelete($this->paragraph('simple_bundle'));
   }
 
   /**
-   * A line of another bundle that carries the icon name field invalidates.
-   *
-   * The icon list item is not an icon_bundle, but PbiIconUsage counts its icon
-   * in the subset, so saving or deleting it must rebuild the subset too.
-   */
-  public function testBundleCarryingTheIconNameFieldInvalidates(): void {
-    $this->invalidator->expects($this->exactly(3))
-      ->method('invalidateTags')
-      ->with(['library_info']);
-
-    $hook = new PbiEntityHook();
-    $hook->paragraphInsert($this->paragraph('icon_list_item_bundle'));
-    $hook->paragraphUpdate($this->paragraph('icon_list_item_bundle'));
-    $hook->paragraphDelete($this->paragraph('icon_list_item_bundle'));
-  }
-
-  /**
-   * The icon_bundle name alone no longer decides: no field, no invalidation.
-   */
-  public function testIconBundleWithoutTheFieldNeverInvalidates(): void {
-    $this->invalidator->expects($this->never())->method('invalidateTags');
-
-    (new PbiEntityHook())->paragraphInsert($this->paragraph('icon_bundle', FALSE));
-  }
-
-  /**
-   * A non-paragraph entity is ignored, with no fatal error.
+   * A non-paragraph entity is ignored rather than fataled on.
    */
   public function testNonParagraphEntitiesAreIgnored(): void {
     $this->invalidator->expects($this->never())->method('invalidateTags');
@@ -240,7 +207,7 @@ final class PbiEntityHookTest extends TestCase {
    *
    * 🚨 THE BRANCH THIS COVERS HAD NO TEST AT ALL. Deleting the early return
    * would have left every assertion in this class green while turning every
-   * edit of an icon paragraph — a color tweak, a title change — into a full
+   * edit of an icon paragraph — a colour tweak, a title change — into a full
    * library-registry rebuild.
    */
   public function testUnchangedIconDoesNotInvalidate(): void {

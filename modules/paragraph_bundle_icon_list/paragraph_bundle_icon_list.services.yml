@@ -1,7 +1,0 @@
-# cspell:ignore pbil
-services:
-  Drupal\paragraph_bundle_icon_list\Hook\PbilThemeHook: {}
-
-  Drupal\paragraph_bundle_icon_list\Hook\PbilHelpHook:
-    arguments:
-      - '@paragraphs_bundles.readme_help_renderer'

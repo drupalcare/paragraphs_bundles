@@ -1,7 +1,0 @@
-langcode: en
-status: true
-dependencies: {  }
-id: icon_list_bundle
-label: 'Icon list'
-description: 'A plain list of lines, each with an optional icon, its words and an optional link. Can be marked as contact details.'
-behavior_plugins: {  }

@@ -17,20 +17,21 @@ use Drupal\paragraphs\ParagraphInterface;
  * does not contain it — the icon would silently render as nothing until some
  * unrelated cache clear happened to rebuild the registry.
  *
- * Only the icon NAME and STYLE affect the subset. Color, size and the four
+ * Only the icon NAME and STYLE affect the subset. Colour, size and the four
  * axis fields all reach the page through the generated per-paragraph CSS and
  * change nothing about which glyphs the font must carry, so re-saving a
- * paragraph after changing its color costs no invalidation. Same reasoning as
+ * paragraph after changing its colour costs no invalidation. Same reasoning as
  * PbEntityHook, which compares the CSS filename before and after.
  */
 final class PbiEntityHook {
 
   /**
+   * The bundle whose icons form the subset.
+   */
+  private const string BUNDLE = 'icon_bundle';
+
+  /**
    * Fields that change which glyphs the subset must contain.
-   *
-   * A paragraph takes part in the subset when it carries NAME_FIELD, whatever
-   * its bundle: PbiIconUsage reads the name table with no bundle condition, so
-   * an icon list line counts the same as an icon_bundle paragraph.
    */
   private const string NAME_FIELD = 'pb_content_gms_icon_name';
   private const string STYLE_FIELD = 'pb_content_gms_style';
@@ -84,18 +85,18 @@ final class PbiEntityHook {
   }
 
   /**
-   * Does this paragraph carry an icon name?
+   * Is this an icon paragraph?
    *
    * @param \Drupal\Core\Entity\EntityInterface $entity
    *   Entity from a hook callback.
    *
    * @return bool
-   *   TRUE for a paragraph of any bundle that has the icon name field.
+   *   TRUE for an `icon_bundle` paragraph.
    *
    * @phpstan-assert-if-true \Drupal\paragraphs\ParagraphInterface $entity
    */
   private function isIcon(EntityInterface $entity): bool {
-    return $entity instanceof ParagraphInterface && $entity->hasField(self::NAME_FIELD);
+    return $entity instanceof ParagraphInterface && $entity->bundle() === self::BUNDLE;
   }
 
   /**

@@ -5,10 +5,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added
-
-- New optional module Icon list (`paragraph_bundle_icon_list`): a plain list of lines, each with an optional icon (Material Symbol, theme SVG or uploaded image), its words and an optional link, for contact details and other lines that are not navigation. It prints a `<ul>`, never a `<nav>`, and can wrap the list in `<address>`. The icon size (1em up to 24px, including 16px) and the gap between icon and words are set on the list, so the icons can match a menu's. Icons are hidden from screen readers and nothing needs JavaScript. It needs the Icon module and Link attributes. The Icon module's optional font subset now also counts icons used by an icon list line, and its cache refreshes when such a line's icon changes.
-
 ## [2.2.1] — 2026-12-04
 
 ### Bundles

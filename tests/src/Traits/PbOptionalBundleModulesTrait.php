@@ -4,22 +4,20 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\paragraphs_bundles\Traits;
 
-// cspell:ignore viewsreference webform
-
 /**
- * Enables the five bundle modules that need external contrib, when available.
+ * Enables the four bundle modules that need external contrib, when available.
  *
- * `paragraph_bundle_link`, `_icon_list`, `_views`, `_webform` and `_contact_form` depend on
+ * `paragraph_bundle_link`, `_views`, `_webform` and `_contact_form` depend on
  * contrib this project only `suggest`s, so they cannot sit in a test's static
  * `$modules` list — that would make the whole class fail on a site without
- * them. They ship seven paragraph types between them, and excluding them
- * outright meant the render tests covered 34 of 41 bundles.
+ * them. They ship five paragraph types between them, and excluding them
+ * outright meant the render tests covered 34 of 39 bundles.
  *
  * This enables each one whose dependency is actually present and RETURNS the
  * rest, so a caller can tell full coverage from partial. It deliberately
  * writes nothing: see the note in enableOptionalBundleModules().
  *
- * On Drupal 12 two of the five are always skipped — `webform` and
+ * On Drupal 12 two of the four are always skipped — `webform` and
  * `contact_formatter` have no Drupal 12 release — and that is a fact about
  * those projects, not a defect in these bundle modules.
  */
@@ -32,7 +30,6 @@ trait PbOptionalBundleModulesTrait {
    */
   private array $optionalBundleModules = [
     'paragraph_bundle_link' => 'link_attributes',
-    'paragraph_bundle_icon_list' => 'link_attributes',
     'paragraph_bundle_views' => 'viewsreference',
     'paragraph_bundle_webform' => 'webform',
     'paragraph_bundle_contact_form' => 'contact_formatter',

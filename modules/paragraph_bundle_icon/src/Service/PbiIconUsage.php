@@ -10,9 +10,7 @@ use Drupal\Core\Database\Connection;
  * Default {@see PbiIconUsageInterface} implementation.
  *
  * Reads the field tables directly rather than loading entities, and that is a
- * measured choice. Loading every paragraph that carries an icon name (at the
- * time, the `icon_bundle` paragraphs; any paragraph with the
- * `pb_content_gms_icon_name` field counts now) to read two fields
+ * measured choice. Loading every `icon_bundle` paragraph to read two fields
  * took 144.8 ms on the maintainer's site; the equivalent query took 1.1 ms —
  * 132x cheaper for the same answer. This runs during a library-cache rebuild,
  * where a slow query is paid by whichever unlucky request triggers the rebuild.
@@ -97,7 +95,7 @@ final class PbiIconUsage implements PbiIconUsageInterface {
         ? $row->style
         : '';
 
-      // Allow-list rather than trust storage: this value picks a font family,
+      // Whitelist rather than trust storage: this value picks a font family,
       // and an unknown one would build a URL for a family that does not exist.
       if (!in_array($style, self::STYLES, TRUE)) {
         $style = self::DEFAULT_STYLE;
@@ -109,7 +107,7 @@ final class PbiIconUsage implements PbiIconUsageInterface {
     $out = [];
 
     foreach ($collected as $style => $names) {
-      // The registry drops anything Google would not recognize. Without this,
+      // The registry drops anything Google would not recognise. Without this,
       // one typo alongside valid names silently fails to render, and a set
       // where EVERY name is wrong falls back to the complete 344 KB font.
       $valid = $this->registry->filter($names);

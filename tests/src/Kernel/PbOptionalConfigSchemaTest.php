@@ -94,25 +94,4 @@ final class PbOptionalConfigSchemaTest extends KernelTestBase {
     );
   }
 
-  /**
-   * The icon list's optional config is schema-valid.
-   *
-   * The icon list needs link_attributes, which this project only suggests, so
-   * it cannot sit in the static module list above: it is enabled here, and the
-   * test skips on a codebase without it.
-   */
-  public function testIconListOptionalConfigSchema(): void {
-    $list = $this->container->get('extension.list.module');
-    if (!$list->exists('link_attributes') || !$list->exists('paragraph_bundle_icon_list')) {
-      $this->markTestSkipped('The icon list needs link_attributes, which is not in this codebase.');
-    }
-    $this->enableModules(['link_attributes', 'paragraph_bundle_icon_list']);
-    $this->container->get('config.installer')->installOptionalConfig();
-
-    $types = $this->container->get('entity_type.manager')
-      ->getStorage('paragraphs_type')
-      ->loadMultiple(['icon_list_bundle', 'icon_list_item_bundle']);
-    $this->assertCount(2, $types, 'Both icon list paragraph types installed under strict schema.');
-  }
-
 }

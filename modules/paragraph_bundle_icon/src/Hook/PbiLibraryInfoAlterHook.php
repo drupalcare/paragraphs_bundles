@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\paragraph_bundle_icon\Hook;
 
-// cspell:ignore repoint
-
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Site\Settings;
 use Drupal\paragraph_bundle_icon\Service\PbiFontUrlBuilderInterface;
@@ -72,10 +70,9 @@ use Drupal\paragraph_bundle_icon\Service\PbiIconUsageInterface;
  * plain text on upgrade.
  *
  * OPT-IN, BECAUSE A SUBSET CAN NEVER BE KNOWN TO BE COMPLETE. The icon list is
- * read from saved rows of any paragraph with a `pb_content_gms_icon_name`
- * value (an `icon_bundle` paragraph, an icon list line). Icons rendered any
- * other way (a library preview, an unsaved paragraph, a template or another
- * module printing a `material-symbols-*` class) are not in the list. Because the
+ * read from saved `icon_bundle` paragraph rows only. Icons rendered any other
+ * way (a library preview, an unsaved paragraph, a template or another module
+ * printing a `material-symbols-*` class) are not in the list. Because the
  * subset face declares the SAME family name, loads successfully and is the
  * last face declared, the browser never falls back to the bundled full font
  * for a glyph the subset lacks: the ligature name prints as plain words
@@ -83,7 +80,7 @@ use Drupal\paragraph_bundle_icon\Service\PbiIconUsageInterface;
  * Outlined subset held 3 names, the page used 11. So the subset is attached
  * only when a site sets `$settings['paragraph_bundle_icon_subset'] = TRUE;` in
  * settings.php, meaning it accepts that every icon it renders is a saved
- * paragraph with a `pb_content_gms_icon_name` value. By default the bundled full font is the only face.
+ * `icon_bundle` paragraph. By default the bundled full font is the only face.
  *
  * ORDER IS LOAD-BEARING. The subset only wins the family while it renders
  * AFTER the bundled `@font-face`, so it is appended carrying a weight one

@@ -1,5 +1,0 @@
-# CSS only, no JavaScript. Attached by the icon list paragraph template.
-paragraph-bundle-icon-list:
-  css:
-    theme:
-      css/paragraph-bundle-icon-list.css: {}
