@@ -1,3 +1,4 @@
+/* cspell:ignore alaa haddad */
 /**
  * @file
  * Paragraph Bundle Layout.
@@ -50,12 +51,12 @@
 
 .paragraphs-bundles.pb-layout .pb-two-columns > div:not(.pb-has-multiple),
 .paragraphs-bundles.pb-layout .pb-three-columns > div:not(.pb-has-multiple),
-.paragraphs-bundles.pb-layout .pb-two-columns .paragraphs-bundles:not(.pb-has-multiple),
-.paragraphs-bundles.pb-layout .pb-three-columns .paragraphs-bundles:not(.pb-has-multiple),
+.paragraphs-bundles.pb-layout .pb-two-columns > div:not(.pb-has-multiple) > .pb-layout-col__content > .paragraphs-bundles,
+.paragraphs-bundles.pb-layout .pb-three-columns > div:not(.pb-has-multiple) > .pb-layout-col__content > .paragraphs-bundles,
 .paragraphs-bundles.pb-layout .pb-two-columns > div.pb-has-multiple > *:last-child,
 .paragraphs-bundles.pb-layout .pb-three-columns > div.pb-has-multiple > *:last-child,
-.paragraphs-bundles.pb-layout .pb-two-columns > div.pb-has-multiple .paragraphs-bundles:last-child,
-.paragraphs-bundles.pb-layout .pb-three-columns > div.pb-has-multiple .paragraphs-bundles:last-child {
+.paragraphs-bundles.pb-layout .pb-two-columns > div.pb-has-multiple > .pb-layout-col__content > .paragraphs-bundles:last-child,
+.paragraphs-bundles.pb-layout .pb-three-columns > div.pb-has-multiple > .pb-layout-col__content > .paragraphs-bundles:last-child {
   flex-grow: 1;
   block-size: 100%;
 }
