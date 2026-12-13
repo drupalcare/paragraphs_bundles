@@ -1,6 +1,6 @@
 name: 'Paragraphs Bundles'
 type: module
-description: 'Provides ready-made paragraph types for building pages, with style settings that editors choose and that work under any theme.'
+description: 'Provides ready-made paragraph types for building pages, with style settings that editors choose and that work under any theme. <a href="https://docs.flashwebcenter.com/paragraphs-bundles">Documentation</a>, <a href="https://apex.flashwebcenter.com/projects/paragraphs-bundles">Live demo</a>'
 core_version_requirement: ^11.3 || ^12
 lifecycle: stable
 package: 'Paragraphs Bundles'
