@@ -42,10 +42,6 @@
   content: "\2190" / "";
 }
 
-.paragraphs-bundles.pb-modal.pb-pattern--modal-drawer > .pb-modal__dialog > .pb-modal__content {
-  --pb-width: initial;
-}
-
 .paragraphs-bundles.pb-modal.pb-pattern--modal-drawer > .pb-modal__dialog > .pb-modal__content > .pb-modal__inner {
   --pb-bg: initial;
   --pb-pattern-panel-tx: color-mix(in sRGB, var(--pb-tx) 100%, var(--pb-bg) 0%);
@@ -96,6 +92,8 @@
 }
 
 .paragraphs-bundles.pb-modal.pb-pattern--modal-drawer > .pb-modal__dialog > .pb-modal__content {
+  --pb-width: initial;
+
   width: auto;
   height: 100%;
   margin: 0;

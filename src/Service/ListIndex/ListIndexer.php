@@ -580,7 +580,9 @@ final class ListIndexer implements ListIndexerInterface {
       $transaction->rollBack();
       throw $e;
     }
-    unset($transaction);
+    // Explicit commit: letting the object go out of scope is deprecated in
+    // drupal:11.5.0 (https://www.drupal.org/node/3524461).
+    $transaction->commitOrRelease();
     Cache::invalidateTags([self::CACHE_TAG]);
   }
 

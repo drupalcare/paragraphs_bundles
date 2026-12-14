@@ -32,6 +32,7 @@ final class PatternPictureModulesTest extends KernelTestBase {
     'filter',
     'file',
     'image',
+    'breakpoint',
     'responsive_image',
     'link',
     'options',

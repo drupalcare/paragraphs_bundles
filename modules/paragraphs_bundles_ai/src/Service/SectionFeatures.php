@@ -6,6 +6,7 @@ namespace Drupal\paragraphs_bundles_ai\Service;
 
 use Drupal\Core\Entity\EntityFieldManagerInterface;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\paragraphs_bundles_ai\AllowedValues;
 use Drupal\paragraphs_bundles_ai\Model\BundleProfile;
 
 /**
@@ -84,7 +85,7 @@ final class SectionFeatures implements SectionFeaturesInterface {
         $shown = $value ? $this->t('on') : $this->t('off');
       }
       elseif ($fact->allowedValues !== []) {
-        $options = options_allowed_values($definition->getFieldStorageDefinition());
+        $options = AllowedValues::of($definition->getFieldStorageDefinition());
         $shown = $options[$value] ?? $value;
       }
       else {

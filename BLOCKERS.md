@@ -4,3 +4,4 @@
 - [x] 2026-12-04 | js-base release | carousel paging test failed 1 of 6 runs. Need owner: accept as known intermittent, or Sami diagnoses first | from: owner (RELEASE-DECISION-js-base.md C2) | ANSWERED 2026-12-04: "diagnose it first"
 - [x] 2026-12-04 | release | version | ANSWERED 2026-12-04: "we did not add any features, we fixed and clean so we will leave it as 221" -> 2.2.1 from 2.2.x
 - [x] 2026-12-04 | release 2.2.1 | sample pictures | ANSWERED 2026-12-04: "sample pictures stay"
+- [ ] 2026-12-13 | CI core 11.5 | CSS `weight:` keys in *.libraries.yml are deprecated in drupal:11.5.0 (removed 13.0.0). Ignored in .deprecation-ignore.txt so the pipeline is green; replacing them with before/after changes CSS order on 11.3/11.4. Need owner: schedule the change (Leo plans the order, Sami builds) | from: Adam

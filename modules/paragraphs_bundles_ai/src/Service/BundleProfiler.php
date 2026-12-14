@@ -10,6 +10,7 @@ use Drupal\Core\Entity\Display\EntityFormDisplayInterface;
 use Drupal\Core\Field\FieldConfigInterface;
 use Drupal\Core\Field\FieldDefinitionInterface;
 use Drupal\paragraphs\ParagraphsTypeInterface;
+use Drupal\paragraphs_bundles_ai\AllowedValues;
 use Drupal\paragraphs_bundles_ai\Model\BundleProfile;
 use Drupal\paragraphs_bundles_ai\Model\FieldFact;
 
@@ -469,10 +470,10 @@ final class BundleProfiler implements BundleProfilerInterface {
   private function allowedValues(FieldDefinitionInterface $definition): array {
     $storage = $definition->getFieldStorageDefinition();
     // A list field may name an allowed_values_function instead of a fixed
-    // list (the SVG illustration fields do). options_allowed_values() reads
-    // both; the raw setting alone is empty for those fields.
-    $allowed = function_exists('options_allowed_values') && str_starts_with($storage->getType(), 'list_')
-      ? options_allowed_values($storage)
+    // list (the SVG illustration fields do). AllowedValues::of() reads both;
+    // the raw setting alone is empty for those fields.
+    $allowed = str_starts_with($storage->getType(), 'list_')
+      ? AllowedValues::of($storage)
       : $storage->getSetting('allowed_values');
 
     if (!is_array($allowed) || $allowed === []) {

@@ -39,6 +39,11 @@ variables:
   # pipeline red.
   PB_AXE_CORE_VERSION: '4.12.1'
   PB_AXE_CORE_PATH: '/tmp/axe.min.js'
+  # Core 11.5+ fails a test on any deprecation. The deprecations raised by the
+  # contrib modules the tests install are listed, module by module, in
+  # .deprecation-ignore.txt; this project's own deprecations still fail.
+  # https://project.pages.drupalcode.org/gitlab_templates/jobs/phpunit/#deprecations
+  DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
   # TEST THE CORE VERSIONS THIS MODULE CLAIMS. paragraphs_bundles.info.yml
   # declares `^11.3 || ^12`, and the template tests only the CURRENT core
   # version unless a project opts in — so until now half that promise was
