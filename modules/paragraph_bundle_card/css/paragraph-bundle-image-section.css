@@ -21,6 +21,7 @@
 
 .paragraphs-bundles.pb-card.pb-card-image-section .pb-card-image-section__inner > .pb-card__image {
   position: relative;
+  isolation: isolate;
 }
 
 .paragraphs-bundles.pb-card.pb-card-image-section .pb-card-image-section__inner > .pb-card__image .pb-card__image-title {
