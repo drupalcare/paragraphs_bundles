@@ -36,7 +36,12 @@ final class PbSvgFieldsTest extends KernelTestBase {
     ['paragraph_bundle_image', 'image_narrow_bundle', 'pb_content_svg_image_narrow', 'pb_content_image'],
     ['paragraph_bundle_image', 'image_wide_bundle', 'pb_content_svg_image_wide', 'pb_content_image'],
     ['paragraph_bundle_card', 'card_image_section_bundle', 'pb_content_svg_card', 'pb_content_image'],
-    ['paragraph_bundle_image_background', 'image_background_bundle', 'pb_display_svg_background', 'pb_display_background_image'],
+    [
+      'paragraph_bundle_image_background',
+      'image_background_bundle',
+      'pb_display_svg_background',
+      'pb_display_background_image',
+    ],
   ];
 
   /**
@@ -129,7 +134,11 @@ final class PbSvgFieldsTest extends KernelTestBase {
    */
   public function testNoCrossBundleDependency(): void {
     foreach (self::FIELDS as [$module, $bundle, $field]) {
-      foreach ([FieldStorageConfig::loadByName('paragraph', $field), FieldConfig::loadByName('paragraph', $bundle, $field)] as $config) {
+      $configs = [
+        FieldStorageConfig::loadByName('paragraph', $field),
+        FieldConfig::loadByName('paragraph', $bundle, $field),
+      ];
+      foreach ($configs as $config) {
         self::assertNotNull($config);
         foreach ($config->getDependencies()['module'] ?? [] as $dependency) {
           self::assertTrue(!str_starts_with($dependency, 'paragraph_bundle_') || $dependency === $module, "$field needs $dependency");
@@ -173,6 +182,8 @@ final class PbSvgFieldsTest extends KernelTestBase {
    *
    * @param list<string> $paths
    *   Violation paths.
+   * @param string $field
+   *   The field name.
    */
   private static function hasPath(array $paths, string $field): bool {
     foreach ($paths as $path) {
@@ -209,7 +220,11 @@ final class PbSvgFieldsTest extends KernelTestBase {
    * The icon: SVG wins over the Google icon font.
    */
   public function testIconOrder(): void {
-    $html = $this->renderParagraph(['type' => 'icon_bundle', 'pb_content_gms_icon_name' => 'home_pin', 'pb_content_svg_icon' => 'pb_svg_test_child:cars/sedan']);
+    $html = $this->renderParagraph([
+      'type' => 'icon_bundle',
+      'pb_content_gms_icon_name' => 'home_pin',
+      'pb_content_svg_icon' => 'pb_svg_test_child:cars/sedan',
+    ]);
     self::assertStringContainsString('pb-svg--icon', $html);
     self::assertStringNotContainsString('home_pin', $html);
     $html = $this->renderParagraph(['type' => 'icon_bundle', 'pb_content_gms_icon_name' => 'home_pin']);
@@ -222,17 +237,31 @@ final class PbSvgFieldsTest extends KernelTestBase {
    */
   public function testImageWins(): void {
     // A visitor must be able to see the image for it to win.
-    Role::create(['id' => RoleInterface::ANONYMOUS_ID, 'label' => 'Anonymous', 'permissions' => ['view media']])->save();
+    Role::create([
+      'id' => RoleInterface::ANONYMOUS_ID,
+      'label' => 'Anonymous',
+      'permissions' => ['view media'],
+    ])->save();
     $uri = 'public://pb-svg-test.png';
     file_put_contents($uri, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M/wHwAEBgIApD5fRAAAAABJRU5ErkJggg=='));
     $file = File::create(['uri' => $uri, 'status' => 1]);
     $file->save();
-    $media = Media::create(['bundle' => 'pb_media_image', 'name' => 'x', 'field_media_image' => ['target_id' => $file->id(), 'alt' => 'x']]);
+    $media = Media::create([
+      'bundle' => 'pb_media_image',
+      'name' => 'x',
+      'field_media_image' => ['target_id' => $file->id(), 'alt' => 'x'],
+    ]);
     $media->save();
 
     foreach (self::FIELDS as [, $bundle, $field, $picture]) {
-      $value = $picture === 'pb_content_image' ? ['target_id' => $media->id()] : ['target_id' => $file->id(), 'alt' => 'x'];
-      $html = $this->renderParagraph(['type' => $bundle, $field => 'pb_svg_test_child:cars/sedan', $picture => $value]);
+      $value = $picture === 'pb_content_image'
+        ? ['target_id' => $media->id()]
+        : ['target_id' => $file->id(), 'alt' => 'x'];
+      $html = $this->renderParagraph([
+        'type' => $bundle,
+        $field => 'pb_svg_test_child:cars/sedan',
+        $picture => $value,
+      ]);
       self::assertStringNotContainsString('id="pb-sedan"', $html, "$bundle: the image wins");
     }
   }

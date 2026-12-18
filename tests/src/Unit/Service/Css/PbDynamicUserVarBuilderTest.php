@@ -166,7 +166,7 @@ final class PbDynamicUserVarBuilderTest extends TestCase {
   /**
    * A malicious field value cannot break out of its CSS declaration.
    *
-   * Defence in depth: even a value that reached storage past field validation
+   * Defense in depth: even a value that reached storage past field validation
    * must not inject rules or markup into the generated stylesheet.
    */
   public function testMaliciousValueCannotBreakOutOfDeclaration(): void {
@@ -177,7 +177,7 @@ final class PbDynamicUserVarBuilderTest extends TestCase {
 
     // ⚠ THIS EXPECTATION GOT STRONGER, 2026-09-24, AND THE OLD ONE IS WHY.
     // It used to assert `substr_count($css, '{') === 1`: the hostile value was
-    // EMITTED and merely sanitised, so exactly one rule block survived with the
+    // EMITTED and merely sanitized, so exactly one rule block survived with the
     // braces stripped out of the value. `gap` is a `px` transform, and
     // ::withUnit() now rejects anything that is not a length, so the
     // declaration is never produced, the block has nothing to hold, and the
@@ -188,7 +188,7 @@ final class PbDynamicUserVarBuilderTest extends TestCase {
     // this paragraph sets no other display field.
     $this->assertSame('', $css);
 
-    // Kept from the sanitisation-only era deliberately. They are trivially
+    // Kept from the sanitization-only era deliberately. They are trivially
     // true while the value is rejected upstream, and they are what goes red
     // first if that guard is ever removed and emission resumes.
     $this->assertStringNotContainsString('body{', $css);
@@ -208,7 +208,7 @@ final class PbDynamicUserVarBuilderTest extends TestCase {
    * remaining length case can reach the sanitizer at all.
    *
    * `background-attachment` uses the `string` transform, which has no shape to
-   * check against and therefore still relies entirely on sanitisation. That is
+   * check against and therefore still relies entirely on sanitization. That is
    * the path this pins.
    */
   public function testSanitizerStillGuardsNonNumericTransforms(): void {
@@ -510,7 +510,7 @@ final class PbDynamicUserVarBuilderTest extends TestCase {
   /**
    * Hover colours emit without the opacity treatment.
    *
-   * collectColorVariables() applied opacity to `pb_display_bg` only; every
+   * CollectColorVariables() applied opacity to `pb_display_bg` only; every
    * other colour took the plain branch. Reproducing that asymmetry is the
    * difference between the same colour and a similar one.
    */

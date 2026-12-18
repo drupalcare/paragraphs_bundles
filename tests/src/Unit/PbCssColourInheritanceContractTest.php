@@ -81,6 +81,8 @@ class PbCssColourInheritanceContractTest extends TestCase {
    *
    * @param string $selectors
    *   A selector list.
+   * @param string $on
+   *   The separator to split on.
    *
    * @return list<string>
    *   One selector each.

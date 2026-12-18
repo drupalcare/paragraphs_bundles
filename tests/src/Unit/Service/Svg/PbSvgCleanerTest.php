@@ -50,11 +50,20 @@ final class PbSvgCleanerTest extends UnitTestCase {
       'external url in style' => ['<svg><style>a{fill:url(https://evil.test/x)}</style></svg>', 'evil.test'],
       'import in style' => ['<svg><style>@import "x.css";</style></svg>', '@import'],
       'processing instruction' => ['<svg><?x ><img src=x onerror=alert(1)>?></svg>', 'onerror'],
-      'processing instruction in text' => ['<svg><text><?pi a="><img src=x onerror=alert(1)>"?></text></svg>', 'onerror'],
+      'processing instruction in text' => [
+        '<svg><text><?pi a="><img src=x onerror=alert(1)>"?></text></svg>',
+        'onerror',
+      ],
       'escaped url in style' => ['<svg><style>svg{background:u\\72l(https://evil.test/2)}</style></svg>', 'evil.test'],
       'escaped import' => ['<svg><style>@\\69mport "https://evil.test/3.css";</style></svg>', 'evil.test'],
-      'image-set in style' => ['<svg><style>a{background:image-set("https://evil.test/a" 1x)}</style></svg>', 'evil.test'],
-      'image-set in attribute' => ['<svg><rect style="background:image-set(\'https://evil.test/6\' 1x)"/></svg>', 'evil.test'],
+      'image-set in style' => [
+        '<svg><style>a{background:image-set("https://evil.test/a" 1x)}</style></svg>',
+        'evil.test',
+      ],
+      'image-set in attribute' => [
+        '<svg><rect style="background:image-set(\'https://evil.test/6\' 1x)"/></svg>',
+        'evil.test',
+      ],
       'escaped url in attribute' => ['<svg><rect fill="u\\72l(https://evil.test/7#a)"/></svg>', 'evil.test'],
       'ping' => ['<svg><a href="#x" ping="https://evil.test/p"><text>x</text></a></svg>', 'evil.test'],
       'animate spaced href' => ['<svg><a><set attributeName=" href " to="https://evil.test/"/></a></svg>', 'evil.test'],
@@ -81,7 +90,19 @@ final class PbSvgCleanerTest extends UnitTestCase {
     $out = (new PbSvgCleaner())->clean('<?xml version="1.0"?><!DOCTYPE svg><svg viewBox="0 0 10 10"><title>Car</title><style><![CDATA[.a>.b{fill:url(#g)}]]></style><defs><linearGradient id="g"><stop offset="0"/></linearGradient><clipPath id="c"><rect width="1"/></clipPath><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><path class="a" fill="url(#g)" clip-path="url(\'#c\')" d="M0 0"/><text>hi</text><use xlink:href="#g"/></svg>');
     self::assertNotNull($out);
     self::assertStringStartsWith('<svg', $out);
-    foreach (['viewBox="0 0 10 10"', '<title>Car</title>', '<style>.a>.b{fill:url(#g)}</style>', 'linearGradient id="g"', 'clipPath id="c"', 'feGaussianBlur', 'fill="url(#g)"', 'clip-path="url(\'#c\')"', '<text>hi</text>', 'xlink:href="#g"'] as $kept) {
+    $kept_parts = [
+      'viewBox="0 0 10 10"',
+      '<title>Car</title>',
+      '<style>.a>.b{fill:url(#g)}</style>',
+      'linearGradient id="g"',
+      'clipPath id="c"',
+      'feGaussianBlur',
+      'fill="url(#g)"',
+      'clip-path="url(\'#c\')"',
+      '<text>hi</text>',
+      'xlink:href="#g"',
+    ];
+    foreach ($kept_parts as $kept) {
       self::assertStringContainsString($kept, $out);
     }
     self::assertStringNotContainsString('CDATA', $out);

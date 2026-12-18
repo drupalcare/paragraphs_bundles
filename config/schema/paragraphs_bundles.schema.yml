@@ -52,4 +52,3 @@ field.field.*.*.*.third_party.paragraphs_bundles:
 field.widget.settings.pb_svg_picker:
   type: mapping
   label: 'SVG picker widget settings'
-
