@@ -43,9 +43,9 @@ final class PbiFontSubsettingTest extends TestCase {
   /**
    * A registry backed by a small fixture, not the shipped 4,284-name list.
    *
-   * The shipped list is exercised separately by ::testTheShippedNameListIsUsable
-   * so that a change to the real data cannot quietly rewrite what every other
-   * assertion here means.
+   * The shipped list is exercised separately by
+   * ::testTheShippedNameListIsUsable so that a change to the real data cannot
+   * quietly rewrite what every other assertion here means.
    */
   private function registry(): PbiIconNameRegistry {
     $file = tempnam(sys_get_temp_dir(), 'pbi');

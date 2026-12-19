@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * A title with an ampersand and quotes is escaped once in four bundles (bug 19).
+ * Titles with an ampersand and quotes escape once in four bundles (bug 19).
  *
  * The image grid section, 3D flip box, carousel and modal each print the raw
  * title into an attribute or a translated label. Asserting on the decoded DOM
@@ -103,7 +103,7 @@ final class PbBundleTitleEscapingTest extends KernelTestBase {
   }
 
   /**
-   * The printed title decodes to the original once, and is never double-escaped.
+   * The printed title decodes to the original once, never double-escaped.
    */
   #[DataProvider('bundleProvider')]
   public function testTitleIsEscapedOnce(string $bundle, string $xpath, string $expected): void {

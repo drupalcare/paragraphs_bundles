@@ -722,7 +722,7 @@ function paragraphs_bundles_pb_adopt_shipped_properties(array $config_names, str
   foreach ($config_names as $config_name => $previous) {
     $counts[paragraphs_bundles_pb_adopt_shipped_property($config_name, $property, $previous)]++;
   }
-  return (string) t('@property: @updated updated to the shipped text, @current already current, @kept kept with this site\'s own text, @absent not on this site.', [
+  return (string) t("@property: @updated updated to the shipped text, @current already current, @kept kept with this site's own text, @absent not on this site.", [
     '@property' => $property,
     '@updated' => $counts['updated'],
     '@current' => $counts['current'],

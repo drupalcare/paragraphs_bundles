@@ -9,7 +9,7 @@ use Drupal\paragraphs\ParagraphInterface;
 use Drupal\paragraphs_bundles\Utility\PbRenderArray;
 
 /**
- * Attaches the geometry stylesheet in PHP so a template override cannot lose it.
+ * Attaches the geometry stylesheet in PHP, so a template override keeps it.
  *
  * 🚨 THE REGRESSION THIS EXISTS TO PREVENT, AND IT IS A v1 UPGRADE PATH.
  *

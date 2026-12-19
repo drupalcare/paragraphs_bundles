@@ -15,7 +15,6 @@ use Drupal\paragraphs\Plugin\EntityReferenceSelection\ParagraphSelection;
 use Drupal\paragraphs\Plugin\Field\FieldWidget\ParagraphsWidget;
 
 // cspell:ignore insertable
-
 /**
  * Decides what the picker offers on a form, and builds a chosen Pattern.
  *

@@ -1,5 +1,6 @@
 name: 'PB SVG test parent'
 type: theme
+description: 'Test parent theme for the Paragraphs Bundles SVG picker.'
 base theme: false
 core_version_requirement: ^11.3 || ^12
 hidden: true

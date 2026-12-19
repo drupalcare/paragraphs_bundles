@@ -140,8 +140,8 @@ final class ListIndexTest extends KernelTestBase {
    * Deleting the node orphans its rows at once and removes them on purge.
    *
    * The entity_reference_revisions module deletes a host's paragraphs from a
-   * queue, so between the delete and the purge they exist as orphans, and the index must
-   * say so rather than keep pointing at a node that is gone.
+   * queue, so between the delete and the purge they exist as orphans, and the
+   * index must say so rather than keep pointing at a node that is gone.
    */
   public function testNodeDeleteOrphansThenPurgeRemovesTheRows(): void {
     $node = $this->saveNode('Doomed page', [$this->buildChain()]);
@@ -231,7 +231,7 @@ final class ListIndexTest extends KernelTestBase {
    */
   public function testRootTitleFollowsTheRootEntity(): void {
     $node = $this->saveNode('First title', [$this->buildChain()]);
-    $block = $this->saveBlock('Block title', [$this->buildChain()]);
+    $this->saveBlock('Block title', [$this->buildChain()]);
     $orphan = Paragraph::create(['type' => 'leaf']);
     $orphan->save();
 
@@ -492,7 +492,7 @@ final class ListIndexTest extends KernelTestBase {
   }
 
   /**
-   * The dynamic-CSS post-update walks paragraph ids by a plain primary-key range.
+   * The dynamic-CSS post-update walks paragraph ids by a primary-key range.
    *
    * It used an entity query (JOIN + GROUP BY), which on a big site scans every
    * row after the cursor on every batch. Same rule as the index backfill.

@@ -18,8 +18,9 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * Config/optional reaches a site once, at install, so an upgraded site kept
  * the v1 labels "Image Grid" and "Image Grid Section" and six empty field
  * descriptions. paragraph_bundle_image_grid_update_9002,
- * paragraphs_bundles_update_9012 and paragraph_bundle_image_background_update_9003
- * copy the shipped words, and keep anything the site wrote itself.
+ * paragraphs_bundles_update_9012 and
+ * paragraph_bundle_image_background_update_9003 copy the shipped words, and
+ * keep anything the site wrote itself.
  *
  * @license SPDX-License-Identifier: GPL-2.0-or-later
  */

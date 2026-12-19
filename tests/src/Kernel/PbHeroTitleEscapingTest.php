@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
 /**
- * Hero: titles are escaped once, and the link field's cache metadata bubbles (bug 19).
+ * Hero titles are escaped once; link cache metadata bubbles (bug 19).
  */
 #[Group('paragraphs_bundles')]
 #[RunTestsInSeparateProcesses]

@@ -389,7 +389,7 @@ function paragraphs_bundles_post_update_build_list_index(array &$sandbox): strin
 }
 
 /**
- * Grants "access paragraphs list" to every role that has "administer site configuration".
+ * Grants "access paragraphs list" to each "administer site configuration" role.
  */
 function paragraphs_bundles_post_update_grant_paragraphs_list_permission(): string {
   // The list used to need "administer site configuration"; it now has its own
@@ -435,8 +435,9 @@ function paragraphs_bundles_post_update_refill_list_index_root_title(array &$san
   $last = $indexer->rebuildChunk((int) $sandbox['after'], 500);
   if ($last === NULL) {
     $sandbox['#finished'] = 1;
-    // Database updates cannot render an orphan's summary (see build_list_index),
-    // and this pass rewrote every row: queue one clean pass for those labels.
+    // Database updates cannot render an orphan's summary (see
+    // build_list_index), and this pass rewrote every row: queue one clean pass
+    // for those labels.
     $queue = \Drupal::queue('paragraphs_bundles_list_index_rebuild');
     if ($queue->numberOfItems() === 0) {
       $queue->createItem(['after' => 0]);

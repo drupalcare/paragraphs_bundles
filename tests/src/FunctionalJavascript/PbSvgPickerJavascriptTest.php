@@ -83,7 +83,8 @@ final class PbSvgPickerJavascriptTest extends WebDriverTestBase {
 
     $search = $assert->waitForElementVisible('css', '.pb-svg-picker__search-input');
     self::assertNotNull($search);
-    // Both themes of the chain are offered, plus "No SVG"; the text file is not.
+    // Both themes of the chain are offered, plus "No SVG"; the text file is
+    // not.
     $values = $this->getSession()->evaluateScript('Array.from(document.querySelectorAll(".pb-svg-picker input[type=radio]")).map((el) => el.value).sort().join("|")');
     self::assertSame('_none|pb_svg_test_child:cars/sedan|pb_svg_test_child:hostile|pb_svg_test_parent:arrow', $values);
     $search->setValue('sedan');

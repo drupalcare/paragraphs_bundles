@@ -13,9 +13,9 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * The foundation of the Paragraphs List index: save order on a NEW host.
  *
  * The entity_reference_revisions module saves a composite child before its new
- * host has an id, so the child's parent_id is set only afterwards. If the index were
- * written at the wrong moment, every row of a brand-new node would carry no
- * root. This proves the index is written after that has finished.
+ * host has an id, so the child's parent_id is set only afterwards. If the index
+ * were written at the wrong moment, every row of a brand-new node would carry
+ * no root. This proves the index is written after that has finished.
  */
 #[Group('paragraphs_bundles')]
 #[RunTestsInSeparateProcesses]

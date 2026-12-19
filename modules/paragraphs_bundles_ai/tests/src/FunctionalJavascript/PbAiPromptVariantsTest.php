@@ -23,9 +23,9 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * the change and true after it.
  *
  * WHY THIS NEEDS A REAL BROWSER. The panel is built entirely in JavaScript from
- * `drupalSettings.pbAi.briefs`; nothing about the one-at-a-time behaviour exists
- * in PHP, and geometry cannot be measured without layout. The project's own
- * pattern for client-side behaviour is WebDriverTestBase — see
+ * `drupalSettings.pbAi.briefs`; nothing about the one-at-a-time behaviour
+ * exists in PHP, and geometry cannot be measured without layout. The project's
+ * own pattern for client-side behaviour is WebDriverTestBase — see
  * tests/src/FunctionalJavascript/PbSlideshowJavascriptTest.php.
  *
  * NO AI PROVIDER IS CONTACTED. `PageSurface::decide()` gates the assistant on
@@ -122,8 +122,9 @@ final class PbAiPromptVariantsTest extends WebDriverTestBase {
       "document.querySelectorAll('.pb-ai-brief__prompt').length === 1",
     );
 
-    // 🚨 THE REGRESSION GUARD. False before the one-at-a-time change (532 > 419),
-    // true after it. Everything else in this test would have passed either way.
+    // 🚨 THE REGRESSION GUARD. False before the one-at-a-time change (532 >
+    // 419), true after it. Everything else in this test would have passed
+    // either way.
     $this->assertJsCondition(
       "(() => { const b = document.querySelector('.pb-ai-brief__body');"
       . " return b.scrollHeight <= b.clientHeight; })()",

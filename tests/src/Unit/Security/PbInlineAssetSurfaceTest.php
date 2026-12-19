@@ -54,11 +54,12 @@ final class PbInlineAssetSurfaceTest extends TestCase {
    *
    * SHRINKING, NOT GROWING — the log of what has left this list:
    * - 2026-09-20, `3d_flip_box_bundle`: the scene height moved into the
-   *   generated per-paragraph CSS via PbDynamicUserVarBuilder::USER_STYLE_SCOPES.
-   *   Same field (`pb_display_3d_height`), same `px` transform, same rendered
-   *   result; only the transport changed. The `{% if %}` guard the template
-   *   carried is not lost — build() skips a rule whose value resolves empty.
-   *   Covered by PbDynamicUserVarBuilderTest::testFlipBoxHeightOnScene and
+   *   generated per-paragraph CSS via
+   *   PbDynamicUserVarBuilder::USER_STYLE_SCOPES. Same field
+   *   (`pb_display_3d_height`), same `px` transform, same rendered result; only
+   *   the transport changed. The `{% if %}` guard the template carried is not
+   *   lost — build() skips a rule whose value resolves empty. Covered by
+   *   PbDynamicUserVarBuilderTest::testFlipBoxHeightOnScene and
    *   ::testFlipBoxWithoutHeightEmitsNoCss, because this test proves only that
    *   the attribute is gone, never that the value still arrives.
    * - 2026-09-20, `parallax_section_bundle`: all three moved — the section
@@ -77,9 +78,10 @@ final class PbInlineAssetSurfaceTest extends TestCase {
    *   both in one change, because the title template's `title_style` was fed
    *   only by the overlay. The four colour custom properties now land on the
    *   paragraph wrapper via PbDynamicUserVarBuilder, and the existing
-   *   stylesheet rules — `:not(.pb-image-overlay--title) .pb-overlay__container`
-   *   and `.pb-image-overlay--title … :hover .pb-overlay__title` — pick them
-   *   up by inheritance. That removed the PHP mode-routing entirely:
+   *   stylesheet rules — `:not(.pb-image-overlay--title)
+   *   .pb-overlay__container` and `.pb-image-overlay--title … :hover
+   *   .pb-overlay__title` — pick them up by inheritance. That removed the PHP
+   *   mode-routing entirely:
    *   `preprocessImageOverlayInlineColors()` and `OVERLAY_INLINE_COLOR_KEYS`
    *   are gone.
    *

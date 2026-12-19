@@ -190,8 +190,9 @@ function paragraph_bundle_3d_carousel_update_9003(): string {
  * WHY THIS IS NEEDED. A field default applies only when an entity is CREATED,
  * so every carousel that existed before the field did holds an EMPTY value.
  * Without a stored value the dropdown opens unselected, so the edit form
- * would not show what the carousel actually renders. The template falling back to 'ring' fixes rendering and does nothing for the
- * edit form, which is the half a template cannot reach.
+ * would not show what the carousel actually renders. The template falling back
+ * to 'ring' fixes rendering and does nothing for the edit form, which is the
+ * half a template cannot reach.
  *
  * 🚨 WHY IT WRITES TO STORAGE INSTEAD OF SAVING ENTITIES.
  *

@@ -135,7 +135,7 @@ final class PatternsTest extends KernelTestBase {
   }
 
   /**
-   * A section carrying a Pattern's class prints it and loads that Pattern's look.
+   * A section with a Pattern's class prints it and loads that Pattern's look.
    */
   public function testPatternRenders(): void {
     $build = $this->renderSimple('lead');
@@ -171,7 +171,7 @@ final class PatternsTest extends KernelTestBase {
   }
 
   /**
-   * Insert builds the section with the sample words, the settings and the class.
+   * Insert builds the section with the sample words, settings and class.
    */
   public function testTreeBuilderWritesSamplesSettingsAndClass(): void {
     NodeType::create(['type' => 'page', 'name' => 'Page'])->save();

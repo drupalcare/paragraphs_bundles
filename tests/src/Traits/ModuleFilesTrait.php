@@ -10,12 +10,13 @@ namespace Drupal\Tests\paragraphs_bundles\Traits;
  * WHY THIS EXISTS. The contract tests that scan "every shipped config file" or
  * "every shipped stylesheet" start from `dirname(__DIR__, 3)`. On a developer's
  * site that is the module directory. On drupal.org CI it is the whole site:
- * the project is checked out at /builds/project/paragraphs_bundles and Drupal is
- * built INSIDE it (`web/`, `vendor/`), with the module symlinked into
- * `web/modules/custom`. PHP resolves __DIR__ through the symlink, so the "module
- * root" contained core, every contrib module and phpunit's own bootstrap.css —
- * and the pipeline of 2026-09-28 reported paragraphs' library bundle, webform's
- * test bundles and bootstrap.min.css as defects of THIS module.
+ * the project is checked out at /builds/project/paragraphs_bundles and Drupal
+ * is built INSIDE it (`web/`, `vendor/`), with the module symlinked into
+ * `web/modules/custom`. PHP resolves __DIR__ through the symlink, so the
+ * "module root" contained core, every contrib module and phpunit's own
+ * bootstrap.css — and the pipeline of 2026-09-28 reported paragraphs' library
+ * bundle, webform's test bundles and bootstrap.min.css as defects of THIS
+ * module.
  *
  * Only a top-level `web`, `vendor` or `node_modules` is pruned. The module has
  * no such directory of its own, and anything deeper is the module's to scan.

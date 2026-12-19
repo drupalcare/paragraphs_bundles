@@ -53,7 +53,8 @@ final class InstallUninstallTest extends KernelTestBase {
     $this->skipUnlessCoreSupportsAi();
     parent::setUp();
     $this->installEntitySchema('user');
-    // Core's uninstall clears user data for the module, so the table must exist.
+    // Core's uninstall clears user data for the module, so the table must
+    // exist.
     $this->installSchema('user', ['users_data']);
     $this->installConfig(['system']);
   }

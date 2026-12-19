@@ -36,13 +36,13 @@ use Drupal\paragraphs_bundles_apex\Picture\PbApexPictureViewModeKeeper;
  * The natural fix is to add the mode to each display's `dependencies.config`,
  * so Drupal's own dependency machinery reacts when it is deleted. MEASURED on
  * a test site 2026-09-23 and it does not work: `ConfigEntityBase::preSave()`
- * calls `calculateDependencies()`, and `EntityDisplayBase::calculateDependencies()`
- * (core, lines 278-305) REBUILDS the array from the bundle, the field configs
- * and the view mode, plus whatever each formatter plugin declares. A
- * hand-added entry was present before `save()` and GONE after it. Editing the
- * YAML would look right on a fresh install and revert the first time an
- * administrator touched that display — a fix that silently undoes itself is
- * worse than none.
+ * calls `calculateDependencies()`, and
+ * `EntityDisplayBase::calculateDependencies()` (core, lines 278-305) REBUILDS
+ * the array from the bundle, the field configs and the view mode, plus whatever
+ * each formatter plugin declares. A hand-added entry was present before
+ * `save()` and GONE after it. Editing the YAML would look right on a fresh
+ * install and revert the first time an administrator touched that display — a
+ * fix that silently undoes itself is worse than none.
  *
  * ⚠ THE ROOT CAUSE IS IN APEX AND IS NOT OURS TO PATCH.
  * `ApexResponsiveImageFormatter` does not override `calculateDependencies()`,

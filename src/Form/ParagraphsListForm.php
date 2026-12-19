@@ -100,10 +100,10 @@ final class ParagraphsListForm extends FormBase {
 
     $form['#attributes'] = ['class' => ['pb-paragraphs-list']];
     $form['#attached'] = [
-    'library' => [
-      'paragraphs_bundles/paragraphs-list',
-    ]
-];
+      'library' => [
+        'paragraphs_bundles/paragraphs-list',
+      ],
+    ];
     $form['#cache'] = [
       'contexts' => ['url.query_args', 'user.permissions'],
       'tags' => [ListIndexerInterface::CACHE_TAG, 'paragraph_list'],

@@ -697,7 +697,7 @@ final class SectionDrafter implements SectionDrafterInterface {
   }
 
   /**
-   * The child sections in the answer, keyed by slot, as the composer takes them.
+   * The child sections in the answer, keyed by slot, as the composer wants.
    *
    * @param array<string, mixed> $decoded
    *   The model's answer.
