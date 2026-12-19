@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Plans: a segmented switch turns every card in a wave, click-only.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

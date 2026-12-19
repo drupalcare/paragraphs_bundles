@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Contact sheet for the Image Grid: the thumbnails in the viewer.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Fuse for the Alert: passes the countdown to the burning line.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

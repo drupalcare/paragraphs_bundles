@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Spotlight for the Accordion: the bottom bar and one open panel.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

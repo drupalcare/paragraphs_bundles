@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Swatch for the Tabs: puts each panel's picture into its tab.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

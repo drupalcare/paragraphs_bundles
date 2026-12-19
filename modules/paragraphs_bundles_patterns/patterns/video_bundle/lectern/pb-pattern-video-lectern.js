@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Lectern: opens the transcript on a wide region.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

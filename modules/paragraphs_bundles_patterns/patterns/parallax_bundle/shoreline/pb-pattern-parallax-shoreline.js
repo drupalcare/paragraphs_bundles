@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Shoreline for the Parallax: writes the values its CSS reads.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

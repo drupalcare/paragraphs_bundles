@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Cards for the Accordion: one open card, previous and next.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

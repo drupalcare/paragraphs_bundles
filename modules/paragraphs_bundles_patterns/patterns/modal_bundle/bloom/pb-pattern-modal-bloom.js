@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Bloom for the Modal: tells CSS where the opening button is.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Showroom for the Parallax: writes the scroll values its CSS reads.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

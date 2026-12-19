@@ -49,6 +49,7 @@
 
   /**
    * @param {HTMLElement} element
+   *   The parallax section root to check.
    *
    * @return {boolean}
    */
@@ -72,6 +73,7 @@
 
   /**
    * @param {HTMLElement} element
+   *   The parallax section root to measure.
    *
    * @return {boolean}
    */
@@ -85,6 +87,7 @@
 
   /**
    * @param {HTMLElement} element
+   *   The parallax section root whose background is reset.
    */
   const resetBackgroundStyles = (element) => {
     const bgEl = element.querySelector(`.${PB_PARALLAX__BG}`);
@@ -99,6 +102,7 @@
 
   /**
    * @param {HTMLElement} element
+   *   The parallax section root to update.
    */
   const updateParallax = (element) => {
     if (!shouldRunParallax(element)) {
@@ -228,6 +232,7 @@
 
   /**
    * @param {HTMLElement} element
+   *   The parallax section root to start tracking.
    */
   const registerSection = (element) => {
     activeSections.add(element);
@@ -237,6 +242,7 @@
 
   /**
    * @param {HTMLElement} element
+   *   The parallax section root to stop tracking.
    */
   const unregisterSection = (element) => {
     activeSections.delete(element);

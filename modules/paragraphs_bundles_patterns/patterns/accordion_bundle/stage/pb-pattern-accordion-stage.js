@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Stage for the Accordion: autoplay, Pause, one open step.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

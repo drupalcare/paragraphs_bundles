@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Hand: click-only turning, and the deal-in class.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

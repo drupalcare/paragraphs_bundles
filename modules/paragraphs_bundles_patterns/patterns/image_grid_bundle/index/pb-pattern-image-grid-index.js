@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Index for the Image Grid: the number rail in the viewer.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

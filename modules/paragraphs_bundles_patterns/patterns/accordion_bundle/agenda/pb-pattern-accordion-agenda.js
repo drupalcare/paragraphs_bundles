@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Agenda for the Accordion: copy-link buttons and a row of numbers.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

@@ -11,6 +11,9 @@
  * Filename:     paragraph-bundle-modal.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {
@@ -51,6 +54,7 @@
 
   /**
    * @param {HTMLElement} dialog
+   *   The dialog element whose accessible name is read.
    *
    * @return {string}
    */

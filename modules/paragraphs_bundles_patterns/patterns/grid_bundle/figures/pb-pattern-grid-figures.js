@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Figures: numbers count up once.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

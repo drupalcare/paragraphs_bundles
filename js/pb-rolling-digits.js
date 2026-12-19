@@ -1,6 +1,8 @@
 /**
- * @param Drupal
- * @param once
+ * @param {Object} Drupal
+ *   The Drupal global object.
+ * @param {Function} once
+ *   Core's once() library; runs a setup once per element.
  * @file
  * Paragraphs Bundles: rolling digits for any number a bundle updates.
  *

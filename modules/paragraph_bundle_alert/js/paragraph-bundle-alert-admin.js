@@ -79,6 +79,9 @@
 
   /**
    * Get timestamp from a date-range field wrapper (date + time inputs).
+   *
+   * @param {HTMLElement} wrapper
+   *   The wrapper that holds the date and time inputs.
    */
   function getTimestampFromDateField(wrapper) {
     const dateInput = wrapper.querySelector('input[type="date"]');
@@ -94,6 +97,9 @@
 
   /**
    * If dismissal is date_range, check start < end. Return true if invalid (block submit).
+   *
+   * @param {HTMLElement} container
+   *   The Display pane that holds the start and end date fields.
    */
   function isDateRangeInvalid(container) {
     const startWrapper = container.querySelector(DATE_RANGE_FIELDS[0]);
@@ -111,6 +117,9 @@
 
   /**
    * Clear date range inputs (start + end) in this container.
+   *
+   * @param {HTMLElement} container
+   *   The Display pane that holds the start and end date fields.
    */
   function clearDateRangeInContainer(container) {
     DATE_RANGE_FIELDS.forEach((sel) => {
@@ -130,6 +139,9 @@
 
   /**
    * Clear countdown inputs (seconds + show label checkbox) in this container.
+   *
+   * @param {HTMLElement} container
+   *   The Display pane that holds the countdown fields.
    */
   function clearCountdownInContainer(container) {
     const secWrapper = container.querySelector(COUNTDOWN_FIELDS[0]);
@@ -289,6 +301,9 @@
    *   apex_sections[0][subform][pb_display_bg][0][value]
    * - the same prefix. A nested child's is one or more [subform] levels
    * deeper, so an exact prefix match can never reach it.
+   *
+   * @param {HTMLSelectElement} select
+   *   One alert paragraph's alert state select element.
    */
   function ownBackgroundInput(select) {
     const suffix = '[pb_display_alert_state]';

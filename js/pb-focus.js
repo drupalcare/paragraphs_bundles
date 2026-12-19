@@ -20,6 +20,13 @@
  * Filename:     pb-focus.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
+ * @param {Object} root0
+ *   Core's tabbable library (window.tabbable).
+ * @param {Function} root0.tabbable
+ *   Returns the tabbable elements inside a container.
  */
 
 ((Drupal, { tabbable }) => {

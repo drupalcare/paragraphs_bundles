@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Loupe for the Image: the magnifying glass.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

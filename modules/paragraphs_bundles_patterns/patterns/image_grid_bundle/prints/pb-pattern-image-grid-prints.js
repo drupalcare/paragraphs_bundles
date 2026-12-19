@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Prints for the Image Grid: the print grows into the viewer.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Rail: a bottom bar with previous, next, track and counter; click-only.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

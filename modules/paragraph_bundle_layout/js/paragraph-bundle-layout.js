@@ -71,6 +71,7 @@
 
   /**
    * @param {string} token
+   *   A setting value that may contain underscores.
    *
    * @return {string}
    */
@@ -78,6 +79,7 @@
 
   /**
    * @param {HTMLElement} col
+   *   The layout column element.
    *
    * @return {boolean}
    */
@@ -85,7 +87,9 @@
 
   /**
    * @param {HTMLElement} col
+   *   The layout column element.
    * @param {boolean} collapsed
+   *   TRUE to mark the column collapsed, FALSE to open it.
    */
   const setCollapsed = (col, collapsed) => {
     if (collapsed) {
@@ -97,6 +101,7 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element.
    */
   const updateCollapseClass = (grid) => {
     const paragraph = grid.closest(
@@ -139,7 +144,9 @@
 
   /**
    * @param {number} sx
+   *   The horizontal scroll position to restore, in pixels.
    * @param {number} sy
+   *   The vertical scroll position to restore, in pixels.
    */
   const restoreScrollAfterLayout = (sx, sy) => {
     window.requestAnimationFrame(() => {
@@ -152,6 +159,7 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element whose ratio class is read.
    *
    * @return {number[]}
    */
@@ -175,6 +183,7 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element.
    *
    * @return {HTMLElement|null}
    */
@@ -188,7 +197,9 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element to size.
    * @param {number[]} ratios
+   *   The relative width of each column, in grid order.
    */
   const setGridColumns = (grid, ratios) => {
     if (!ratios.length) {
@@ -248,7 +259,9 @@
 
   /**
    * @param {HTMLElement} toolbar
+   *   The column toolbar above the grid.
    * @param {string} colName
+   *   The column name: left, middle or right.
    *
    * @return {HTMLElement|null}
    */
@@ -259,8 +272,11 @@
 
   /**
    * @param {HTMLElement} col
+   *   The layout column element.
    * @param {HTMLElement} toggleButton
+   *   The toolbar button that toggles this column.
    * @param {HTMLElement} content
+   *   The column's content region.
    */
   const syncAriaState = (col, toggleButton, content) => {
     // The button keeps one fixed name ("Left column") from the template;
@@ -278,6 +294,7 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element.
    */
   const expandAllColumns = (grid) => {
     const toolbar = getToolbar(grid);
@@ -308,7 +325,9 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element.
    * @param {number[]} ratios
+   *   The relative width of each column, in grid order.
    */
   const restoreDefaultStates = (grid, ratios) => {
     const toolbar = getToolbar(grid);
@@ -340,6 +359,7 @@
 
   /**
    * @param {HTMLElement} grid
+   *   The columns grid element.
    * @param {AbortSignal} signal
    *   The grid's signal from attachWidgets(); aborted on unload.
    */
@@ -467,6 +487,7 @@
 
   /**
    * @param {HTMLElement} stickyEl
+   *   The sticky element inside a layout paragraph.
    */
   const fixStickyAncestors = (stickyEl) => {
     const paragraph = stickyEl.closest(
@@ -488,6 +509,7 @@
 
   /**
    * @param {HTMLElement} column
+   *   The layout column element.
    */
   const markMultiple = (column) => {
     const contentEl = column.querySelector(PB_LAYOUT_COLUMN_OWNED_CONTENT);

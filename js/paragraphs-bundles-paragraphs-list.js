@@ -2,6 +2,11 @@
  * @file
  * Paragraphs List: confirm before the bulk delete submits, and the Columns
  * control that hides and shows table columns.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
+ * @param {Function} once
+ *   Core's once() library; runs a setup once per element.
  */
 
 (function (Drupal, once) {

@@ -52,6 +52,7 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container whose dismissal is checked.
    *
    * @return {boolean}
    */
@@ -82,6 +83,7 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container to remember as dismissed.
    */
   const setClosedPersist = (alertBox) => {
     const id = alertBox.id || '';
@@ -101,7 +103,9 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container the timer belongs to.
    * @param {number} timeoutId
+   *   The id returned by window.setTimeout().
    */
   const trackTimeout = (alertBox, timeoutId) => {
     const existing = alertTimeoutIds.get(alertBox) ?? [];
@@ -111,8 +115,11 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container the timer belongs to.
    * @param {number} delayMs
+   *   The delay before the callback runs, in milliseconds.
    * @param {() => void} callback
+   *   The function to run when the delay ends.
    */
   const scheduleTimeout = (alertBox, delayMs, callback) => {
     const timeoutId = window.setTimeout(callback, delayMs);
@@ -121,6 +128,7 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container whose timers are cleared.
    */
   const clearAlertTimeouts = (alertBox) => {
     const timeoutIds = alertTimeoutIds.get(alertBox) ?? [];
@@ -132,8 +140,11 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container to close.
    * @param {HTMLButtonElement|null} closeButton
+   *   The alert's own close button, or null; this function does not read it.
    * @param {boolean} announce
+   *   Whether to announce the dismissal to screen readers.
    */
   const closeAlert = (alertBox, closeButton, announce = false) => {
     clearAlertTimeouts(alertBox);
@@ -186,7 +197,9 @@
 
   /**
    * @param {HTMLElement} alertBox
+   *   The alert container to set up.
    * @param {AbortSignal} signal
+   *   The widget's abort signal; aborting it clears the alert's timers.
    */
   const initAlert = (alertBox, signal) => {
     const closeButton = alertBox.querySelector(PB_ALERT_OWNED_CLOSE);

@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Reel for the Image Grid: the story bars in the viewer.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

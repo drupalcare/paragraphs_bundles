@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Mosaic for the Image Grid: the photo grows into the viewer.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

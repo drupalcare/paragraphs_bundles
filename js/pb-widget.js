@@ -22,6 +22,11 @@
  * Filename:     pb-widget.js
  * Website:      https://www.flashwebcenter.com
  * Developer:    Alaa Haddad https://www.alaahaddad.com
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
+ * @param {Function} once
+ *   Core's once() library; runs a setup once per element.
  */
 
 ((Drupal, once) => {

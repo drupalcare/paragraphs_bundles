@@ -15,6 +15,9 @@
  * Developer:    Alaa Haddad https://www.alaahaddad.com
  *
  * cspell:ignore Alaa Haddad
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {
@@ -389,6 +392,7 @@
      * Closes the lightbox from a control, Escape or the backdrop.
      *
      * @param {Event} event
+     *   The click or key event that closes the lightbox.
      *
      * @return {void}
      */
@@ -399,6 +403,7 @@
 
     /**
      * @param {Event} event
+     *   The click on an image tile; its currentTarget is the tile.
      *
      * @return {void}
      */
@@ -444,6 +449,7 @@
      * a tile keeps its own keys.
      *
      * @param {KeyboardEvent} event
+     *   The keydown event from the open lightbox.
      *
      * @return {void}
      */

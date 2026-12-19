@@ -12,6 +12,11 @@
  * THE IDS ARE ALREADY IN THE PAGE. PB renders every section as
  * `pb-{slug}-{id}` from its preprocess hook, and its own dynamic CSS targets
  * the same id, so this reads the DOM rather than being told anything.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
+ * @param {Function} once
+ *   Core's once() library; runs a setup once per element.
  */
 
 ((Drupal, once) => {

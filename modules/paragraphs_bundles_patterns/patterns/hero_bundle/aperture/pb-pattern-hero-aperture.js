@@ -2,6 +2,9 @@
 /**
  * @file
  * Pattern Aperture: opens the photo when in view, title rises word by word.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

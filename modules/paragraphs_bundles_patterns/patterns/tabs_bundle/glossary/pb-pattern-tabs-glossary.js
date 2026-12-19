@@ -1,6 +1,9 @@
 /**
  * @file
  * Pattern Glossary for the Tabs: scroll buttons, fade edges and a counter.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
  */
 
 ((Drupal) => {

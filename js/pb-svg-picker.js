@@ -5,6 +5,13 @@
  * The choices stay core radio buttons (visually hidden), so keyboard use,
  * screen readers and form submission are core's. Without JavaScript the radios
  * show as a plain list.
+ *
+ * @param {Object} Drupal
+ *   The Drupal global object.
+ * @param {Object} drupalSettings
+ *   The settings Drupal passes to the page.
+ * @param {Function} once
+ *   Core's once() library; runs a setup once per element.
  */
 ((Drupal, drupalSettings, once) => {
   /**
