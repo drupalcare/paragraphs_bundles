@@ -18,7 +18,7 @@
 // phpcs:disable Drupal.NamingConventions.UpperCaseConstant
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
-(function (Drupal, once) {
+(function paragraphsBundlesColorPicker(Drupal, once) {
   // -------------------------------------------------------------------------
   // Pure helpers (no DOM side-effects).
   // -------------------------------------------------------------------------

@@ -9,7 +9,7 @@
  *   Core's once() library; runs a setup once per element.
  */
 
-(function (Drupal, once) {
+(function paragraphsBundlesParagraphsList(Drupal, once) {
   const STORAGE_KEY = 'pbParagraphsListHiddenColumns';
 
   /**
@@ -24,7 +24,7 @@
         window.localStorage.getItem(STORAGE_KEY) || '[]',
       );
       return Array.isArray(stored)
-        ? stored.filter(function (id) {
+        ? stored.filter(function isStringId(id) {
             return typeof id === 'string';
           })
         : [];
@@ -60,7 +60,7 @@
   function applyColumn(table, column, hidden) {
     table
       .querySelectorAll(`[data-pb-col="${column}"]`)
-      .forEach(function (cell) {
+      .forEach(function setCellHidden(cell) {
         cell.hidden = hidden;
       });
   }
@@ -78,8 +78,8 @@
         'pb-paragraphs-list-confirm',
         '[data-pb-paragraphs-list-delete]',
         context,
-      ).forEach(function (button) {
-        button.addEventListener('click', function (event) {
+      ).forEach(function bindDeleteConfirm(button) {
+        button.addEventListener('click', function confirmDelete(event) {
           if (
             !window.confirm(
               Drupal.t(
@@ -105,7 +105,7 @@
   Drupal.behaviors.pbParagraphsListColumns = {
     attach(context) {
       once('pb-paragraphs-list-columns', '#paragraphs-table', context).forEach(
-        function (table) {
+        function buildColumnToggles(table) {
           const heads = Array.from(
             table.querySelectorAll('thead th[data-pb-col]'),
           );
@@ -124,7 +124,7 @@
           legend.textContent = Drupal.t('Show columns');
           box.appendChild(legend);
 
-          heads.forEach(function (th, index) {
+          heads.forEach(function addColumnToggle(th, index) {
             const column = th.getAttribute('data-pb-col');
             const name = th.getAttribute('data-pb-col-label') || column;
             const id = `pb-paragraphs-list-col-${index}`;
@@ -139,21 +139,24 @@
             box.appendChild(label);
 
             applyColumn(table, column, !checkbox.checked);
-            checkbox.addEventListener('change', function () {
-              const now = readHidden().filter(function (item) {
-                return item !== column;
-              });
-              if (!checkbox.checked) {
-                now.push(column);
-              }
-              writeHidden(now);
-              applyColumn(table, column, !checkbox.checked);
-              Drupal.announce(
-                checkbox.checked
-                  ? Drupal.t('Column @name shown', { '@name': name })
-                  : Drupal.t('Column @name hidden', { '@name': name }),
-              );
-            });
+            checkbox.addEventListener(
+              'change',
+              function saveColumnVisibility() {
+                const now = readHidden().filter(function isOtherColumn(item) {
+                  return item !== column;
+                });
+                if (!checkbox.checked) {
+                  now.push(column);
+                }
+                writeHidden(now);
+                applyColumn(table, column, !checkbox.checked);
+                Drupal.announce(
+                  checkbox.checked
+                    ? Drupal.t('Column @name shown', { '@name': name })
+                    : Drupal.t('Column @name hidden', { '@name': name }),
+                );
+              },
+            );
           });
 
           const bar = anchor.parentNode.querySelector(

@@ -5,7 +5,7 @@
 // phpcs:disable Drupal.NamingConventions.UpperCaseConstant
 // phpcs:disable Generic.PHP.UpperCaseConstant
 // phpcs:disable Squiz.WhiteSpace.OperatorSpacing
-(function (Drupal, once) {
+(function pbConditionalField(Drupal, once) {
   const FIELD_SELECTORS = {
     vm_title: '.field--name-pb-content-nf-title-only',
     vm_teaser_text: '.field--name-pb-content-nf-teaser-text',
