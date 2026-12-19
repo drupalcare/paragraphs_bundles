@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * Guards the alert state contract across config, PHP, Twig and CSS.
  *
  * The state value travels through four files that know nothing about each
- * other: the allowed_values in field storage config, a whitelist constant in
+ * other: the allowed_values in field storage config, a allowlist constant in
  * the preprocess hook, an icon branch in the template, and a colour rule in
  * the stylesheet. Adding a fifth state to one of them and not the others fails
  * SILENTLY - the value saves, the class renders, and the alert simply has no
@@ -100,12 +100,12 @@ class PbAlertStateContractTest extends KernelTestBase {
   }
 
   /**
-   * The preprocess whitelist matches the field's allowed values.
+   * The preprocess allowlist matches the field's allowed values.
    *
    * A value that storage accepts but the hook rejects is dropped on the floor:
    * the editor picks a state, saves, and nothing happens.
    */
-  public function testPreprocessWhitelistMatchesConfig(): void {
+  public function testPreprocessAllowlistMatchesConfig(): void {
     $storage = FieldStorageConfig::load('paragraph.pb_display_alert_state');
     $this->assertNotNull($storage);
     $allowed = array_keys($storage->getSetting('allowed_values'));
@@ -119,7 +119,7 @@ class PbAlertStateContractTest extends KernelTestBase {
     $this->assertSame(
       $allowed,
       $states,
-      'The preprocess whitelist and the field allowed_values have drifted.'
+      'The preprocess allowlist and the field allowed_values have drifted.'
     );
   }
 

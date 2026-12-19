@@ -31,7 +31,7 @@ function paragraph_bundle_link_update_9001(): string {
  * Adds the CSS Classes field to each Link item (link_section_bundle).
  *
  * One class per link lets a theme give each link its own icon or colour.
- * The preprocess hook already puts the sanitised classes on the item's outer
+ * The preprocess hook already puts the sanitized classes on the item's outer
  * element, so no render code changes. The item form has no Display tab, so
  * the field stays ungrouped at the end of the form.
  */

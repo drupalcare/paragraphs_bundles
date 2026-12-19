@@ -34,7 +34,7 @@ final class FieldDrafter implements FieldDrafterInterface {
    * The two families differ in one way that matters here: `text*` runs through
    * a text format and renders markup, `string*` does not and shows the tags.
    *
-   * NOT A DUPLICATE OF FieldFact::WORDS, and please do not "fix" it into one.
+   * NOT A DUPLICATE OF FieldFact::WORDS, and do not "fix" it into one.
    * That list answers "can this be filled by writing?" for the assistant; this
    * map answers "will markup render?" for fitting a draft, which is a
    * different question with a different answer: `text_with_summary` belongs

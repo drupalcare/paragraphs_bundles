@@ -195,7 +195,7 @@ final class TranslatableStringsTest extends TestCase {
         $line,
         'A system-prompt line is being translated. The model is not a reader '
         . 'of this interface: it answers inside a schema whose property names '
-        . 'are English field names, and a translated instruction desynchronises '
+        . 'are English field names, and a translated instruction desynchronizes '
         . 'the two. Leave it as it is.',
       );
     }

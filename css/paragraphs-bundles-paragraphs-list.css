@@ -34,7 +34,7 @@
   max-inline-size: 100%;
 }
 
-/* The Columns fieldset: theme fieldset margins and widths neutralised, layout
+/* The Columns fieldset: theme fieldset margins and widths neutralized, layout
    only; its border, padding and legend styling stay the theme's. */
 .pb-paragraphs-list .pb-paragraphs-list__columns {
   display: flex;

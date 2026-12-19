@@ -18,7 +18,7 @@ use Drupal\Core\Entity\Display\EntityFormDisplayInterface;
  * A config entity property as an array, whatever get() actually returned.
  *
  * EntityDisplay::get() is typed mixed, and every caller here immediately
- * indexes the result. Normalising once means a property that is missing or
+ * indexes the result. Normalizing once means a property that is missing or
  * somehow not an array yields an empty array instead of a fatal on offset
  * access part-way through an upgrade, with the site left half-migrated.
  *

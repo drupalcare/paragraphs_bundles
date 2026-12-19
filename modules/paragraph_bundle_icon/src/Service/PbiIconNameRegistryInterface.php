@@ -41,7 +41,7 @@ interface PbiIconNameRegistryInterface {
    *
    * Trims, drops empties and unknowns, de-duplicates, and sorts. Sorting is
    * what Google's documentation asks for; it is not required for correctness
-   * (their API normalises order — measured: the same set in a different order
+   * (their API normalizes order — measured: the same set in a different order
    * returns an identical font id), but it makes OUR cache key stable, which
    * is the reason to keep doing it.
    *

@@ -24,29 +24,29 @@
  * generated CSS instead.
  */
 #}
-{% set _tags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div'] %}
+{% set tags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div'] %}
 {% if paragraph.hasField('pb_content_title_tag') and not paragraph.pb_content_title_tag.isEmpty() %}
-  {% set _tag = paragraph|pb_field_value('pb_content_title_tag') %}
+  {% set heading_tag = paragraph|pb_field_value('pb_content_title_tag') %}
 {% else %}
-  {% set _tag = 'h3' %}
+  {% set heading_tag = 'h3' %}
 {% endif %}
-{% if _tag not in _tags %}
-  {% set _tag = 'h3' %}
+{% if heading_tag not in tags %}
+  {% set heading_tag = 'h3' %}
 {% endif %}
 
-{% set _aligns = ['left', 'center', 'right'] %}
+{% set aligns = ['left', 'center', 'right'] %}
 {% if paragraph.hasField('pb_content_title_alignment') and not paragraph.pb_content_title_alignment.isEmpty() %}
-  {% set _align = paragraph|pb_field_value('pb_content_title_alignment') %}
+  {% set heading_align = paragraph|pb_field_value('pb_content_title_alignment') %}
 {% else %}
-  {% set _align = 'left' %}
+  {% set heading_align = 'left' %}
 {% endif %}
-{% if _align not in _aligns %}
-  {% set _align = 'left' %}
+{% if heading_align not in aligns %}
+  {% set heading_align = 'left' %}
 {% endif %}
 
-{% set _base = 'pb-content__title pb-content__title--align-' ~ _align %}
-{% set _extra = title_extra_classes|default('')|trim %}
+{% set base = 'pb-content__title pb-content__title--align-' ~ heading_align %}
+{% set heading_extra = title_extra_classes|default('')|trim %}
 
-{%- set _id = title_id|default('')|trim %}
+{%- set heading_id = title_id|default('')|trim %}
 
-<{{ _tag }}{% if _id %} id="{{ _id }}"{% endif %} class="{{ _base }}{{ _extra ? ' ' ~ _extra : '' }}">{{ content.pb_content_title }}</{{ _tag }}>
+<{{ heading_tag }}{% if heading_id %} id="{{ heading_id }}"{% endif %} class="{{ base }}{{ heading_extra ? ' ' ~ heading_extra : '' }}">{{ content.pb_content_title }}</{{ heading_tag }}>

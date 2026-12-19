@@ -32,7 +32,7 @@
  * owns the focus hand-off.
  */
 // The Drupal standard sniffs JavaScript with PHP rules; `false` is not a PHP
-// constant here. Same exemption as the other bundle behaviours.
+// constant here. Same exemption as the other bundle behaviors.
 // phpcs:disable Drupal.NamingConventions.UpperCaseConstant
 // phpcs:disable Generic.PHP.UpperCaseConstant
 ((Drupal) => {

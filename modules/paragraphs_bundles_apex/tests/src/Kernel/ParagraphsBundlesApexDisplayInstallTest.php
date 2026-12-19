@@ -236,7 +236,7 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
    * ensure_displays() is reachable from an update hook, and an update hook
    * runs on every deploy;
    * one that reinstalled its config each time would silently revert a display
-   * the site had customised.
+   * the site had customized.
    *
    * The first call is the control: without it, an ensure_displays() that was
    * broken and always returned an empty array would pass this test.
@@ -254,7 +254,7 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
     // NULL for a field the display does not show. Asserting both keeps a
     // failure here readable as "the display did not install" rather than
     // arriving as a method call on NULL further down.
-    $this->assertNotNull($display, 'The wide display did not install, so the customisation below cannot be made.');
+    $this->assertNotNull($display, 'The wide display did not install, so the customization below cannot be made.');
     $component = $display->getComponent(self::IMAGE_FIELD);
     $this->assertIsArray($component, self::IMAGE_FIELD . ' is not shown in the wide display.');
 
@@ -280,7 +280,7 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
     $this->assertSame(
       'apex_card',
       $reloadedComponent['settings']['apex_responsive_image_mode'],
-      "The site operator's customisation was overwritten by a re-run.",
+      "The site operator's customization was overwritten by a re-run.",
     );
   }
 

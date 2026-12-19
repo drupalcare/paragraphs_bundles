@@ -247,7 +247,7 @@ final class ParagraphsListForm extends FormBase {
    * Builds the table header, with sort links on the indexed columns.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   The normalised criteria.
+   *   The normalized criteria.
    *
    * @return array<string, array<string, mixed>>
    *   The header cells keyed by column id.
@@ -281,7 +281,7 @@ final class ParagraphsListForm extends FormBase {
    * @param mixed $label
    *   The visible heading.
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   The normalised criteria.
+   *   The normalized criteria.
    *
    * @return array<string, mixed>
    *   The header cell.
@@ -458,7 +458,7 @@ final class ParagraphsListForm extends FormBase {
    * Builds the Previous / Next links.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   The normalised criteria.
+   *   The normalized criteria.
    * @param array{rows: list<array{pid: int, bundle: string, root_type: string, root_id: int, depth: int, langcode: string, label: string, root_title: string}>, next: string|null, prev: string|null} $page
    *   The page result with its cursors.
    *
@@ -510,7 +510,7 @@ final class ParagraphsListForm extends FormBase {
    * keeps its plain address.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   The normalised criteria.
+   *   The normalized criteria.
    *
    * @return array<string, string>
    *   The query-string values.

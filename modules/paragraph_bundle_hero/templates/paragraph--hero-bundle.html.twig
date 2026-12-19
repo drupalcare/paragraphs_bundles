@@ -84,7 +84,7 @@
         {% endif %}
 
         {% if pb_kicker %}<span class="pb-content__kicker">{{ pb_kicker }}</span>{% endif %}{% if pb_title %}
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
         {% endif %}
 
         {{ content.pb_content_body }}{% if pb_button %}

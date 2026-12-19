@@ -167,9 +167,9 @@ final class PbHeroButtonLinkTest extends KernelTestBase {
   }
 
   /**
-   * A site's customised form component and help text survive the post-update.
+   * A site's customized form component and help text survive the post-update.
    */
-  public function testCustomisedSettingsAreKept(): void {
+  public function testCustomizedSettingsAreKept(): void {
     $etm = $this->container->get('entity_type.manager');
     $form = $etm->getStorage('entity_form_display')->load('paragraph.hero_bundle.default');
     $component = $form->getComponent('pb_content_link');

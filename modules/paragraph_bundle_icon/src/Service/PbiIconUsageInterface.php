@@ -21,7 +21,7 @@ interface PbiIconUsageInterface {
   /**
    * The styles this module offers, matching `pb_content_gms_style`.
    *
-   * Used as a whitelist rather than a description. A stored value reaches a
+   * Used as a allowlist rather than a description. A stored value reaches a
    * font-family name, and widget validation does not run for config import,
    * migration or JSON:API writes — so what is in the database is not
    * necessarily what the form would have allowed.

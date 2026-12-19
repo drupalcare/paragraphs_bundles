@@ -57,7 +57,7 @@ final class Pb3dcLibraryHook {
   private const STYLE_FIELD = 'pb_display_3d_car_style';
 
   /**
-   * The geometry used when the field is empty, absent or unrecognised.
+   * The geometry used when the field is empty, absent or unrecognized.
    *
    * Load-bearing, for the same reason the template carries the same default: a
    * field default applies only when an entity is CREATED, so every carousel

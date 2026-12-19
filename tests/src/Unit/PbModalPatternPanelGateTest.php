@@ -156,7 +156,7 @@ class PbModalPatternPanelGateTest extends TestCase {
   }
 
   /**
-   * Normalises the gate block of a stylesheet for comparison.
+   * Normalizes the gate block of a stylesheet for comparison.
    */
   private function gateBlock(string $name, string $ink, string $css): string {
     preg_match('/--pb-bg: initial;.*?--pb-pattern-panel-tx-auto:[^;]+;/s', $css, $panel);

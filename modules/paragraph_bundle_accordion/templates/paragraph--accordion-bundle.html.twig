@@ -71,7 +71,7 @@
       <div id="{{ acc_id }}" class="pb-accordion__sections pb-ui-row">
 
         {% if pb_title %}
-          {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+          {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
         {% endif %}
 
         {% if pb_expand_all %}

@@ -39,7 +39,7 @@ interface PbDisplayClassResolverInterface {
   public function innerClasses(FieldableEntityInterface $paragraph): array;
 
   /**
-   * Returns the author-supplied custom classes for a paragraph, sanitised.
+   * Returns the author-supplied custom classes for a paragraph, sanitized.
    *
    * Reads `pb_display_css_classes` - a free-text field whose whole purpose is
    * to let a site style every instance of a bundle at once. The value is

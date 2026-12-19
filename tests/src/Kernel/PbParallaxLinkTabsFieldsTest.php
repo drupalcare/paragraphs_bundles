@@ -95,7 +95,7 @@ final class PbParallaxLinkTabsFieldsTest extends KernelTestBase {
   }
 
   /**
-   * G7: item classes unchanged when empty; sanitised class when set.
+   * G7: item classes unchanged when empty; sanitized class when set.
    */
   public function testLinkItemClass(): void {
     $base = [

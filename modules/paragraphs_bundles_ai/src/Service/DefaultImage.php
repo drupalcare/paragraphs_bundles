@@ -17,7 +17,7 @@ use Drupal\paragraphs_bundles_ai\Model\FieldFact;
  *
  * WHERE THE PICTURE COMES FROM. `images/pb-ai-placeholder.png` ships inside
  * this module: 1600x900, drawn with GD rather than downloaded, so there is no
- * third-party licence travelling with a module that goes to drupal.org. It is
+ * third-party license traveling with a module that goes to drupal.org. It is
  * copied into the site's own files the first time something asks for it.
  *
  * ONE FILE, ONE MEDIA ITEM, HOWEVER MANY SECTIONS. Both lookups find what is
@@ -28,7 +28,7 @@ use Drupal\paragraphs_bundles_ai\Model\FieldFact;
  * own reference to a shared file, which is how Drupal media works everywhere
  * else.
  *
- * ONE PER SHAPE, SINCE 2026-09-27. A slot with a fixed crop gets a grey
+ * ONE PER SHAPE, SINCE 2026-09-27. A slot with a fixed crop gets a gray
  * placeholder drawn at that crop with the size written across it — the
  * maintainer: *"the place holder yes can show image with numbers"*. Numbers
  * need no translation; the words go in the composer's note. Each size is its
@@ -174,7 +174,7 @@ final class DefaultImage implements DefaultImageInterface {
   }
 
   /**
-   * A grey placeholder at one size, with the size written across it.
+   * A gray placeholder at one size, with the size written across it.
    *
    * GD's built-in font is drawn small and scaled up pixel for pixel, so the
    * numbers stay sharp at any size and no font file ships with the module.

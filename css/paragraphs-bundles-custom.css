@@ -14,7 +14,7 @@
  *
  * Text colour is set ONCE on `.pb-ui-inner` and propagated by
  * inheritance. Elements that browsers (UA stylesheet) or host themes
- * commonly recolour (`h1-h6`, `mark`, `code`, `blockquote`, ...) are
+ * commonly recolor (`h1-h6`, `mark`, `code`, `blockquote`, ...) are
  * force-inherited via `:where(...)`. `:where()` contributes zero
  * specificity (CSS Selectors L4 section3.4) so a sub-theme can still
  * override per element with a plain `.my-class` selector.
@@ -81,7 +81,7 @@
 
 /*
  * Fields INHERIT the text colour; they never paint it. Painting each field
- * separately (as this rule once did) meant hovering a paragraph recoloured
+ * separately (as this rule once did) meant hovering a paragraph recolored
  * only the field under the pointer, never the paragraph's text as a whole.
  * Enforced by tests/src/Unit/PbCssColourInheritanceContractTest.php.
  */
@@ -101,7 +101,7 @@
 }
 
 /* ===================================================================
- * Force inheritance for elements UA / host themes commonly recolour.
+ * Force inheritance for elements UA / host themes commonly recolor.
  * `:where(...)` keeps specificity at 0,1,0 - sub-themes override per
  * element with any selector of equal-or-greater specificity.
  *

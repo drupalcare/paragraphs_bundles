@@ -372,7 +372,7 @@ final class ChildSlotsTest extends KernelTestBase {
           public function __construct(private readonly ChatMessage $message) {}
 
           /**
-           * The answer, as a provider's output normalises it.
+           * The answer, as a provider's output normalizes it.
            */
           public function getNormalized(): ChatMessage {
             return $this->message;

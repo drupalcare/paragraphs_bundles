@@ -53,7 +53,7 @@
 
     <div class="pb-content__full">
       {% if pb_title %}
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
       {% endif %}
 
       {# Named for the element it sits on; `pb-tabs-{id}` is the outer id. #}
@@ -76,9 +76,9 @@
                  comes from the first title the editor wrote in the tab's body. #}
               {% set tab_icon_name = '' %}
               {% if use_tab_icon %}
-                {% set _body = tab_para.hasField('pb_content_tab_body') ? tab_para.pb_content_tab_body.entity : null %}
-                {% if _body and _body.hasField('pb_content_title') and not _body.pb_content_title.isEmpty() %}
-                  {% set tab_icon_name = _body.pb_content_title.value|striptags|decode_entities|trim %}
+                {% set tab_body = tab_para.hasField('pb_content_tab_body') ? tab_para.pb_content_tab_body.entity : null %}
+                {% if tab_body and tab_body.hasField('pb_content_title') and not tab_body.pb_content_title.isEmpty() %}
+                  {% set tab_icon_name = tab_body.pb_content_title.value|striptags|decode_entities|trim %}
                 {% endif %}
               {% endif %}
 
@@ -105,17 +105,17 @@
                 role="tab"
                 {% if key != 0 %}tabindex="-1"{% else %}tabindex="0"{% endif %}>
                 {% if use_tab_icon %}
-                  {% set _tn = tab_label_raw|trim %}
-                  {% if ':' in _tn %}
-                    {% set _parts = _tn|split(':', 2) %}
-                    {% set _class = _parts[0]|trim %}
-                    {% if _class starts with 'material-icons' or _class starts with 'material-symbols' %}
-                      <span class="{{ _class|e('html_attr') }}" aria-hidden="true">{{ _parts[1]|trim|e }}</span>
+                  {% set tn = tab_label_raw|trim %}
+                  {% if ':' in tn %}
+                    {% set parts = tn|split(':', 2) %}
+                    {% set icon_class = parts[0]|trim %}
+                    {% if icon_class starts with 'material-icons' or icon_class starts with 'material-symbols' %}
+                      <span class="{{ icon_class|e('html_attr') }}" aria-hidden="true">{{ parts[1]|trim|e }}</span>
                     {% else %}
-                      <i class="{{ _tn|e('html_attr') }}" aria-hidden="true"></i>
+                      <i class="{{ tn|e('html_attr') }}" aria-hidden="true"></i>
                     {% endif %}
                   {% else %}
-                    <i class="{{ _tn|e('html_attr') }}" aria-hidden="true"></i>
+                    <i class="{{ tn|e('html_attr') }}" aria-hidden="true"></i>
                   {% endif %}
                 {% else %}
                   <span>{{ tab_label_raw|decode_entities }}</span>

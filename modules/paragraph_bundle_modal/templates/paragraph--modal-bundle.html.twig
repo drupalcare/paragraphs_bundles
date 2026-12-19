@@ -42,7 +42,7 @@
    Checked against the other three inherited owners: the slideshow and the plain
    carousel were WRONG to be on that list and now follow the node width. This one
    and the 3D carousel are correct. #}
-{# Margin spaces the paragraph from its neighbours, so it goes on the wrapper,
+{# Margin spaces the paragraph from its neighbors, so it goes on the wrapper,
    the only part in the page flow; on the panel it never separated the
    triggers. Padding and the rest stay on the panel: `pb_display_classes`
    leaves margin out for this bundle (PbDisplayClassResolver). #}
@@ -74,7 +74,7 @@
 <div {{ attributes.addClass(classes).setAttribute('id', modal_wrapper_id) }}>
 
   {% if pb_title %}
-    {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+    {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
   {% endif %}
 
   <div class="pb-modal__button">

@@ -191,7 +191,7 @@ final class PbApexEnsureDisplaysTest extends TestCase {
    *
    * The backfill is reachable from an update hook, and update hooks run on
    * every deploy. One that reinstalled its config each time would silently
-   * revert a display the site had customised.
+   * revert a display the site had customized.
    */
   public function testCompleteSiteCreatesNothing(): void {
     $moduleRoot = self::moduleRoot();

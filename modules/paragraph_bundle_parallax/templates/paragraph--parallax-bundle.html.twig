@@ -43,8 +43,8 @@
 
     {% if pb_title %}
       {{ include('@paragraphs_bundles/pb-content-title.html.twig', {
-        paragraph: paragraph,
-        content: content,
+        paragraph,
+        content,
         title_extra_classes: 'pb-content__full',
       }, false) }}
     {% endif %}

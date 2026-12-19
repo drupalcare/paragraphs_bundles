@@ -70,7 +70,7 @@
     <div class="pb-content__full">
 
       {% if paragraph|pb_field_value('pb_content_kicker')|trim %}<p class="pb-content__kicker">{{ paragraph|pb_field_value('pb_content_kicker') }}</p>{% endif %}{% if pb_title %}
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
       {% endif %}{% if content.pb_content_body is not empty and content.pb_content_body|render|striptags|trim %}<div class="pb-content__lede">{{ content.pb_content_body }}</div>{% endif %}
 
       {% set total_slides = 0 %}

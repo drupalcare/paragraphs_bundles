@@ -68,7 +68,7 @@
  * NESTED paragraph's inner and, outranking
  * `.paragraphs-bundles > .pb-ui-inner { color: var(--pb-tx) }`, stops that
  * inner painting - the whole subtree then inherits its way up to black.
- * That was measured while developing this rule, not theorised.
+ * That was measured while developing this rule, not theorized.
  */
 .apex-page .paragraphs-bundles .pb-ui-inner :where(p, span, div, li, td, th, small, .field, .views-field, .block):not(.pb-ui-inner) {
   color: inherit;

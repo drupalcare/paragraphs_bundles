@@ -39,7 +39,7 @@
 
 /*
  * TEXT COLOUR IS SET ONCE, ON THE BOX, and everything inside inherits it, so
- * hovering the box recolours all of its text. Dynamic CSS sets `--pb-tx` and
+ * hovering the box recolors all of its text. Dynamic CSS sets `--pb-tx` and
  * `--pb-tx-h` on this node; these rules are the fallback when it does not.
  *
  * Painting each child instead (the former h2 and p rules) severed that.

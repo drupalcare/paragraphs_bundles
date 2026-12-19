@@ -50,8 +50,8 @@ function paragraphs_bundles_post_update_regenerate_dynamic_css(array &$sandbox):
   // Confirmed on a real v1 -> v2 run: this executes after every 9005/9006 and
   // after all three sub-module updates.
   //
-  // BATCHING. Walks an id cursor per entity type rather than materialising
-  // every id into the sandbox. The sandbox is serialised to the database
+  // BATCHING. Walks an id cursor per entity type rather than materializing
+  // every id into the sandbox. The sandbox is serialized to the database
   // between batches, so a work list of every paragraph on a large site is
   // itself a scaling problem.
   //
@@ -89,7 +89,7 @@ function paragraphs_bundles_post_update_regenerate_dynamic_css(array &$sandbox):
         ->execute();
   }
 
-  // The sandbox is serialised to the database between batches, so nothing can
+  // The sandbox is serialized to the database between batches, so nothing can
   // be assumed about the types coming back. Read it into typed locals once
   // here and write them back at the end, instead of casting at each use.
   $phase = is_string($sandbox['phase']) ? $sandbox['phase'] : 'paragraph';

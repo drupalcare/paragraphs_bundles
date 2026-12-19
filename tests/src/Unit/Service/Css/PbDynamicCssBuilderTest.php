@@ -236,7 +236,7 @@ final class PbDynamicCssBuilderTest extends TestCase {
   /**
    * A colour value that is not well-formed produces no declaration at all.
    *
-   * Defence in depth. The widget's `#element_validate` and the `ColorItem`
+   * Defense in depth. The widget's `#element_validate` and the `ColorItem`
    * field constraint both run before storage, but config import, migration and
    * REST/JSON:API writes can still land an arbitrary string in the field. A
    * malformed colour has no valid rendering, so the builder fails closed and

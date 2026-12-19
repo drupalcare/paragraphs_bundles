@@ -108,7 +108,7 @@
     <div class="{{ classes_inner }}">
       <div class="pb-video__content">
         {% if pb_title %}
-          {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+          {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
         {% endif %}
         {{ content.pb_content_video_main }}
         {{ pb_rest }}
@@ -121,7 +121,7 @@
     <div class="{{ classes_inner }}">
 
       {% if pb_title %}
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
       {% endif %}
 
       {% if content.pb_content_video_main|render|trim %}

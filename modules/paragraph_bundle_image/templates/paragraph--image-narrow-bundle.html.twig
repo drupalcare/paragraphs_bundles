@@ -64,7 +64,7 @@
   <div class="{{ classes_inner }}">
 
     {% if pb_title and not pb_title_below %}
-      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
     {% endif %}
 
     {% if pb_link and pb_image %}
@@ -76,7 +76,7 @@
     {% endif %}
 
     {% if pb_title and pb_title_below %}
-      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content, title_extra_classes: 'pb-content__title--below'}, false) }}
+      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content, title_extra_classes: 'pb-content__title--below'}, false) }}
     {% endif %}
 
     {{ content|without(

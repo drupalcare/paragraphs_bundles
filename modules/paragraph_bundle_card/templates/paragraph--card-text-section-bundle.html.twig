@@ -43,10 +43,10 @@
   <div class="{{ classes_inner }}">
     {% if pb_link and pb_title and not pb_link_button %}
       <a href="{{ pb_link }}" class="pb-ui-link"{% if pb_content_link_new_tab %} target="_blank" rel="noopener noreferrer"{% endif %}>
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
       </a>
     {% elseif pb_title %}
-      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
     {% endif %}
     {{ content.pb_content_body }}
     {% if pb_link and pb_link_button %}

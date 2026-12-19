@@ -14,7 +14,7 @@ use Drupal\Core\TypedData\DataDefinition;
  * Field type for RGB / HEX colour storage.
  *
  * Plugin id `paragraphs_bundles_rgb`. Identical to v1 in storage shape
- * and semantics; modernised to the Drupal 11 `#[FieldType]` attribute.
+ * and semantics; modernized to the Drupal 11 `#[FieldType]` attribute.
  *
  * @property string|null $value
  *   The stored colour. Says once, for static analysis, what schema() and

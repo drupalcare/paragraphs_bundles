@@ -75,7 +75,7 @@
             <a href="{{ icon_link }}" class="pb-ui-link"{% if pb_title_attr %} title="{{ pb_title_attr }}"{% endif %}>
           {% endif %}
           {% if pb_title %}
-            {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+            {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
           {% endif %}
           {{ content.pb_content_image_icon }}
           {% if icon_link %}
@@ -88,7 +88,7 @@
             <a href="{{ icon_link }}" class="pb-ui-link"{% if pb_title_attr %} title="{{ pb_title_attr }}"{% endif %}>
           {% endif %}
           {% if pb_title %}
-            {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+            {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
           {% endif %}
           {# Order: uploaded image icon (above), then the SVG from the theme, then the Google Material Symbols font. #}
           {% if pb_svg %}

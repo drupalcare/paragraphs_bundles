@@ -119,7 +119,7 @@ class PbCssDuplicateSelectorContractTest extends TestCase {
   }
 
   /**
-   * Normalises a selector so spacing differences still compare equal.
+   * Normalizes a selector so spacing differences still compare equal.
    *
    * `.a , .b` and `.a, .b` are one selector written two ways. Case is NOT
    * folded, because CSS class names are case-sensitive.
@@ -128,7 +128,7 @@ class PbCssDuplicateSelectorContractTest extends TestCase {
    *   Raw selector text.
    *
    * @return string
-   *   Normalised selector.
+   *   Normalized selector.
    */
   private function normalise(string $selector): string {
     $selector = (string) preg_replace('/\s+/', ' ', trim($selector));

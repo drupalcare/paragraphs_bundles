@@ -41,7 +41,7 @@ paragraphs_bundles_ai.briefs:
           #             depending on what goes inside it — a slideshow of text
           #             is not a slideshow of images.
           #
-          # A bundle uses whichever fits; Briefs normalises both into one list
+          # A bundle uses whichever fits; Briefs normalizes both into one list
           # so nothing downstream has to know which was written.
           prompt:
             type: text

@@ -46,7 +46,7 @@
 
     <div class="pb-content__full">
       {% if pb_title %}
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
       {% endif %}
 
       {#

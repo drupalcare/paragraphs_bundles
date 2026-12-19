@@ -103,12 +103,12 @@ briefs:
         and no link. Leave the slide titles empty.
     practices: |
       Best practices for creating professional content:
-      Each slide has its own section, each section accpt paragrpah bundle.
+      Each slide has its own section, each section accepts a paragraph bundle.
       Best paragraph bundle you can use image, simple or hero.
-      Images/hero should be styled in view modes to have same height and widht and resposive.
+      Images/hero should be styled in view modes to have same height and width and responsive.
       Text also should be almost same length
       best slideshow from 3 to 6
-      Additional: PREV/Next, time in secons, bottom navigation, animate slide
+      Additional: PREV/Next, time in seconds, bottom navigation, animate slide
       Required (Content): Slideshow Section — each slide needs its own title and body.
       Required (Display): animated slide — zoom, top, bottom, left, right or opacity.
       Additional (Display): bottom navigation — play, dots, dots and play, arrows, or arrows and play.
@@ -529,7 +529,7 @@ briefs:
       Best practices for creating professional content:
       Use a wide picture, at least 1600 across, or it stretches and softens.
       Nothing important near the edges, a full-width picture crops on narrow screens.
-      One or two on a page. Full width is emphasis, and everything emphasised is nothing.
+      One or two on a page. Full width is emphasis, and everything emphasized is nothing.
       Required (Content): Image.
       Additional (Content): image link and link title.
 

@@ -59,7 +59,7 @@
           {{ pb_image }}
           {% if pb_title %}
             <div class="pb-image-grid__title">
-              {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+              {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
             </div>
           {% endif %}
         </a>
@@ -72,7 +72,7 @@
         {{ pb_image }}
         {% if pb_title %}
           <div class="pb-image-grid__title">
-            {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+            {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
           </div>
         {% endif %}
       </div>

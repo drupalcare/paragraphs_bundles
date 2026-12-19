@@ -76,7 +76,7 @@
   <div class="{{ classes_inner }}">
 
     {% if pb_kicker %}<div class="pb-content__kicker">{{ content.pb_content_kicker }}</div>{% endif %}{% if pb_title %}
-      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+      {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
     {% endif %}{% if pb_lede %}<div class="pb-content__lede">{{ content.pb_content_body }}</div>{% endif %}
 
     {# L3 behavior host: JS once() target #}

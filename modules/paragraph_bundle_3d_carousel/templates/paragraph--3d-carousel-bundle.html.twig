@@ -138,7 +138,7 @@
 {% set total_slides = valid_slides|length %}
 
 <div {{ attributes.addClass(classes).setAttribute('id', paragraph_id) }} role="region" {% if pb_title %}aria-labelledby="{{ title_id }}"{% else %}aria-label="{{ 'Image Carousel'|t }}"{% endif %}>
-  {% if pb_kicker %}<div class="pb-content__kicker">{{ content.pb_content_kicker }}</div>{% endif %}{% if pb_title %}{{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content, title_id: title_id}, false) }}
+  {% if pb_kicker %}<div class="pb-content__kicker">{{ content.pb_content_kicker }}</div>{% endif %}{% if pb_title %}{{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content, title_id}, false) }}
   {% endif %}{% if pb_lede %}<div class="pb-content__lede">{{ content.pb_content_body }}</div>{% endif %}<div class="{{ classes_inner }}">
 
     <div id="{{ carousel_id }}"

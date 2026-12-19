@@ -231,7 +231,7 @@
  *
  * Every selector below is a CHILD path, never a descendant. An alert's body
  * accepts any paragraph bundle - including another alert - so a descendant
- * selector would let an outer alert recolour a nested one's icon. Nothing here
+ * selector would let an outer alert recolor a nested one's icon. Nothing here
  * may reach into a bundle placed inside the alert.
  *
  * Semantics follow USWDS (Success / Info / Warning / Error); the colours do
@@ -331,7 +331,7 @@
  *
  * A line of its own above the title. It keeps the alert's text colour, not the
  * state colour: an editor can override the background, and body ink is the one
- * colour guaranteed readable on it. A theme recolours it if it wants to.
+ * colour guaranteed readable on it. A theme recolors it if it wants to.
  */
 .paragraphs-bundles.pb-alert > .pb-ui-inner > .pb-alert__content > .pb-alert__state-label {
   display: block;

@@ -300,7 +300,7 @@ final class PbPreprocessHook {
    * Adds the author's `pb_display_css_classes` to the outer element.
    *
    * The point of the field is a class shared by every instance of a bundle,
-   * so a site can write one rule and style them all. Sanitising happens in
+   * so a site can write one rule and style them all. Sanitizing happens in
    * the resolver; this only places what survived.
    *
    * @param array<string, mixed> $variables
@@ -325,7 +325,7 @@ final class PbPreprocessHook {
     if (!is_array($existing)) {
       $existing = (array) $existing;
     }
-    // Same normalisation as pinBaseClasses(): a theme can leave a Markup
+    // Same normalization as pinBaseClasses(): a theme can leave a Markup
     // object here, and array_merge would carry it into the class list.
     $normalized = [];
     foreach ($existing as $class) {

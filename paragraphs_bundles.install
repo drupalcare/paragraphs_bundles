@@ -37,7 +37,7 @@
  * be reset — trash DB and retest from v1 baseline before release.
  *
  * Helpers `paragraphs_bundles_pb_wire_shared_fields_for_bundle()` and
- * `paragraphs_bundles_get_pb_bundles()` centralise bundle discovery;
+ * `paragraphs_bundles_get_pb_bundles()` centralize bundle discovery;
  * sub-modules do not need their own .install for shared fields.
  *
  * Display tab nest helpers live in paragraphs_bundles.display.inc. Parent

@@ -13,7 +13,7 @@ use Drupal\paragraphs_bundles\Service\Bundle\BundleSluggerInterface;
  * Default {@see PbDynamicCssBuilderInterface} implementation.
  *
  * Emits two un-layered rule blocks scoped to the paragraph's wrapper
- * via the standardised v2 outer-element id (`pb-{slug}-{id}`):
+ * via the standardized v2 outer-element id (`pb-{slug}-{id}`):
  *
  *   #pb-{slug}-{id} > .pb-ui-inner {
  *     --pb-bg: ...;  --pb-bg-h: ...;  ...
@@ -40,7 +40,7 @@ use Drupal\paragraphs_bundles\Service\Bundle\BundleSluggerInterface;
  *
  * --- Why this selector ---------------------------------------------
  *
- * v2 standardises the outer-element id as `pb-{slug}-{id}` for every
+ * v2 standardizes the outer-element id as `pb-{slug}-{id}` for every
  * bundle (v1 used 30 distinct bespoke patterns: `pb__nf-`, `pb__caro-wrap-`,
  * `pb__slide-wrap-`, `pb-card-text-section-`, etc.). Each v2 paragraph
  * template sets the same id format via `pb_paragraph_id` from

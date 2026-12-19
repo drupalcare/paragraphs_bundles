@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  * the font", and docs/WHATS-NEW-IN-2.0.md counted the 11 MB among things no
  * longer in the package. Both sent a reader to do work that was already done
  * for them, and the UPGRADE passage additionally asserted that Apache-2.0 is
- * incompatible with this project's licence, which is wrong — GPL-2.0-OR-LATER
+ * incompatible with this project's license, which is wrong — GPL-2.0-OR-LATER
  * reaches GPLv3 through the "or later" clause, and Apache-2.0 is
  * GPLv3-compatible. The README had the reasoning right the whole time.
  *
@@ -169,11 +169,11 @@ final class PbBundledFontDocsTest extends TestCase {
   /**
    * Attribution ships with the binaries, because Apache-2.0 requires it.
    */
-  public function testTheFontLicenceShipsWithTheFonts(): void {
+  public function testTheFontLicenseShipsWithTheFonts(): void {
     self::assertFileExists(
       $this->moduleRoot() . '/modules/paragraph_bundle_icon/fonts/LICENSE-Material-Symbols.txt',
       'The Material Symbols fonts are redistributed under Apache-2.0, which '
-      . 'permits redistribution WITH attribution. The licence file is that '
+      . 'permits redistribution WITH attribution. The license file is that '
       . 'attribution and is not optional.',
     );
   }

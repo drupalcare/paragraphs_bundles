@@ -33,7 +33,7 @@ final class ListIndexQueryTest extends TestCase {
    * @param array<string, mixed> $raw
    *   Raw query values.
    * @param array<string, string> $expected
-   *   The subset of the normalised criteria that must come out.
+   *   The subset of the normalized criteria that must come out.
    */
   #[DataProvider('provider')]
   public function testNormalize(array $raw, array $expected): void {

@@ -162,7 +162,7 @@
         <span class="visually-hidden">{{ pb_state_labels[pb_alert_state] }}: </span>
       {% endif %}
       {% if pb_title %}
-        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph: paragraph, content: content}, false) }}
+        {{ include('@paragraphs_bundles/pb-content-title.html.twig', {paragraph, content}, false) }}
       {% endif %}
       {{ content.pb_content_alert_body }}
     </div>

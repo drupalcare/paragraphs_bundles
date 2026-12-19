@@ -105,7 +105,7 @@ final class Pb3dcLibraryHookTest extends TestCase {
       ],
       // A stray value must never be interpolated into a library id — asking
       // Drupal for a library that does not exist is a different, louder bug.
-      'unrecognised value' => [
+      'unrecognized value' => [
         'spinning-drum', 'ring',
         'An unknown geometry must fall back to ring, not build a library id from the raw value.',
       ],

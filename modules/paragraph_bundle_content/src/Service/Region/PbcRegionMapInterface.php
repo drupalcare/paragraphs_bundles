@@ -54,7 +54,7 @@ interface PbcRegionMapInterface {
    *   Theme family from {@see PbcThemeFamilyResolverInterface}.
    *
    * @return string
-   *   Library id without module prefix. Always resolves: an unrecognised
+   *   Library id without module prefix. Always resolves: an unrecognized
    *   family falls back to the neutral layout, so there is no "no library"
    *   case for a caller to handle.
    */

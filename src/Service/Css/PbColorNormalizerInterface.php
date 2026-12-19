@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Drupal\paragraphs_bundles\Service\Css;
 
 /**
- * Normalises paragraph colour field values for dynamic CSS emission.
+ * Normalizes paragraph colour field values for dynamic CSS emission.
  */
 interface PbColorNormalizerInterface {
 
@@ -49,7 +49,7 @@ interface PbColorNormalizerInterface {
    *
    * Colour fields accept exactly two shapes: a 3- or 6-digit hex literal
    * (`#abc`, `#aabbcc`) or a comma-separated `r,g,b` triplet of 0–255
-   * integers. Anything else is rejected outright rather than sanitised —
+   * integers. Anything else is rejected outright rather than sanitized —
    * a malformed colour has no valid rendering, so emitting a scrubbed
    * remnant would produce a broken declaration while implying the value
    * was honoured.
@@ -69,7 +69,7 @@ interface PbColorNormalizerInterface {
   /**
    * Strip characters that could break out of a CSS declaration or rule.
    *
-   * Defence in depth for values that are not colours (lengths, units,
+   * Defense in depth for values that are not colours (lengths, units,
    * `url()`, `minmax()`, font-variation-settings). Removes declaration
    * and rule delimiters, comment delimiters, angle brackets — which would
    * otherwise allow escaping an inline `<style>` element — and newlines.

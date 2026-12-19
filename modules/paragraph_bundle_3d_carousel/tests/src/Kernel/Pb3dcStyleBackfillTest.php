@@ -106,7 +106,7 @@ final class Pb3dcStyleBackfillTest extends KernelTestBase {
     // declares — list_string, one value, the two allowed keys.
     // ⚠ A FLAT key => label MAP, not a list of ['value' => …, 'label' => …].
     // Those are two representations of the same field: the sequence form is
-    // what Drupal WRITES OUT to YAML after normalising, and the flat map is
+    // what Drupal WRITES OUT to YAML after normalizing, and the flat map is
     // what the PHP API ACCEPTS. Copying the shape out of the shipped config
     // file gives the first one, and KernelTestBase's strict config-schema
     // checking rejects it in setUp with "settings.allowed_values.0.label.0

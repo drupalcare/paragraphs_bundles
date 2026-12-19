@@ -106,7 +106,7 @@
     const announcer = viewport.querySelector(
       `:scope > .${PB_CAROUSEL__ANNOUNCER}`,
     );
-    const dataset = itemsContainer.dataset;
+    const { dataset } = itemsContainer;
     const breakpoints = Number.parseInt(dataset.breakpoints, 10) || 0;
 
     const config = {
@@ -504,7 +504,7 @@
     const start = state.pageIndex * itemsVisible;
     const end = start + itemsVisible;
     // The middle item of the visible set is the "current" one, so a theme can
-    // emphasise it. A short last page centres on the items it really shows.
+    // emphasize it. A short last page centres on the items it really shows.
     const shown = Math.max(Math.min(end, state.items.length) - start, 1);
     const current = start + Math.floor((shown - 1) / 2);
 
@@ -838,7 +838,7 @@
     carouselRoot.addEventListener(
       'keydown',
       (event) => {
-        const activeElement = document.activeElement;
+        const { activeElement } = document;
         if (!(activeElement instanceof HTMLElement)) {
           return;
         }

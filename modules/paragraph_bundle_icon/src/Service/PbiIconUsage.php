@@ -95,7 +95,7 @@ final class PbiIconUsage implements PbiIconUsageInterface {
         ? $row->style
         : '';
 
-      // Whitelist rather than trust storage: this value picks a font family,
+      // Allowlist rather than trust storage: this value picks a font family,
       // and an unknown one would build a URL for a family that does not exist.
       if (!in_array($style, self::STYLES, TRUE)) {
         $style = self::DEFAULT_STYLE;

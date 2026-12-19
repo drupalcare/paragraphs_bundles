@@ -203,7 +203,7 @@ final class PbDisplayClassResolverTest extends TestCase {
       // on purpose - documented on the pattern constant.
       'arbitrary variant refused' => ['[&>*]:mt-0', []],
 
-      // A bad token does not take its neighbours with it.
+      // A bad token does not take its neighbors with it.
       'good tokens survive a bad one' => ['ok-one a<b ok-two', ['ok-one', 'ok-two']],
 
       // Housekeeping.

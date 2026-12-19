@@ -112,7 +112,7 @@
     // How much of the slide's own width the CENTRE card occupies. The
     // slide's layout box is whatever the width, height and breakpoint
     // settings made it; this shrinks it by transform alone so there is
-    // room either side for its neighbours. Nothing here overrides CSS.
+    // room either side for its neighbors. Nothing here overrides CSS.
     const CF_CENTRE_SCALE = 0.62;
     const CF_SPACING = 0.72;
     const CF_TILT = 45;
@@ -125,7 +125,7 @@
 
     let currentIndex = 0;
 
-    // RING ONLY. Which way the drum is travelling, reversed at each end.
+    // RING ONLY. Which way the drum is traveling, reversed at each end.
     // The coverflow never reads it: it wraps, and takes its step as an
     // argument so a Prev click cannot leave autoplay running backwards.
     let direction = 1;
@@ -296,7 +296,7 @@
      * was nothing to the left to draw. With the list treated as a loop
      * there is ALWAYS a card for every slot, so the centre card sits at
      * x = 0 on the first slide, the last slide and every slide between,
-     * with neighbours on both sides. No special case, nothing to clamp.
+     * with neighbors on both sides. No special case, nothing to clamp.
      *
      * @param {number} slot - Slots from the centre; negative is left.
      *
@@ -414,7 +414,7 @@
         // every step one card leaves one end and reappears at the other.
         // A normal transition animates that as a card flying across the
         // whole fan — measured 2026-09-25 on a twelve-card coverflow, card
-        // 8 travelled 472px across the others and was still 20% opaque
+        // 8 traveled 472px across the others and was still 20% opaque
         // half way. Instead it fades out, jumps while invisible, and fades
         // in at its new end, on the same clock as the cards around it.
         //
@@ -545,6 +545,10 @@
     const reportSlide = () => {
       if (currentIndex !== reportedIndex) {
         reportedIndex = currentIndex;
+        // rotation is created further down from advanceSlide(), which reaches
+        // this function through updateSlide(): the two refer to each other, and
+        // this code runs only after both exist.
+        // eslint-disable-next-line no-use-before-define
         rotation.slideChanged(currentIndex, cellCount);
       }
     };
@@ -635,7 +639,7 @@
         // first is one step like any other, so the loop is invisible and
         // the count simply starts over. The step is an argument rather
         // than shared state, so a Prev click moves back once and leaves
-        // autoplay travelling forwards.
+        // autoplay traveling forwards.
         currentIndex = (currentIndex + step + cellCount) % cellCount;
         updateSlide();
         return;
@@ -695,6 +699,7 @@
       announceNext = true;
       updateSlide();
       // The next slide gets a full interval after a user move.
+      // eslint-disable-next-line no-use-before-define
       rotation.restart();
     };
 
@@ -739,6 +744,7 @@
         direction = 1;
         buildCarousel();
         updateSlide();
+        // eslint-disable-next-line no-use-before-define
         rotation.restart();
       },
       200,
@@ -805,7 +811,7 @@
       'keydown',
       (event) => {
         // Leave arrow keys to form fields and editable text in a slide.
-        const target = event.target;
+        const { target } = event;
         if (
           target instanceof HTMLElement &&
           (target.isContentEditable ||

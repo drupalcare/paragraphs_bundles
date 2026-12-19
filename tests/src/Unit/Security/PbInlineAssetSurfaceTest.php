@@ -50,7 +50,7 @@ final class PbInlineAssetSurfaceTest extends TestCase {
    * the custom properties — moving them there removes them from this list.
    *
    * A site enforcing CSP needs `style-src-attr 'unsafe-inline'` for these.
-   * A nonce cannot help: nonces authorise <style> ELEMENTS, never attributes.
+   * A nonce cannot help: nonces authorize <style> ELEMENTS, never attributes.
    *
    * SHRINKING, NOT GROWING — the log of what has left this list:
    * - 2026-09-20, `3d_flip_box_bundle`: the scene height moved into the

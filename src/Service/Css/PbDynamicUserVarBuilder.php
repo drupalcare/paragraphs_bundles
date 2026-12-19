@@ -624,7 +624,7 @@ final class PbDynamicUserVarBuilder implements PbDynamicUserVarBuilderInterface 
     // that trailing backslash escapes the closing quote and the value runs on
     // into the rest of the declaration.
     //
-    // Reachability is low — Drupal sanitises uploaded filenames, and this is
+    // Reachability is low — Drupal sanitizes uploaded filenames, and this is
     // fed by an entity reference rather than free text — and the blast radius
     // was already capped, because ::sanitizeCssValue() strips `;`, `{` and `}`
     // afterwards: one rule block could be corrupted, no new one opened. Fixed
@@ -755,10 +755,10 @@ final class PbDynamicUserVarBuilder implements PbDynamicUserVarBuilderInterface 
   }
 
   /**
-   * Neutralises characters that could break out of a CSS declaration.
+   * Neutralizes characters that could break out of a CSS declaration.
    *
    * The values written here derive from typed, widget-validated fields, so
-   * this is defence in depth: even if a value reached storage through a path
+   * this is defense in depth: even if a value reached storage through a path
    * that bypassed field validation (config import, migration, direct API
    * write), it cannot escape its declaration or rule to inject arbitrary CSS.
    * No legitimate value produced by this builder (numbers, units, hex/rgb

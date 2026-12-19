@@ -61,7 +61,7 @@ final class ListIndexQuery {
   ) {}
 
   /**
-   * Normalises raw request values into the criteria this class understands.
+   * Normalizes raw request values into the criteria this class understands.
    *
    * @param array<string, mixed> $raw
    *   Raw query-string values.
@@ -97,7 +97,7 @@ final class ListIndexQuery {
    * Fetches one page.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   Normalised criteria.
+   *   Normalized criteria.
    *
    * @return array{rows: list<array{pid: int, bundle: string, root_type: string, root_id: int, depth: int, langcode: string, label: string, root_title: string}>, next: string|null, prev: string|null}
    *   The rows, and a cursor for each direction that has more rows.
@@ -167,7 +167,7 @@ final class ListIndexQuery {
    * with no duplicate and no gap.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   Normalised criteria.
+   *   Normalized criteria.
    * @param list<int|string>|null $cursor
    *   The decoded cursor, or NULL for the first page.
    * @param bool $backwards
@@ -232,7 +232,7 @@ final class ListIndexQuery {
    * Counts the rows matching the filters; cached until the index changes.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   Normalised criteria; sort and cursor are ignored.
+   *   Normalized criteria; sort and cursor are ignored.
    */
   public function count(array $criteria): int {
     $key = 'paragraphs_bundles:list_count:' . hash('sha256', serialize([
@@ -278,7 +278,7 @@ final class ListIndexQuery {
    * Builds the filtered query without fields, order or limit.
    *
    * @param array{type: string, title: string, title_mode: string, label: string, sort: string, dir: string, after: string, before: string} $criteria
-   *   Normalised criteria.
+   *   Normalized criteria.
    */
   public function baseQuery(array $criteria): SelectInterface {
     $query = $this->database->select(ListIndexerInterface::TABLE, 'i');

@@ -88,7 +88,7 @@
 
 /*
  * TEXT COLOUR IS SET ONCE, ON THE REFERENCED NODE, and everything inside
- * inherits it - so hovering it recolours all of its text together.
+ * inherits it - so hovering it recolors all of its text together.
  *
  * The referenced node renders through the THEME's templates, and themes
  * colour elements inside it directly (Solo paints p, h1-h3 and li; APEX

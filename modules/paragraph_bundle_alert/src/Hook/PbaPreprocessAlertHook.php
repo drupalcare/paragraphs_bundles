@@ -46,7 +46,7 @@ final class PbaPreprocessAlertHook {
     if ($paragraph->hasField('pb_display_alert_state')
       && !$paragraph->get('pb_display_alert_state')->isEmpty()) {
       $state = $paragraph->get('pb_display_alert_state')->value;
-      // Whitelist rather than trust storage: the widget's validation does not
+      // Allowlist rather than trust storage: the widget's validation does not
       // run for config import, migration or JSON:API writes, and this value
       // reaches a CSS class name and picks an icon.
       if (is_string($state) && in_array($state, self::STATES, TRUE)) {

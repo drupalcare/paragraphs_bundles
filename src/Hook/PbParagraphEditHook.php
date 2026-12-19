@@ -63,7 +63,7 @@ final class PbParagraphEditHook {
   /**
    * Submit handler that returns the editor to the paragraph list.
    *
-   * Static because form submit callbacks are serialised with the form and a
+   * Static because form submit callbacks are serialized with the form and a
    * service-holding object must not be. The messenger therefore comes from the
    * container here.
    *
