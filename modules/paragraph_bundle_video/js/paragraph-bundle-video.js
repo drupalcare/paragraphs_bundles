@@ -185,7 +185,7 @@
     };
 
     const syncPauseButton = () => {
-      const paused = film.paused;
+      const { paused } = film;
       pause.classList.toggle('is-paused', paused);
       pauseText.textContent = paused
         ? pause.dataset.labelPlay

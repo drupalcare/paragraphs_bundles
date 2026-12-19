@@ -24,7 +24,7 @@
    *   Whether to clear values on hidden fields.
    */
   function toggleFields(context, viewModeSelect, clearHidden) {
-    const value = viewModeSelect.value;
+    const { value } = viewModeSelect;
 
     Object.values(FIELD_SELECTORS).forEach((selector) => {
       const fieldContainer = context.querySelector(selector);

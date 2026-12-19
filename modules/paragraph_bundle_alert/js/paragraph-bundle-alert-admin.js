@@ -338,11 +338,9 @@
       once('paragraph-bundle-alert-admin', DISMISSAL_SELECT, context).forEach(
         initDismissalToggle,
       );
-      once(
-        'paragraph-bundle-alert-admin-state',
-        STATE_SELECT,
-        context,
-      ).forEach(initStateSeeding);
+      once('paragraph-bundle-alert-admin-state', STATE_SELECT, context).forEach(
+        initStateSeeding,
+      );
       once(
         'paragraph-bundle-alert-admin-clear',
         DATE_RANGE_WRAPPER_SELECTOR,

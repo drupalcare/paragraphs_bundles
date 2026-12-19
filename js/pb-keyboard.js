@@ -76,11 +76,15 @@
           return count - 1;
 
         case 'ArrowRight':
-          step = horizontal ? (rtl ? -1 : 1) : 0;
+          if (horizontal) {
+            step = rtl ? -1 : 1;
+          }
           break;
 
         case 'ArrowLeft':
-          step = horizontal ? (rtl ? 1 : -1) : 0;
+          if (horizontal) {
+            step = rtl ? 1 : -1;
+          }
           break;
 
         case 'ArrowDown':

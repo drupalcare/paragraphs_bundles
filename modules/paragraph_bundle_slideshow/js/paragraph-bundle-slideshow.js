@@ -80,7 +80,7 @@
     const dotLeft = dotRect.left - containerRect.left + container.scrollLeft;
     const dotRight = dotLeft + dotRect.width;
     const containerWidth = container.clientWidth;
-    const scrollLeft = container.scrollLeft;
+    const { scrollLeft } = container;
 
     if (dotLeft < scrollLeft) {
       container.scrollTo({

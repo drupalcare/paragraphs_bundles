@@ -36,7 +36,7 @@
     selector: PARAGRAPHS_BUNDLES_PB_IMAGE_BACKGROUND,
     setup(paragraph, signal) {
       const breakpoint = parseInt(paragraph.dataset.breakpoint || '0', 10);
-      const imageBig = paragraph.dataset.imageBig;
+      const { imageBig } = paragraph.dataset;
       const imageSmall = paragraph.dataset.imageSmall || imageBig;
 
       signal.addEventListener(

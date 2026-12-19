@@ -27,7 +27,7 @@
    *   The input to update.
    */
   function synchronizeInputs(changedInput, inputToSync) {
-    const value = changedInput.value;
+    const { value } = changedInput;
     inputToSync.value = value;
     changedInput.setAttribute(DATA_PARA_CUSTOM_OPACITY, value);
     inputToSync.setAttribute(DATA_PARA_CUSTOM_OPACITY, value);

@@ -1,0 +1,6 @@
+# Prettier skips these. drupal.org CI writes *.yml here when a project has no .prettierignore,
+# so a project file must keep it: Drupal config YAML is not Prettier formatted.
+*.yml
+# Minified test fixtures are kept byte for byte.
+*.min.css
+*.min.js

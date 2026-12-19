@@ -15,8 +15,6 @@
  */
 
 ((Drupal, once) => {
-  'use strict';
-
   // `pb-slideshow-186`, and not `pb-slideshow__stage-186`: only the outer
   // element of a section, never the parts inside it.
   const SECTION_ID = /^pb-[a-z0-9-]+-(\d+)$/;
@@ -109,7 +107,10 @@
     } catch (e) {
       return '';
     }
-    if (url.origin !== window.location.origin || !REVERT_PATH.test(url.pathname)) {
+    if (
+      url.origin !== window.location.origin ||
+      !REVERT_PATH.test(url.pathname)
+    ) {
       return '';
     }
     return url.pathname + url.search + url.hash;
@@ -129,7 +130,11 @@
    */
   Drupal.behaviors.pbAiCount = {
     attach(context) {
-      const selects = once('pb-ai-count', '.pb-ai-bar select[name="section"]', context);
+      const selects = once(
+        'pb-ai-count',
+        '.pb-ai-bar select[name="section"]',
+        context,
+      );
 
       if (!selects.length) {
         return;
@@ -181,7 +186,10 @@
           Array.from(select.options).forEach((option) => {
             // The empty option always stays: it is how a person clears the
             // choice, and it names no bundle.
-            const off = Boolean(option.value) && usable !== null && !usable.includes(option.value);
+            const off =
+              Boolean(option.value) &&
+              usable !== null &&
+              !usable.includes(option.value);
             option.hidden = off;
             option.disabled = off;
           });
@@ -192,7 +200,9 @@
           // dont show it". Hiding the options is not enough to do that, because
           // an optgroup is drawn from its own label, not from its children.
           Array.from(select.querySelectorAll('optgroup')).forEach((group) => {
-            const usableLeft = Array.from(group.children).some((option) => !option.hidden);
+            const usableLeft = Array.from(group.children).some(
+              (option) => !option.hidden,
+            );
             group.hidden = !usableLeft;
             group.disabled = !usableLeft;
           });
@@ -258,7 +268,11 @@
    */
   Drupal.behaviors.pbAiHighlight = {
     attach(context) {
-      const selects = once('pb-ai-highlight', '.pb-ai-bar select[name="existing"]', context);
+      const selects = once(
+        'pb-ai-highlight',
+        '.pb-ai-bar select[name="existing"]',
+        context,
+      );
 
       if (!selects.length) {
         return;
@@ -310,8 +324,7 @@
       // fired last and its id replaced the parent's. The note now shows exactly
       // the ids the "Or edit a section" list offers: the page's own sections.
       const sections = once('pb-ai-section', SECTIONS, context).filter(
-        (el) =>
-          SECTION_ID.test(el.id) && !el.parentElement?.closest(SECTIONS),
+        (el) => SECTION_ID.test(el.id) && !el.parentElement?.closest(SECTIONS),
       );
 
       if (!sections.length) {
@@ -466,7 +479,11 @@
    */
   Drupal.behaviors.pbAiBrief = {
     attach(context) {
-      const selects = once('pb-ai-brief', '.pb-ai-bar select[name="section"]', context);
+      const selects = once(
+        'pb-ai-brief',
+        '.pb-ai-bar select[name="section"]',
+        context,
+      );
 
       if (!selects.length) {
         return;
@@ -478,9 +495,10 @@
       // sees everything.
       const KEY = 'pbAiBriefOff';
       const PROMPT_KEY = 'pbAiPromptsOff';
-      const CLOSE = '<svg viewBox="0 -960 960 960" aria-hidden="true">'
-        + '<path d="M256-200l-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 '
-        + '224 224-56 56-224-224-224 224Z"/></svg>';
+      const CLOSE =
+        '<svg viewBox="0 -960 960 960" aria-hidden="true">' +
+        '<path d="M256-200l-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 ' +
+        '224 224-56 56-224-224-224 224Z"/></svg>';
 
       let panel = document.querySelector('.pb-ai-brief');
 
@@ -490,16 +508,17 @@
         // THREE ROWS, AND THE CLOSE BUTTON SITS IN THE FIRST ONE. There is no
         // separate head bar: the name used to live there and is now part of
         // row one, so a head would have shown it twice.
-        panel.innerHTML = '<div class="pb-ai-brief__card">'
-          + '<div class="pb-ai-brief__body">'
-          + '<div class="pb-ai-brief__meta">'
-          + '<p class="pb-ai-brief__about"></p>'
-          + '<button type="button" class="pb-ai-brief__close">' + CLOSE + '</button>'
-          + '</div>'
-          + '<p class="pb-ai-brief__heading"></p>'
-          + '<ul class="pb-ai-brief__list"></ul>'
-          + '<div class="pb-ai-brief__prompts"></div>'
-          + '</div></div>';
+        panel.innerHTML =
+          `<div class="pb-ai-brief__card">` +
+          `<div class="pb-ai-brief__body">` +
+          `<div class="pb-ai-brief__meta">` +
+          `<p class="pb-ai-brief__about"></p>` +
+          `<button type="button" class="pb-ai-brief__close">${CLOSE}</button>` +
+          `</div>` +
+          `<p class="pb-ai-brief__heading"></p>` +
+          `<ul class="pb-ai-brief__list"></ul>` +
+          `<div class="pb-ai-brief__prompts"></div>` +
+          `</div></div>`;
         document.body.appendChild(panel);
       }
 
@@ -522,7 +541,9 @@
         // declared first — Prompts — and would silently drive the panel from
         // the wrong control.
         const boxes = {
-          practices: bar.querySelector('input[type="checkbox"][name="best_practices"]'),
+          practices: bar.querySelector(
+            'input[type="checkbox"][name="best_practices"]',
+          ),
           prompts: bar.querySelector('input[type="checkbox"][name="prompts"]'),
         };
 
@@ -598,7 +619,7 @@
             facts.push([Drupal.t('About:'), brief.good_for]);
           }
 
-          facts.forEach((fact, index) => {
+          facts.forEach(([label, text], index) => {
             if (index > 0) {
               const separator = document.createElement('span');
               separator.className = 'pb-ai-brief__sep';
@@ -611,9 +632,9 @@
 
             const key = document.createElement('span');
             key.className = 'pb-ai-brief__key';
-            key.textContent = fact[0];
+            key.textContent = label;
             about.appendChild(key);
-            about.appendChild(document.createTextNode(' ' + fact[1] + ' '));
+            about.appendChild(document.createTextNode(` ${text} `));
           });
 
           // ROWS TWO AND THREE. The first line of the practices is the
@@ -654,8 +675,9 @@
           // it. Passing it through Drupal.t() would freeze it in English.
           prompts.textContent = '';
 
-          const examples = (wants('prompts') ? (brief.prompts || []) : [])
-            .filter((example) => example && example.text);
+          const examples = (wants('prompts') ? brief.prompts || [] : []).filter(
+            (example) => example && example.text,
+          );
 
           // ONE PROMPT AT A TIME, NOT ALL OF THEM.
           //
@@ -686,7 +708,10 @@
             holder.textContent = '';
 
             switches.forEach((button, position) => {
-              button.setAttribute('aria-pressed', position === index ? 'true' : 'false');
+              button.setAttribute(
+                'aria-pressed',
+                position === index ? 'true' : 'false',
+              );
             });
 
             const block = document.createElement('div');
@@ -700,7 +725,9 @@
               label.className = 'pb-ai-brief__prompt-name';
               // The variant's own word — "images", "hero" — announced as what
               // this example is FOR, not as a bare label.
-              label.textContent = Drupal.t('Example — @variant', { '@variant': example.name });
+              label.textContent = Drupal.t('Example — @variant', {
+                '@variant': example.name,
+              });
               block.appendChild(label);
             }
 
@@ -753,7 +780,9 @@
               // schema, like the practices; passing one through Drupal.t()
               // would freeze it in English. Only the numbered fallback, which
               // this file invents, is interface text.
-              choice.textContent = example.name || Drupal.t('Example @number', { '@number': index + 1 });
+              choice.textContent =
+                example.name ||
+                Drupal.t('Example @number', { '@number': index + 1 });
               choice.setAttribute('aria-pressed', 'false');
               choice.addEventListener('click', () => draw(index));
               switches.push(choice);
@@ -886,7 +915,10 @@
         // web behaves. Focus moves to the toggle, or it would be left inside
         // a form that is no longer reachable.
         document.addEventListener('keydown', (event) => {
-          if (event.key === 'Escape' && !panel.classList.contains('pb-ai--hidden')) {
+          if (
+            event.key === 'Escape' &&
+            !panel.classList.contains('pb-ai--hidden')
+          ) {
             apply(true);
             button.focus();
           }
