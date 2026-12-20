@@ -81,6 +81,7 @@
       ).forEach(function bindDeleteConfirm(button) {
         button.addEventListener('click', function confirmDelete(event) {
           if (
+            // eslint-disable-next-line no-alert
             !window.confirm(
               Drupal.t(
                 'Are you sure you want to delete the selected paragraphs?',

@@ -185,6 +185,7 @@
         if (invalidContainers.length > 0) {
           event.preventDefault();
           event.stopPropagation();
+          // eslint-disable-next-line no-alert
           alert(Drupal.t('End date must be after start date.'));
           return;
         }
