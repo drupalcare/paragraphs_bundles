@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * The function originally called installOptionalConfig($source, ['config' =>
  * $name]) once per file. That second argument is a FILTER meaning "install
  * optional config that DEPENDS ON this thing", not "install this thing".
- * Nothing depends on those six files, so the call created exactly ZERO config
+ * Nothing depends on those eight files, so the call created exactly ZERO config
  * and returned normally — and the update hook then told the site operator it
  * had succeeded. A backfill that creates nothing and reports success is the
  * precise failure this module exists to prevent.
@@ -43,7 +43,7 @@ use PHPUnit\Framework\TestCase;
  * choice was a container or no coverage. Flagged rather than slipped in.
  *
  * The FileStorage inside the function reads this module's REAL config/optional
- * directory, so the six names under test are the six that actually ship. A
+ * directory, so the eight names under test are the eight that actually ship. A
  * file added or renamed there changes what this test sees, deliberately.
  *
  * @group paragraphs_bundles_apex
@@ -159,9 +159,9 @@ final class PbApexEnsureDisplaysTest extends TestCase {
     $created = \paragraphs_bundles_apex_ensure_displays();
 
     self::assertCount(
-      6,
+      8,
       $created,
-      'The six shipped config entities were not all created and reported.',
+      'The eight shipped config entities were not all created and reported.',
     );
   }
 

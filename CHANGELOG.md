@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Paragraphs Bundles APEX
+
+- New media view mode PB Media APEX Screenshot (`pb_apex_shot`) and its display, drawn by APEX's Screenshot mode (`apex_shot`). It scales a picture to the width of its box and keeps its natural height, so screenshots are never cropped. Nothing existing changes: the Wide, Narrow and Card modes, and the Pattern mapping, stay as they were; a Pattern uses the new mode only when it names it. Existing sites get the view mode and display through `drush updatedb`, after APEX is updated to the release that ships `apex_shot`.
+
 ## [2.2.1] — 2026-12-04
 
 ### Bundles

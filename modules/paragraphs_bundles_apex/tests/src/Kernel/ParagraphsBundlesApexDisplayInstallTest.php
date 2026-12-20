@@ -16,8 +16,8 @@ use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
  * The shipped view modes install, bind to APEX, and backfill exactly once.
  *
  * WHY THIS CLASS EXISTS AND WHAT IT IS ACTUALLY PINNING.
- * This module's entire product is six config entities: three media view modes
- * and three entity view displays that wire pb_image_field to the
+ * This module's entire product is eight config entities: four media view modes
+ * and four entity view displays that wire pb_image_field to the
  * apex_responsive_image formatter. It ships no PHP that renders anything. So
  * the only thing that can break is the config arriving, arriving complete, or
  * arriving twice -- and all three are silent.
@@ -118,6 +118,7 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
     'pb_apex_wide' => 'apex_hero',
     'pb_apex_narrow' => 'apex_content',
     'pb_apex_card' => 'apex_card',
+    'pb_apex_shot' => 'apex_shot',
   ];
 
   /**
@@ -178,11 +179,11 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
   }
 
   /**
-   * A first run creates all six config entities, wired to the right modes.
+   * A first run creates all eight config entities, wired to the right modes.
    *
    * The count is asserted before the contents: a partial install is the
-   * outcome a dependency mistake actually produces, and "three of six arrived"
-   * would otherwise pass every per-item assertion that happened to run.
+   * outcome a dependency mistake actually produces, and "three of eight
+   * arrived" would otherwise pass every per-item assertion that happened to run.
    */
   public function testFirstRunInstallsEveryShippedDisplay(): void {
     // CONTROL. If these already existed the test below could pass without
@@ -197,9 +198,9 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
     $created = \paragraphs_bundles_apex_ensure_displays();
 
     $this->assertCount(
-      6,
+      8,
       $created,
-      'ensure_displays() did not create all three view modes and all three displays. A backfill that creates nothing and reports success is the defect this module exists to prevent.',
+      'ensure_displays() did not create all four view modes and all four displays. A backfill that creates nothing and reports success is the defect this module exists to prevent.',
     );
 
     foreach (self::MODE_MAP as $viewMode => $apexMode) {

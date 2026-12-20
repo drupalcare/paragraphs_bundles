@@ -20,7 +20,7 @@ final class PbApexPictureViewModeKeeper implements PbPictureViewModeKeeperInterf
   /**
    * The media view modes this module ships.
    */
-  public const array VIEW_MODES = ['pb_apex_wide', 'pb_apex_narrow', 'pb_apex_card'];
+  public const array VIEW_MODES = ['pb_apex_wide', 'pb_apex_narrow', 'pb_apex_card', 'pb_apex_shot'];
 
   /**
    * {@inheritdoc}

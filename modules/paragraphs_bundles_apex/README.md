@@ -5,13 +5,14 @@ An optional bridge between Paragraphs Bundles and
 rendered by APEX's responsive image formatter, which sizes pictures from the
 **width of the box they land in** rather than from viewport breakpoints.
 
-Enabling this module adds three view modes to a select list and draws Pattern
+Enabling this module adds four view modes to a select list and draws Pattern
 pictures through them (see "Patterns draw through APEX" below). Paragraph
 displays you set yourself are not changed.
 
 ## What it installs
 
-- Media view modes `pb_apex_wide`, `pb_apex_narrow`, and `pb_apex_card` on the
+- Media view modes `pb_apex_wide`, `pb_apex_narrow`, `pb_apex_card` and
+  `pb_apex_shot` on the
   `pb_media_image` media type owned by `paragraph_bundle_image`.
 - One entity view display per mode, each setting `pb_image_field` to the
   `apex_responsive_image` formatter:
@@ -21,6 +22,7 @@ displays you set yourself are not changed.
   | PB Media APEX Wide | `apex_hero` | 16:9 |
   | PB Media APEX Narrow | `apex_content` | 4:3 |
   | PB Media APEX Card | `apex_card` | 3:2 |
+  | PB Media APEX Screenshot (natural height) | `apex_shot` | none: scaled to width, never cropped |
 
 This module ships no image styles of its own. APEX owns those.
 
@@ -34,7 +36,7 @@ Declared in `paragraphs_bundles_apex.info.yml`:
   `pb_media_image` media type these displays extend)
 - Core `media`
 
-**Not core `responsive_image`, deliberately.** APEX's three
+**Not core `responsive_image`, deliberately.** APEX's four
 modes map plain `image_style` entities, five derivatives and a fallback each:
 and reference a `responsive_image_style` entity zero times. Computing `sizes`
 from the slot width is the whole point of its approach, so it never uses core's
@@ -77,10 +79,11 @@ its section, and PB's picture binder re-draws them in that mode. This module
 tells the binder which APEX mode draws the same shape:
 `pb_media_responsive_narrow` → `pb_apex_narrow`, `pb_media_responsive_wide` →
 `pb_apex_wide`, `pb_media_card` and `pb_image_grid` → `pb_apex_card`. Original
-size and parallax pictures keep their PB mode: every APEX mode crops, and a
-parallax picture is a CSS background. A media type without the APEX display is
+size and parallax pictures keep their PB mode: the mapped APEX modes crop, and a
+parallax picture is a CSS background. The Screenshot mode is never chosen by
+the binder: a Pattern asks for it by name (APEX's `pbp.image.shot`). A media type without the APEX display is
 drawn in the Pattern's PB mode. When a field's display is already set to one of
-this module's three APEX modes, the binder keeps it. Uninstalling this module
+this module's four APEX modes, the binder keeps it. Uninstalling this module
 returns Pattern pictures to their PB modes; no content changes either way.
 
 ## Why bother
@@ -128,14 +131,14 @@ will upscale anything narrower.
 first. This module cannot be installed "before APEX", and `config/optional`
 always has what it needs at import time.
 
-If the three view modes are missing anyway (a partial import, or someone deleted
+If the four view modes are missing anyway (a partial import, or someone deleted
 them), reinstalling the module recreates them:
 
 ```bash
 drush pm:uninstall paragraphs_bundles_apex -y && drush en paragraphs_bundles_apex -y
 ```
 
-⚠ That discards any customization you made to those three displays. The backfill
+⚠ That discards any customization you made to those four displays. The backfill
 `hook_install()` runs is idempotent and never overwrites an existing display, so
 it is safe on its own; it is the uninstall that removes them.
 
@@ -149,8 +152,8 @@ update 10001.
 
 ## If an APEX mode is deleted
 
-The three shipped displays each name an APEX responsive mode: `apex_hero`,
-`apex_content`, `apex_card`. Those are **config entities**, and APEX ships a
+The four shipped displays each name an APEX responsive mode: `apex_hero`,
+`apex_content`, `apex_card`, `apex_shot`. Those are **config entities**, and APEX ships a
 delete form for them, so an administrator can remove one.
 
 `ApexResponsiveImageFormatter::viewElements()` returns an **empty render array**
@@ -167,7 +170,7 @@ Restore the mode, or point the display at one that exists.
 
 1. Enable the module; confirm sections without a Pattern do not change.
 2. Confirm `/admin/structure/media/manage/pb_media_image/display` lists the
-   three APEX view modes.
+   four APEX view modes.
 3. Switch `hero_bundle`'s `pb_content_image` to **PB Media APEX Wide**.
 4. View the page: the `<picture>` with six `<source media=…>` elements is
    replaced by one `<img>` with a width-descriptor `srcset` and
