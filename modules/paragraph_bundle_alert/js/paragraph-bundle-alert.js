@@ -44,6 +44,7 @@
 
   /**
    * @return {string}
+   *   Today's UTC date as YYYY-MM-DD, used in the dismissal storage key.
    */
   const getTodayKey = () => {
     const d = new Date();
@@ -55,6 +56,8 @@
    *   The alert container whose dismissal is checked.
    *
    * @return {boolean}
+   *   TRUE when the alert was dismissed and its persistence setting keeps it
+   *   closed, FALSE otherwise.
    */
   const isClosedByPersist = (alertBox) => {
     const id = alertBox.id || '';

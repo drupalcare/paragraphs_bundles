@@ -52,6 +52,8 @@
    *   The parallax section root to check.
    *
    * @return {boolean}
+   *   FALSE when reduced motion is requested or the window is not wider than
+   *   the section's breakpoint, TRUE otherwise.
    */
   const shouldRunParallax = (element) => {
     if (motion.reducedMotion()) {
@@ -76,6 +78,7 @@
    *   The parallax section root to measure.
    *
    * @return {boolean}
+   *   TRUE when any part of the element is inside the window's height.
    */
   const isInViewport = (element) => {
     const rect = element.getBoundingClientRect();

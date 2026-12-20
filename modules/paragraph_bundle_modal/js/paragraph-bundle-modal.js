@@ -57,6 +57,8 @@
    *   The dialog element whose accessible name is read.
    *
    * @return {string}
+   *   The text of the aria-labelledby element, else the aria-label, else
+   *   "Dialog".
    */
   const getDialogAccessibleName = (dialog) => {
     const labelledBy = dialog.getAttribute('aria-labelledby');

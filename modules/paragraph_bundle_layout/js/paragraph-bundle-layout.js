@@ -74,6 +74,7 @@
    *   A setting value that may contain underscores.
    *
    * @return {string}
+   *   The token with every underscore replaced by a hyphen.
    */
   const toBemToken = (token) => token.replace(/_/g, '-');
 
@@ -82,6 +83,7 @@
    *   The layout column element.
    *
    * @return {boolean}
+   *   TRUE when the column carries the data-collapsed attribute.
    */
   const isCollapsed = (col) => col.hasAttribute('data-collapsed');
 
@@ -162,6 +164,8 @@
    *   The columns grid element whose ratio class is read.
    *
    * @return {number[]}
+   *   The column ratios from the grid's ratio class, or 1 for each owned
+   *   column when no ratio class is present.
    */
   const parseRatios = (grid) => {
     const pattern =
@@ -186,6 +190,7 @@
    *   The columns grid element.
    *
    * @return {HTMLElement|null}
+   *   The toolbar directly before the grid, or NULL when there is none.
    */
   const getToolbar = (grid) => {
     const prev = grid.previousElementSibling;
@@ -264,6 +269,7 @@
    *   The column name: left, middle or right.
    *
    * @return {HTMLElement|null}
+   *   The toggle button for that column, or NULL when it is not found.
    */
   const getToggleButton = (toolbar, colName) => {
     const button = toolbar.querySelector(`[data-col-toggle="${colName}"]`);

@@ -283,7 +283,7 @@
       if (getSpan(state.items[0], state.items[i], false) > containerSize) {
         break;
       }
-      count++;
+      count += 1;
       if (count >= max) {
         break;
       }
