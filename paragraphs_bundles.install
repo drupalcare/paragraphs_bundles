@@ -167,8 +167,7 @@ function paragraphs_bundles_uninstall(): void {
  * stored here (node_field_data owns them); `label` is a derived copy of
  * Paragraph::label(), kept so the page can search and sort it.
  *
- * @return array<string, array<string, mixed>>
- *   The table definitions.
+ * @phpstan-return array<string, array<string, mixed>>
  */
 function paragraphs_bundles_schema(): array {
   $schema['paragraphs_bundles_list_index'] = [

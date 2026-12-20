@@ -66,6 +66,7 @@ final class PbApexRequirementsTest extends TestCase {
        * {@inheritdoc}
        */
       public function translate($string, array $args = [], array $options = []) {
+        // phpcs:ignore Drupal.Semantics.FunctionT.NotLiteralString -- a translation stub receives the caller's string.
         return new TranslatableMarkup($string, $args, $options, $this);
       }
 
