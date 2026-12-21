@@ -158,9 +158,9 @@ delete form for them, so an administrator can remove one.
 
 `ApexResponsiveImageFormatter::viewElements()` returns an **empty render array**
 when the mode it is given does not load, so the image simply disappears: no
-error, no log entry, nothing in the markup. Drupal's config dependency system
-does not catch it either. The formatter does not declare the mode entity it
-depends on, so nothing links the display to the mode.
+error, no log entry, nothing in the markup. Each shipped display declares its
+mode as a config dependency, so a display is not installed while its mode is
+missing; a mode deleted later is still not caught by the formatter itself.
 
 This module therefore reports it on the status report at
 `/admin/reports/status`, naming each display and the mode it cannot find.

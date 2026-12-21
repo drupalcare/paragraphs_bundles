@@ -287,6 +287,25 @@ final class ParagraphsBundlesApexDisplayInstallTest extends KernelTestBase {
   }
 
   /**
+   * A display whose APEX mode is missing is not installed.
+   *
+   * Without the declared dependency the display would install, and the
+   * formatter would render nothing for it without an error.
+   */
+  public function testDisplayWaitsForItsApexMode(): void {
+    $storage = \Drupal::entityTypeManager()->getStorage('apex_responsive_image_mode');
+    $mode = $storage->load('apex_shot');
+    // CONTROL: the mode must exist first, or deleting it proves nothing.
+    $this->assertNotNull($mode, 'The apex_shot mode is not installed, so this test cannot remove it.');
+    $mode->delete();
+
+    $created = \paragraphs_bundles_apex_ensure_displays();
+
+    $this->assertNotContains('core.entity_view_display.media.' . self::BUNDLE . '.pb_apex_shot', $created, 'The Screenshot display installed without its APEX mode.');
+    $this->assertContains('core.entity_view_display.media.' . self::BUNDLE . '.pb_apex_narrow', $created, 'A display whose mode exists was skipped too.');
+  }
+
+  /**
    * Creates one field on the media bundle under its exact shipped name.
    */
   private function createField(string $name, string $type): void {

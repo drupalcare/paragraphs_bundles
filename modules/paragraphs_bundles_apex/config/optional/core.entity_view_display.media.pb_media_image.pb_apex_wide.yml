@@ -2,6 +2,7 @@ langcode: en
 status: true
 dependencies:
   config:
+    - apex_responsive_image.responsive_image_mode.apex_hero
     - core.entity_view_mode.media.pb_apex_wide
     - field.field.media.pb_media_image.pb_image_caption
     - field.field.media.pb_media_image.pb_image_field

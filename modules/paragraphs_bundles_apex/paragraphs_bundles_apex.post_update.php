@@ -14,9 +14,10 @@ function paragraphs_bundles_apex_post_update_screenshot_view_mode(): string {
   // The backfill lives in the .install file.
   \Drupal::moduleHandler()->loadInclude('paragraphs_bundles_apex', 'install');
   // The idempotent backfill creates only what is missing, so a site that
-  // changed one of the other view modes keeps its choice. The display names
-  // APEX's apex_shot mode, which APEX adds in its own update; both run in the
-  // same updatedb, and nothing renders between them.
+  // changed one of the other view modes keeps its choice. The display declares
+  // APEX's apex_shot mode as a dependency, so it is skipped until that mode
+  // exists; APEX ships it in config/optional and a site imports it with its
+  // configuration sync.
   $created = paragraphs_bundles_apex_ensure_displays();
   return $created === []
     ? (string) t('Nothing was missing.')
