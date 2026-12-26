@@ -52,7 +52,7 @@ final class PbSvgHook {
       $cache['tags'] = $tags;
       $variables['#cache'] = $cache;
       if ($value !== '') {
-        $variables['pb_svg'] = $this->svgLibrary->build($value, self::variant($name));
+        $variables['pb_svg'] = $this->svgLibrary->build($value, self::variant($name), (string) $paragraph->uuid());
       }
       return;
     }

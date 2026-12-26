@@ -208,6 +208,14 @@ body .page-wrapper li {
   width: 100%;
 }
 
+/* The title and modal button fields are spans inside their heading or button
+ * (field--pb-content-title.html.twig); shown as a block they lay out as the div
+ * they replace. */
+.paragraphs-bundles .field--name-pb-content-title,
+.paragraphs-bundles .field--name-pb-content-modal-button {
+  display: block;
+}
+
 /* Alignment: use start/end so "left/right" follow inline direction
  * (LTR vs RTL). */
 .paragraphs-bundles .pb-content__title--align-left > .field--name-pb-content-title {

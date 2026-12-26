@@ -189,11 +189,15 @@ final class PbSvgLibrary {
    *   The stored field value.
    * @param string $variant
    *   One of: 'icon' (1em, text color), 'art' (fills its box), 'background'.
+   * @param string $scope
+   *   Optional stable key of the place the SVG is shown, such as the
+   *   paragraph UUID. When given, the SVG's internal ids get a suffix made
+   *   from it, so one file shown twice on a page keeps its ids unique.
    *
    * @return array<string, mixed>
    *   A render array.
    */
-  public function build(string $value, string $variant): array {
+  public function build(string $value, string $variant, string $scope = ''): array {
     $file = $this->resolve($value);
     $cache = ['#cache' => ['tags' => ['config:system.theme']]];
     if ($file === NULL) {
@@ -202,6 +206,9 @@ final class PbSvgLibrary {
     $svg = $this->cleaned($file);
     if ($svg === NULL) {
       return $cache;
+    }
+    if ($scope !== '') {
+      $svg = self::scopeIds($svg, substr(hash('sha256', $scope), 0, 8));
     }
     $attributes = ['class' => ['pb-svg', 'pb-svg--' . $variant]];
     $title = $variant === 'art' ? $this->title($svg) : '';
@@ -237,6 +244,34 @@ final class PbSvgLibrary {
     $svg = $raw === FALSE ? NULL : $this->cleaner->clean($raw);
     $this->cache->set($cid, $svg ?? '', CacheBackendInterface::CACHE_PERMANENT, ['config:system.theme']);
     return $svg;
+  }
+
+  /**
+   * Adds a suffix to every id in the SVG and to the references to it.
+   *
+   * Gradients, clip paths, masks and <use> point at ids. Two copies of one
+   * file on a page would share them, which is invalid HTML and lets the
+   * second copy draw with the first copy's definitions.
+   *
+   * @param string $svg
+   *   Cleaned SVG markup.
+   * @param string $suffix
+   *   Characters safe in an id.
+   *
+   * @return string
+   *   The markup with its ids and references renamed.
+   */
+  private static function scopeIds(string $svg, string $suffix): string {
+    if (!preg_match_all('/(?<![\w-])id="([^"]+)"/', $svg, $matches)) {
+      return $svg;
+    }
+    $ids = array_flip($matches[1]);
+    $result = preg_replace_callback(
+      '/((?<![\w-])id="|url\(\s*[\'"]?#|href="#)([^"\'()\s]+)/',
+      static fn(array $m): string => isset($ids[$m[2]]) ? $m[1] . $m[2] . '-' . $suffix : $m[0],
+      $svg,
+    );
+    return $result ?? $svg;
   }
 
   /**

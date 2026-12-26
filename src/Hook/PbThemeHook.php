@@ -31,6 +31,15 @@ final class PbThemeHook {
       'field__entity_reference_revisions' => [
         'base hook' => 'field',
       ],
+      // Printed inside a heading or a button, which hold phrasing content
+      // only: span, not div. Both share one template.
+      'field__pb_content_title' => [
+        'base hook' => 'field',
+      ],
+      'field__pb_content_modal_button' => [
+        'base hook' => 'field',
+        'template' => 'field--pb-content-title',
+      ],
     ];
   }
 

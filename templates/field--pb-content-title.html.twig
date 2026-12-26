@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Theme override for the pb_content_title and pb_content_modal_button fields.
+ *
+ * pb-content-title.html.twig prints the title inside h1 to h6, and the modal
+ * prints its button text inside a button. Both may only hold phrasing content,
+ * so a theme's div wrapper made the page invalid HTML. The field keeps its usual classes on a span instead, and
+ * paragraphs-bundles-custom.css shows that span as a block, so the layout
+ * stays the same.
+ *
+ * Available variables:
+ * - attributes: HTML attributes for the containing element.
+ * - label_hidden: Whether to show the field label or not.
+ * - label: The label for the field.
+ * - items: List of all the field items. Each item contains:
+ *   - attributes: List of HTML attributes for each item.
+ *   - content: The field item's content.
+ * - field_name: The name of the field.
+ * - field_type: The type of the field.
+ * - label_display: The display settings for the label.
+ *
+ * @see template_preprocess_field()
+ */
+#}
+{%
+  set classes = [
+    'field',
+    'field--name-' ~ field_name|clean_class,
+    'field--type-' ~ field_type|clean_class,
+    'field--label-' ~ label_display,
+    'field__item',
+  ]
+%}
+{% for item in items %}
+  <span{{ attributes.addClass(classes) }}>{{ item.content }}</span>
+{% endfor %}

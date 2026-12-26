@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Bundles
+
+- Section titles and modal buttons are valid HTML. The title field is printed inside the section heading (h1 to h6) and the modal's button text inside its button, and themes wrapped them in a div, which neither may contain. Paragraphs Bundles now prints both fields as a span with the same field classes (`field--pb-content-title.html.twig`), shown as a block, so the layout is unchanged. Clear caches after updating.
+- An SVG chosen in a section's SVG field gets ids of its own in each section. A theme SVG shown twice on one page (for example in the hero and again in a section) repeated its clip-path and gradient ids, which is invalid HTML and can make the second copy draw with the first copy's shapes. The ids and the references to them now end in a short key made from the paragraph.
+
 ### Paragraphs Bundles APEX
 
 - New media view mode PB Media APEX Screenshot (`pb_apex_shot`) and its display, drawn by APEX's Screenshot mode (`apex_shot`). It scales a picture to the width of its box and keeps its natural height, so screenshots are never cropped. Nothing existing changes: the Wide, Narrow and Card modes, and the Pattern mapping, stay as they were; a Pattern uses the new mode only when it names it. Existing sites get the view mode and display through `drush updatedb` once APEX's `apex_shot` mode is on the site; until then the display is skipped, because it declares that mode as a dependency. The Wide, Narrow and Card displays now declare their APEX mode the same way.
