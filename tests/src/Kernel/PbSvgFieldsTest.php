@@ -200,12 +200,13 @@ final class PbSvgFieldsTest extends KernelTestBase {
   public function testRenderEveryType(): void {
     foreach (self::FIELDS as [, $bundle, $field]) {
       $html = $this->renderParagraph(['type' => $bundle, $field => 'pb_svg_test_child:cars/sedan']);
-      self::assertStringContainsString('id="pb-sedan"', $html, $bundle);
+      // Ids carry a per-paragraph suffix (PbSvgLibrary::scopeIds()).
+      self::assertStringContainsString('id="pb-sedan-', $html, $bundle);
       self::assertStringContainsString('pb-svg', $html, $bundle);
       self::assertStringNotContainsString('<?xml', $html, $bundle);
 
       $html = $this->renderParagraph(['type' => $bundle, $field => 'pb_svg_test_child:hostile']);
-      self::assertStringContainsString('id="pb-hostile"', $html, $bundle);
+      self::assertStringContainsString('id="pb-hostile-', $html, $bundle);
       foreach (['alert(', 'onerror', 'onload', '<script'] as $bad) {
         self::assertStringNotContainsString($bad, $html, "$bundle: $bad");
       }

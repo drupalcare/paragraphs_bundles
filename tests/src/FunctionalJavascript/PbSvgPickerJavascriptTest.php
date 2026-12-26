@@ -103,7 +103,7 @@ final class PbSvgPickerJavascriptTest extends WebDriverTestBase {
     $page->pressButton('Save');
     self::assertNotNull($assert->waitForText('SVG host has been created.'));
     // Asked of the browser: Mink's CSS lookup cannot see into SVG elements.
-    self::assertTrue($this->getSession()->evaluateScript('document.querySelector(".pb-svg--icon svg #pb-sedan") !== null'));
+    self::assertTrue($this->getSession()->evaluateScript('document.querySelector(".pb-svg--icon svg [id^=\'pb-sedan-\']") !== null'));
     self::assertFalse($this->getSession()->evaluateScript('document.querySelector(".pb-svg--icon script") !== null'));
   }
 

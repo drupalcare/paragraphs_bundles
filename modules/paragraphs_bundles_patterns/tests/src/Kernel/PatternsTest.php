@@ -166,7 +166,8 @@ final class PatternsTest extends KernelTestBase {
     $build = $this->renderParagraph($paragraph);
     // The harness has no text formats installed, so the body prints empty here;
     // the title shows that the section rendered.
-    $this->assertStringContainsString('<div>T</div>', $build['html']);
+    // The title field prints as a span (field--pb-content-title.html.twig).
+    $this->assertStringContainsString('>T</span>', $build['html']);
     $this->assertStringContainsString('pb-pattern--simple-lead', $build['html']);
   }
 
