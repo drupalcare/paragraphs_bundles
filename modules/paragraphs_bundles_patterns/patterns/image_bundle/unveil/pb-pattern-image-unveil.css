@@ -68,6 +68,12 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* overflow: hidden makes the wrapper a scroll container, and view() then
+       measures against it: the effect ends before the image is on screen. */
+    .paragraphs-bundles.pb-image.pb-pattern--image-unveil .pb-image__wrapper {
+      overflow: clip;
+    }
+
     .paragraphs-bundles.pb-image.pb-pattern--image-unveil .pb-image__wrapper::before {
       position: absolute;
       z-index: 1;

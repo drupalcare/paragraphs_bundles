@@ -17,6 +17,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Paragraphs Bundles Patterns
 
+- The Unveil image pattern plays its effect again: the cover slides away while the picture scrolls into view. The picture's own box cut the effect off from the page scroll, so it had always finished before anyone saw it. Browsers without scroll-driven animations and visitors who prefer reduced motion see the picture at once, as before.
+- The same fault is fixed in three more patterns: the Aperture hero photo drifts, the Keyline hero title line draws itself, and the Glossary tabs photo drifts as the page scrolls.
+- The Bloom modal keeps its background behind a long answer. The answer was held at the height of the screen, so text below that point stood outside its own background while scrolling.
 - The Switchboard carousel's card sentences are readable on a coloured stage. They were drawn at 80% opacity, which put light text on a blue stage at 4.1:1, below the 4.5:1 WCAG AA minimum for body text. They now use the full stage colour (5.4:1 on the same blue); the smaller size still sets them apart from the card title.
 
 ### Paragraphs Bundles APEX

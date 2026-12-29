@@ -198,6 +198,13 @@
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     @container pb-pattern-region (min-width: 44rem) {
+      /* overflow: hidden makes these boxes scroll containers, and view() then
+         measures against them instead of the page: the effect never plays. */
+      .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .hero-bundle-inner,
+      .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-u-image-full {
+        overflow: clip;
+      }
+
       .paragraphs-bundles.pb-hero.pb-pattern--hero-aperture .pb-u-image-full img {
         animation: pb-pattern-aperture-drift linear both;
         animation-timeline: view();

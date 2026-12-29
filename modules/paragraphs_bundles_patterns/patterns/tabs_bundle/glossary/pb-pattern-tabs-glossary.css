@@ -194,6 +194,20 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    /* overflow: hidden makes these boxes scroll containers, and view() then
+       measures against them instead of the page: the effect never plays. */
+    .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary,
+    .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary .pb-tabs__panels,
+    .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary .pb-tabs__panels .pb-tabs__panel,
+    .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) {
+      overflow: clip;
+    }
+
+    /* A clipped box with a ratio grows to its image without this. */
+    .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary .pb-tabs__panel > :first-child:is(.pb-image, .pb-image-wide, .pb-image-narrow) {
+      min-block-size: 0;
+    }
+
     .paragraphs-bundles.pb-tabs.pb-pattern--tabs-glossary .pb-tabs__panel > :first-child img {
       transform: scale(1.12);
       animation: pb-pattern-tabs-glossary-drift linear both;

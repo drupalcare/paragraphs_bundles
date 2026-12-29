@@ -199,6 +199,12 @@
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
+    /* overflow: hidden makes these boxes scroll containers, and view() then
+       measures against them instead of the page: the effect never plays. */
+    .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .hero-bundle-inner {
+      overflow: clip;
+    }
+
     .paragraphs-bundles.pb-hero.pb-pattern--hero-keyline .pb-content__title {
       animation: pb-pattern-keyline-draw linear both;
       animation-timeline: view();

@@ -92,6 +92,7 @@
 
 .paragraphs-bundles.pb-modal.pb-pattern--modal-bloom > .pb-modal__dialog > .pb-modal__content {
   display: flex;
+  align-self: flex-start;
   width: 100%;
   min-height: 100%;
   margin: 0;
