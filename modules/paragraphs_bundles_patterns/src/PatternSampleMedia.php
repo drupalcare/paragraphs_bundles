@@ -114,11 +114,12 @@ final class PatternSampleMedia {
     $bundles = is_array($settings) && is_array($settings['target_bundles'] ?? NULL) ? $settings['target_bundles'] : [];
     $storage = $this->entityTypeManager->getStorage('media_type');
     $types = [];
-    foreach ($bundles === [] ? $storage->loadMultiple() : $storage->loadMultiple(array_values($bundles)) as $id => $type) {
+    foreach ($bundles === [] ? $storage->loadMultiple() : $storage->loadMultiple(array_values(array_filter($bundles, 'is_string'))) as $id => $type) {
       /** @var \Drupal\media\MediaTypeInterface $type */
       $source = $type->getSource();
       if ($source->getPluginId() === 'image') {
-        $types[(string) $id] = (string) $source->getConfiguration()['source_field'];
+        $sourceField = $source->getConfiguration()['source_field'] ?? '';
+        $types[(string) $id] = is_scalar($sourceField) ? (string) $sourceField : '';
       }
     }
     return $types;

@@ -42,7 +42,11 @@ function paragraph_bundle_image_post_update_title_position(): string {
       $untouched = TRUE;
       foreach ($shipped as $name => $weight) {
         $component = $form->getComponent($name);
-        if ($component !== NULL && (int) ($component['weight'] ?? 0) !== $weight) {
+        if ($component === NULL) {
+          continue;
+        }
+        $current = $component['weight'] ?? 0;
+        if ((is_numeric($current) ? (int) $current : 0) !== $weight) {
           $untouched = FALSE;
         }
       }
@@ -131,8 +135,10 @@ function paragraph_bundle_image_post_update_original_picture_view_mode(): string
       continue;
     }
     $missing = FALSE;
-    foreach ($record['dependencies']['config'] ?? [] as $dependency) {
-      if (\Drupal::config($dependency)->isNew()) {
+    $dependencies = $record['dependencies'] ?? [];
+    $required = is_array($dependencies) ? ($dependencies['config'] ?? []) : [];
+    foreach (is_array($required) ? $required : [] as $dependency) {
+      if (!is_string($dependency) || \Drupal::config($dependency)->isNew()) {
         $missing = TRUE;
       }
     }

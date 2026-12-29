@@ -41,8 +41,10 @@ function paragraph_bundle_card_post_update_card_link_mode(): string {
       'third_party_settings' => [],
     ]);
     $group = $form->getThirdPartySetting('field_group', 'group_pb_tab_content');
-    if (is_array($group) && !in_array($field, $group['children'] ?? [], TRUE)) {
-      $group['children'][] = $field;
+    $children = is_array($group) ? ($group['children'] ?? []) : NULL;
+    if (is_array($group) && is_array($children) && !in_array($field, $children, TRUE)) {
+      $children[] = $field;
+      $group['children'] = $children;
       $form->setThirdPartySetting('field_group', 'group_pb_tab_content', $group);
     }
     $form->save();
@@ -57,8 +59,11 @@ function paragraph_bundle_card_post_update_card_link_mode(): string {
   // The link's own text becomes the button label: allow it (optional) where
   // the site still has the shipped "no link text" setting.
   $link = $em->getStorage('field_config')->load('paragraph.' . $bundle . '.pb_content_link');
-  if ($link instanceof FieldConfigInterface && (int) $link->getSetting('title') === 0) {
-    $link->setSetting('title', 1)->save();
+  if ($link instanceof FieldConfigInterface) {
+    $title = $link->getSetting('title');
+    if ((is_numeric($title) ? (int) $title : 0) === 0) {
+      $link->setSetting('title', 1)->save();
+    }
   }
   paragraphs_bundles_pb_adopt_shipped_property(
     'field.field.paragraph.' . $bundle . '.pb_content_link',

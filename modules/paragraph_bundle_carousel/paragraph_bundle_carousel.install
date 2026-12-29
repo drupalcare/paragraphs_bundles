@@ -84,14 +84,18 @@ function paragraph_bundle_carousel_add_intro_fields(): bool {
       $changed = TRUE;
     }
     $items = $form->getComponent($items_field);
-    if (is_array($items) && (int) ($items['weight'] ?? 0) < 6) {
+    $weight = is_array($items) ? ($items['weight'] ?? 0) : 0;
+    if (is_array($items) && (is_numeric($weight) ? (int) $weight : 0) < 6) {
       $items['weight'] = 6;
       $form->setComponent($items_field, $items);
       $changed = TRUE;
     }
     $group = $form->getThirdPartySetting('field_group', 'group_pb_tab_content');
     if (is_array($group) && is_array($group['children'] ?? NULL)) {
-      $children = array_values(array_diff($group['children'], ['pb_content_kicker', 'pb_content_body']));
+      $children = array_values(array_filter(
+        $group['children'],
+        static fn(mixed $child): bool => !in_array($child, ['pb_content_kicker', 'pb_content_body'], TRUE),
+      ));
       $at = array_search('pb_content_title_alignment', $children, TRUE);
       $at = $at === FALSE ? count($children) : $at + 1;
       array_splice($children, $at, 0, ['pb_content_kicker', 'pb_content_body']);

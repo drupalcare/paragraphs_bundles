@@ -9,6 +9,7 @@ use Drupal\Core\Field\FieldItemBase;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\TypedData\DataDefinition;
+use Symfony\Component\Validator\Constraint;
 
 /**
  * Field type for RGB / HEX colour storage.
@@ -90,7 +91,7 @@ final class ColorItem extends FieldItemBase {
     $constraints = parent::getConstraints();
     $manager = $this->getTypedDataManager()->getValidationConstraintManager();
 
-    $constraints[] = $manager->create('ComplexData', [
+    $color = $manager->create('ComplexData', [
       'value' => [
         'Regex' => [
           'pattern' => '/^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})|\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3})$/',
@@ -98,6 +99,11 @@ final class ColorItem extends FieldItemBase {
         ],
       ],
     ]);
+    // Never save colours unchecked: a missing constraint must be loud.
+    if (!$color instanceof Constraint) {
+      throw new \LogicException('The ComplexData validation constraint could not be created.');
+    }
+    $constraints[] = $color;
 
     return $constraints;
   }

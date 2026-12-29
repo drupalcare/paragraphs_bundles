@@ -87,7 +87,7 @@ final class ListIndexRebuildWorker extends QueueWorkerBase implements ContainerF
    * {@inheritdoc}
    */
   public function processItem($data): void {
-    $after = is_array($data) && isset($data['after']) ? (int) $data['after'] : 0;
+    $after = is_array($data) && is_scalar($data['after'] ?? NULL) ? (int) $data['after'] : 0;
     $last = $this->indexer->rebuildChunk($after, self::CHUNK);
     if ($last !== NULL) {
       $this->queueFactory->get(PbListIndexHook::REBUILD_QUEUE)->createItem(['after' => $last]);

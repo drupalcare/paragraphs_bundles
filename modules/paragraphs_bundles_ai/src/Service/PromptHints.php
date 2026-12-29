@@ -223,7 +223,7 @@ final class PromptHints implements PromptHintsInterface {
       return $parts[0];
     }
 
-    $last = array_pop($parts);
+    $last = array_pop($parts) ?? '';
 
     // One string for the join, so a translator owns the conjunction and the
     // spacing around it. Glueing ' and ' between two halves gives them neither.

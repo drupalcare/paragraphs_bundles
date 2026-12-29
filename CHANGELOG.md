@@ -10,6 +10,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Section titles and modal buttons are valid HTML. The title field is printed inside the section heading (h1 to h6) and the modal's button text inside its button, and themes wrapped them in a div, which neither may contain. Paragraphs Bundles now prints both fields as a span with the same field classes (`field--pb-content-title.html.twig`), shown as a block, so the layout is unchanged. Clear caches after updating.
 - An SVG chosen in a section's SVG field gets ids of its own in each section. A theme SVG shown twice on one page (for example in the hero and again in a section) repeated its clip-path and gradient ids, which is invalid HTML and can make the second copy draw with the first copy's shapes. The ids and the references to them now end in a short key made from the paragraph.
 
+### Code quality
+
+- PHPStan at level max is clean again on drupal.org CI (115 findings). Values read from configuration, form state and decoded JSON are now checked for their type before they are used, and array types in docblocks match the data. Nothing changes for valid data. The AI module calls the Options service on Drupal 11.5 and later and the older function before that. A colour field whose validation constraint cannot be created now fails loudly instead of saving unchecked values.
+- The Patterns picture-module Kernel test installs the file and paragraph schemas it needs, so it no longer fails when a bundle module is installed during the test.
+
 ### Paragraphs Bundles Patterns
 
 - The Switchboard carousel's card sentences are readable on a coloured stage. They were drawn at 80% opacity, which put light text on a blue stage at 4.1:1, below the 4.5:1 WCAG AA minimum for body text. They now use the full stage colour (5.4:1 on the same blue); the smaller size still sets them apart from the card title.

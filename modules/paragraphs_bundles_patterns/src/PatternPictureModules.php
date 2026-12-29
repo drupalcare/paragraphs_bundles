@@ -68,7 +68,8 @@ final class PatternPictureModules {
         continue;
       }
       foreach ($owners as $module) {
-        $missing[] = (string) ($info[$module]['name'] ?? $module);
+        $label = $info[$module]['name'] ?? $module;
+        $missing[] = is_scalar($label) || $label instanceof \Stringable ? (string) $label : $module;
       }
     }
     return array_values(array_unique($missing));

@@ -92,7 +92,10 @@ final class SectionFeatures implements SectionFeaturesInterface {
         $shown = $value;
       }
 
-      $out[] = (string) $this->t('@label: @value', ['@label' => $fact->label, '@value' => (string) $shown]);
+      $out[] = (string) $this->t('@label: @value', [
+        '@label' => $fact->label,
+        '@value' => is_scalar($shown) || $shown instanceof \Stringable ? (string) $shown : '',
+      ]);
     }
 
     return $out;

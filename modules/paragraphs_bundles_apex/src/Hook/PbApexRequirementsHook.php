@@ -159,7 +159,8 @@ final class PbApexRequirementsHook {
         continue;
       }
 
-      $modeId = $component['settings']['apex_responsive_image_mode'] ?? '';
+      $settings = $component['settings'] ?? [];
+      $modeId = is_array($settings) ? ($settings['apex_responsive_image_mode'] ?? '') : '';
       if (!is_string($modeId) || $modeId === '') {
         continue;
       }

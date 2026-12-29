@@ -64,7 +64,7 @@ function paragraphs_bundles_apex_ensure_displays(): array {
   // afterwards is the only honest way to know.
   $missing = [];
   foreach ($source->listAll() as $name) {
-    if (\Drupal::config($name)->isNew()) {
+    if (is_string($name) && \Drupal::config($name)->isNew()) {
       $missing[] = $name;
     }
   }

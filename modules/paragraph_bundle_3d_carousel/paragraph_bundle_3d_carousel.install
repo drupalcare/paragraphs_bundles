@@ -305,7 +305,11 @@ function paragraph_bundle_3d_carousel_backfill_style(): int {
 
   // Chunked: a large site can hold thousands of these, and loading them all at
   // once is how an update hook runs out of memory half way through.
-  foreach (array_chunk(array_values($ids), 50) as $chunk) {
+  $ids = array_values(array_filter(
+    $ids,
+    static fn(mixed $id): bool => is_int($id) || is_string($id),
+  ));
+  foreach (array_chunk($ids, 50) as $chunk) {
     // EVERY REVISION OF THIS CHUNK, IN ONE QUERY.
     //
     // ⚠ NOT $storage->revisionIds(). That method is declared on
@@ -328,7 +332,9 @@ function paragraph_bundle_3d_carousel_backfill_style(): int {
     // return an int. Only the array branch is reachable here, and saying so
     // is what lets the analyser prove the foreach instead of trusting it.
     foreach (is_array($revision_rows) ? $revision_rows : [] as $revision_id => $entity_id) {
-      $revisions[$entity_id][] = $revision_id;
+      if (is_int($entity_id) || is_string($entity_id)) {
+        $revisions[$entity_id][] = $revision_id;
+      }
     }
 
     // Loading is read-only and safe. SAVING is what must never happen here.
@@ -355,6 +361,10 @@ function paragraph_bundle_3d_carousel_backfill_style(): int {
 
       $langcode = $paragraph->language()->getId();
       $id = $paragraph->id();
+      // A loaded paragraph always has an id; without one there is no row key.
+      if ($id === NULL) {
+        continue;
+      }
 
       // WHICH REVISIONS ALREADY HOLD A VALUE — READ BEFORE ANYTHING IS WRITTEN.
       //
@@ -385,7 +395,10 @@ function paragraph_bundle_3d_carousel_backfill_style(): int {
         continue;
       }
 
-      $existing = array_map('strval', $existing_rows->fetchCol());
+      $existing = array_map(
+        static fn(mixed $value): string => is_scalar($value) ? (string) $value : '',
+        $existing_rows->fetchCol(),
+      );
 
       // ⚠ merge(), NOT insert(). The selection above asks the entity query for
       // paragraphs with no value, which tests the DATA table only — so the two
@@ -532,14 +545,18 @@ function paragraph_bundle_3d_carousel_add_intro_fields(): bool {
       $changed = TRUE;
     }
     $items = $form->getComponent($items_field);
-    if (is_array($items) && (int) ($items['weight'] ?? 0) < 6) {
+    $weight = is_array($items) ? ($items['weight'] ?? 0) : 0;
+    if (is_array($items) && (is_numeric($weight) ? (int) $weight : 0) < 6) {
       $items['weight'] = 6;
       $form->setComponent($items_field, $items);
       $changed = TRUE;
     }
     $group = $form->getThirdPartySetting('field_group', 'group_pb_tab_content');
     if (is_array($group) && is_array($group['children'] ?? NULL)) {
-      $children = array_values(array_diff($group['children'], ['pb_content_kicker', 'pb_content_body']));
+      $children = array_values(array_filter(
+        $group['children'],
+        static fn(mixed $child): bool => !in_array($child, ['pb_content_kicker', 'pb_content_body'], TRUE),
+      ));
       $at = array_search('pb_content_title_alignment', $children, TRUE);
       $at = $at === FALSE ? count($children) : $at + 1;
       array_splice($children, $at, 0, ['pb_content_kicker', 'pb_content_body']);

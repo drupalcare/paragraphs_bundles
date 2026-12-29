@@ -72,15 +72,19 @@ final class PictureShapes implements PictureShapesInterface {
     // The first media type with a shape answers; PB's picture fields accept
     // exactly one, `pb_media_image`.
     foreach ($targets as $mediaType) {
-      $media = $this->entityTypeManager->getStorage('media_type')->load((string) $mediaType);
+      if (!is_scalar($mediaType)) {
+        continue;
+      }
+      $mediaType = (string) $mediaType;
+      $media = $this->entityTypeManager->getStorage('media_type')->load($mediaType);
       $source = $media?->getSource()->getConfiguration()['source_field'] ?? NULL;
 
       if (!is_string($source)) {
         continue;
       }
 
-      $component = $this->component('media', (string) $mediaType, $source, $viewMode)
-        ?? $this->component('media', (string) $mediaType, $source);
+      $component = $this->component('media', $mediaType, $source, $viewMode)
+        ?? $this->component('media', $mediaType, $source);
       $shape = $component === NULL ? NULL : $this->formatterShape($component);
 
       if ($shape !== NULL) {
@@ -94,7 +98,7 @@ final class PictureShapes implements PictureShapesInterface {
   /**
    * The shape an image or responsive image formatter produces.
    *
-   * @param array<string, mixed> $component
+   * @param array<mixed> $component
    *   A view display component.
    *
    * @return array{0: int, 1: int}|null
@@ -157,8 +161,9 @@ final class PictureShapes implements PictureShapesInterface {
     // The LAST fixing effect wins: it is the one that decides what comes out.
     foreach ($imageStyle->getEffects() as $effect) {
       $configuration = $effect->getConfiguration();
-      $width = $configuration['data']['width'] ?? NULL;
-      $height = $configuration['data']['height'] ?? NULL;
+      $data = is_array($configuration['data'] ?? NULL) ? $configuration['data'] : [];
+      $width = $data['width'] ?? NULL;
+      $height = $data['height'] ?? NULL;
 
       if (in_array($configuration['id'] ?? '', self::CROPS, TRUE) && is_numeric($width) && is_numeric($height)) {
         $shape = [(int) $width, (int) $height];
@@ -180,7 +185,7 @@ final class PictureShapes implements PictureShapesInterface {
    * @param string $mode
    *   View mode.
    *
-   * @return array<string, mixed>|null
+   * @return array<mixed>|null
    *   The component, or NULL when the display or the field on it is missing.
    */
   private function component(string $entityType, string $bundle, string $field, string $mode = 'default'): ?array {

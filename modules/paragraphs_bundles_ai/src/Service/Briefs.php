@@ -102,7 +102,7 @@ final class Briefs implements BriefsInterface {
       $clean = [];
 
       foreach ($bundles as $child) {
-        $child = trim((string) $child);
+        $child = self::text($child);
 
         if ($child !== '') {
           $clean[] = $child;
@@ -144,7 +144,7 @@ final class Briefs implements BriefsInterface {
   /**
    * Every brief, as config has them.
    *
-   * @return array<string, mixed>
+   * @return array<mixed>
    *   Bundle machine name => brief, or an empty array when the config is
    *   missing entirely, which is what a site that deleted it looks like.
    */
@@ -161,7 +161,7 @@ final class Briefs implements BriefsInterface {
    * prompt yet — which is all of them until the maintainer writes them — comes
    * back with an empty string rather than a missing key.
    *
-   * @param array<string, mixed> $brief
+   * @param array<mixed> $brief
    *   The brief as config has it.
    *
    * @return array{category: string, good_for: string, practices: string, prompts: list<array{name: string, text: string}>}
@@ -185,7 +185,7 @@ final class Briefs implements BriefsInterface {
   /**
    * One config value as trimmed text, whatever the YAML made of it.
    *
-   * A brief arrives as `array<string, mixed>` because it comes from config, so
+   * A brief arrives as `array<mixed>` because it comes from config, so
    * every read is `mixed`. A bare `(string)` cast on that is fine until the day
    * a maintainer writes a list where a sentence was expected. Measured on PHP
    * 8.5.10, 2026-09-24: an array casts to the literal string "Array" with
@@ -219,7 +219,7 @@ final class Briefs implements BriefsInterface {
    * the panel offers first, because that is the one decision this service must
    * not take away from the text.
    *
-   * @param array<string, mixed> $brief
+   * @param array<mixed> $brief
    *   The brief as config has it.
    *
    * @return list<array{name: string, text: string}>
@@ -242,7 +242,7 @@ final class Briefs implements BriefsInterface {
     }
 
     foreach ($named as $name => $text) {
-      $text = trim((string) $text);
+      $text = self::text($text);
 
       if ($text !== '') {
         $out[] = ['name' => trim((string) $name), 'text' => $text];

@@ -197,7 +197,8 @@ final class PbPictureBinder implements PbPictureBinderInterface {
     if ($this->keepers === []) {
       return FALSE;
     }
-    $chosen = $display->getComponent($field)['settings']['view_mode'] ?? '';
+    $settings = $display->getComponent($field)['settings'] ?? NULL;
+    $chosen = is_array($settings) ? ($settings['view_mode'] ?? '') : '';
     if (!is_string($chosen) || $chosen === '') {
       return FALSE;
     }
@@ -255,7 +256,7 @@ final class PbPictureBinder implements PbPictureBinderInterface {
       if (!isset($slots[$bundle . '.' . $field]) || !is_array($build[$field] ?? NULL)) {
         continue;
       }
-      if (($component['type'] ?? NULL) !== self::FORMATTER || !$paragraph->hasField($field)) {
+      if (!is_array($component) || ($component['type'] ?? NULL) !== self::FORMATTER || !$paragraph->hasField($field)) {
         continue;
       }
       $definition = $paragraph->getFieldDefinition($field);
@@ -345,6 +346,9 @@ final class PbPictureBinder implements PbPictureBinderInterface {
   private function redraw(array $element, array $view_modes): array {
     $builder = NULL;
     foreach (Element::children($element) as $delta) {
+      if (!is_int($delta) && !is_string($delta)) {
+        continue;
+      }
       $item = $element[$delta];
       if (!is_array($item) || !($item['#media'] ?? NULL) instanceof MediaInterface) {
         continue;

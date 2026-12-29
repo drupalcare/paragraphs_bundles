@@ -308,7 +308,7 @@ final class SectionDrafter implements SectionDrafterInterface {
    * @param string $modelId
    *   Model id.
    *
-   * @return array<string, mixed>|\Stringable
+   * @return array<mixed>|\Stringable
    *   The decoded answer, or a sentence explaining why there is none.
    *
    *   `string` was in this union and never returned: every non-array path here
@@ -321,8 +321,9 @@ final class SectionDrafter implements SectionDrafterInterface {
     try {
       $provider = $this->providerManager->createInstance($providerId);
       $output = $provider->chat($input, $modelId, ['paragraphs_bundles_ai']);
-      $answer = $output->getNormalized();
-      $text = method_exists($answer, 'getText') ? (string) $answer->getText() : '';
+      $answer = is_object($output) && method_exists($output, 'getNormalized') ? $output->getNormalized() : NULL;
+      $raw = (is_object($answer) || is_string($answer)) && method_exists($answer, 'getText') ? $answer->getText() : '';
+      $text = is_scalar($raw) || $raw instanceof \Stringable ? (string) $raw : '';
     }
     catch (\Throwable $error) {
       return $this->providerFailure($error);
@@ -664,7 +665,7 @@ final class SectionDrafter implements SectionDrafterInterface {
    *
    * @param \Drupal\paragraphs_bundles_ai\Model\BundleProfile $profile
    *   The bundle.
-   * @param array<string, mixed> $decoded
+   * @param array<mixed> $decoded
    *   The model's answer.
    *
    * @return array<string, mixed>
@@ -699,7 +700,7 @@ final class SectionDrafter implements SectionDrafterInterface {
   /**
    * The child sections in the answer, keyed by slot, as the composer wants.
    *
-   * @param array<string, mixed> $decoded
+   * @param array<mixed> $decoded
    *   The model's answer.
    * @param array<string, array{slot: \Drupal\paragraphs_bundles_ai\Model\ChildSlot, count: int}> $plan
    *   What was asked for, slot by slot.

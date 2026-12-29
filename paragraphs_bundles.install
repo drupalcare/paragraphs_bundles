@@ -325,6 +325,9 @@ function paragraphs_bundles_svg_field_install(string $module, string $bundle, st
     $form->setComponent($field, $component);
     // Into the tab that holds the picture field, right after it.
     foreach ($form->getThirdPartySettings('field_group') as $group_name => $group) {
+      if (!is_array($group)) {
+        continue;
+      }
       $children = is_array($group['children'] ?? NULL) ? array_values($group['children']) : [];
       $at = array_search($after, $children, TRUE);
       if (!is_int($at) || in_array($field, $children, TRUE)) {
@@ -349,7 +352,9 @@ function paragraphs_bundles_svg_field_install(string $module, string $bundle, st
   // the shipped SVG field, the one source, and is copied onto a field created
   // before the setting existed.
   $shipped_field = (new FileStorage($path))->read('field.field.paragraph.' . $bundle . '.' . $field);
-  $pictures = is_array($shipped_field) ? ($shipped_field['third_party_settings']['paragraphs_bundles']['svg_picture_fields'] ?? []) : [];
+  $third_party = is_array($shipped_field) ? ($shipped_field['third_party_settings'] ?? NULL) : NULL;
+  $own_settings = is_array($third_party) ? ($third_party['paragraphs_bundles'] ?? NULL) : NULL;
+  $pictures = is_array($own_settings) ? ($own_settings['svg_picture_fields'] ?? []) : [];
   $svg_field = FieldConfig::loadByName('paragraph', $bundle, $field);
   if ($svg_field instanceof FieldConfig && is_array($pictures) && $pictures !== [] && $svg_field->getThirdPartySetting('paragraphs_bundles', 'svg_picture_fields') === NULL) {
     $svg_field->setThirdPartySetting('paragraphs_bundles', 'svg_picture_fields', array_values($pictures))->save();
@@ -877,6 +882,7 @@ function paragraphs_bundles_update_dependencies(): array {
     'paragraph_bundle_image_background' => 9001,
   ];
 
+  /** @var array<string, array<int, array<string, int>>> $dependencies */
   $dependencies = [];
   foreach ($submodules as $module => $update) {
     $dependencies[$module][$update]['paragraphs_bundles'] = 9006;

@@ -108,10 +108,9 @@ final class PbCssFileManager implements PbCssFileManagerInterface {
       $this->fileSystem->saveData($css, $uri, FileExists::Replace);
       // Keep the index in step instead of dropping it: a node save touching
       // many paragraphs would otherwise rescan the directory once per
-      // paragraph, which is the cost this index exists to remove.
-      if ($this->index !== NULL) {
-        $this->index[$this->indexKey($slug, $paragraphId)] = [$name];
-      }
+      // paragraph, which is the cost this index exists to remove. The prune
+      // above has already built the index.
+      $this->index[$this->indexKey($slug, $paragraphId)] = [$name];
       return TRUE;
     }
     catch (\Throwable $e) {
@@ -129,9 +128,8 @@ final class PbCssFileManager implements PbCssFileManagerInterface {
   public function delete(string $slug, int|string $paragraphId): bool {
     $ok = TRUE;
     $uris = $this->matchingUris($slug, $paragraphId);
-    if ($this->index !== NULL) {
-      unset($this->index[$this->indexKey($slug, $paragraphId)]);
-    }
+    // matchingUris() has already built the index.
+    unset($this->index[$this->indexKey($slug, $paragraphId)]);
     foreach ($uris as $uri) {
       try {
         $this->fileSystem->delete($uri);

@@ -53,7 +53,7 @@ final class PatternTreeBuilder {
     $messages = [];
     $root = $this->node($pattern['sample'] + ['bundle' => $pattern['bundle']], $host->language()->getId(), $messages);
     foreach ($pattern['settings'] as $field => $value) {
-      if ($root->hasField($field)) {
+      if (is_string($field) && $root->hasField($field)) {
         $root->set($field, $value);
       }
     }
@@ -66,7 +66,7 @@ final class PatternTreeBuilder {
   /**
    * Builds one paragraph and everything below it.
    *
-   * @param array<string, mixed> $node
+   * @param array<mixed> $node
    *   The sample: bundle, then field values.
    * @param string $langcode
    *   The language.

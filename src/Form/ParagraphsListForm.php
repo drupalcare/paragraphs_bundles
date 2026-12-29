@@ -96,7 +96,9 @@ final class ParagraphsListForm extends FormBase {
    *   The form array.
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
-    $criteria = $this->listQuery->normalize($this->getRequest()->query->all());
+    // Only named query keys mean anything to the list; a numeric key is noise.
+    $raw = array_filter($this->getRequest()->query->all(), static fn (int|string $key): bool => is_string($key), ARRAY_FILTER_USE_KEY);
+    $criteria = $this->listQuery->normalize($raw);
 
     $form['#attributes'] = ['class' => ['pb-paragraphs-list']];
     $form['#attached'] = [
@@ -237,8 +239,11 @@ final class ParagraphsListForm extends FormBase {
 
     $form['pager'] = $this->buildPager($criteria, $page);
 
-    // What each row's access answer depended on.
-    $cacheability->applyTo($form);
+    // What each row's access answer depended on. Applied to its own array
+    // because applyTo() takes an untyped array by reference.
+    $applied = [];
+    $cacheability->applyTo($applied);
+    $form['#cache'] = $applied['#cache'];
 
     return $form;
   }
@@ -549,7 +554,10 @@ final class ParagraphsListForm extends FormBase {
     $options = ['' => $this->t('- All -')];
     foreach ($types as $type) {
       assert($type instanceof ParagraphsTypeInterface);
-      $options[$type->id()] = $type->label();
+      $id = $type->id();
+      if ($id !== NULL) {
+        $options[$id] = $type->label();
+      }
     }
     return $options;
   }

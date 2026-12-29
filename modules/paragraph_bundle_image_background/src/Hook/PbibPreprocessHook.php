@@ -38,7 +38,9 @@ final class PbibPreprocessHook {
     $variables['pb_image_url_sm'] = $this->imageFieldUrls->patternUrl($paragraph, 'pb_display_background_image_sm', $cacheability);
     // Core bubbles a preprocess hook's #cache: the style config tags and every
     // parent paragraph the Pattern lookup read.
-    $cacheability->applyTo($variables);
+    $build = ['#cache' => $variables['#cache'] ?? []];
+    $cacheability->applyTo($build);
+    $variables['#cache'] = $build['#cache'];
   }
 
 }

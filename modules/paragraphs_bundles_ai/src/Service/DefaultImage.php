@@ -199,7 +199,7 @@ final class DefaultImage implements DefaultImageInterface {
     $textWidth = imagefontwidth($font) * strlen($label);
     $textHeight = imagefontheight($font);
     $image = imagecreatetruecolor($width, $height);
-    $text = imagecreatetruecolor($textWidth, $textHeight);
+    $text = imagecreatetruecolor(max(1, $textWidth), max(1, $textHeight));
 
     if ($image === FALSE || $text === FALSE) {
       return NULL;

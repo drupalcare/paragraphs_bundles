@@ -86,6 +86,9 @@ final class PbiIconUsage implements PbiIconUsageInterface {
     }
 
     foreach ($result as $row) {
+      if (!is_object($row)) {
+        continue;
+      }
       $icon = isset($row->icon) && is_string($row->icon) ? $row->icon : '';
       if ($icon === '') {
         continue;

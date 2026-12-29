@@ -61,7 +61,7 @@ final class PatternInserter {
       if (NestedArray::keyExists($form, [$name, 'widget', 'add_more']) && $host->get($name)->access('edit', $account)) {
         $definition = $host->getFieldDefinition($name);
         if ($definition !== NULL) {
-          $fields[$name] = $definition;
+          $fields[(string) $name] = $definition;
         }
       }
     }
@@ -171,7 +171,7 @@ final class PatternInserter {
   /**
    * Lists every paragraph type a sample uses.
    *
-   * @param array<string, mixed> $node
+   * @param array<mixed> $node
    *   The sample.
    *
    * @return list<string>

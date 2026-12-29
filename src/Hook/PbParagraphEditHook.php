@@ -78,7 +78,7 @@ final class PbParagraphEditHook {
       return;
     }
     \Drupal::messenger()->addStatus(new TranslatableMarkup('The paragraph %label has been saved.', [
-      '%label' => $form_object->getEntity()->label(),
+      '%label' => $form_object->getEntity()->label() ?? '',
     ]));
     $form_state->setRedirect('paragraphs_bundles.paragraphs_list');
   }

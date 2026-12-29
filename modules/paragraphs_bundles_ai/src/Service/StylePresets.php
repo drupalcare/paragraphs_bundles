@@ -71,7 +71,7 @@ final class StylePresets implements StylePresetsInterface {
         continue;
       }
 
-      if ($fact->allowedValues !== [] && !in_array((string) $value, $fact->allowedValues, TRUE)) {
+      if ($fact->allowedValues !== [] && (!is_scalar($value) || !in_array((string) $value, $fact->allowedValues, TRUE))) {
         continue;
       }
 
@@ -84,7 +84,7 @@ final class StylePresets implements StylePresetsInterface {
   /**
    * The presets as stored.
    *
-   * @return array<string, array<string, mixed>>
+   * @return array<string, array<mixed>>
    *   Preset id => definition.
    */
   private function presets(): array {

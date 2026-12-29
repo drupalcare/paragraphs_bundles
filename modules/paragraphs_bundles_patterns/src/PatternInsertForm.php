@@ -85,7 +85,9 @@ final class PatternInsertForm {
     }
     $state = WidgetBase::getWidgetState([], $card['field'], $form_state);
     $cardinality = $definition->getFieldStorageDefinition()->getCardinality();
-    if ($cardinality !== FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED && (int) ($state['real_item_count'] ?? 0) >= $cardinality) {
+    $count = $state['real_item_count'] ?? 0;
+    $count = is_scalar($count) ? (int) $count : 0;
+    if ($cardinality !== FieldStorageDefinitionInterface::CARDINALITY_UNLIMITED && $count >= $cardinality) {
       $form_state->setErrorByName($name, $this->t('This field is full. Remove a section before inserting a pattern.'));
     }
   }
@@ -126,14 +128,18 @@ final class PatternInsertForm {
     $display = $this->formDisplay($form_state);
     $formMode = $display?->getRenderer($fieldName)?->getSetting('form_display_mode');
     $state = WidgetBase::getWidgetState([], $fieldName, $form_state);
-    $delta = (int) ($state['items_count'] ?? 0);
-    $state['paragraphs'][$delta] = [
+    $itemsCount = $state['items_count'] ?? 0;
+    $delta = is_scalar($itemsCount) ? (int) $itemsCount : 0;
+    $paragraphs = is_array($state['paragraphs'] ?? NULL) ? $state['paragraphs'] : [];
+    $paragraphs[$delta] = [
       'entity' => $paragraph,
       'display' => EntityFormDisplay::collectRenderDisplay($paragraph, is_string($formMode) ? $formMode : 'default'),
       'mode' => 'edit',
     ];
+    $state['paragraphs'] = $paragraphs;
     $state['items_count'] = $delta + 1;
-    $state['real_item_count'] = (int) ($state['real_item_count'] ?? 0) + 1;
+    $realCount = $state['real_item_count'] ?? 0;
+    $state['real_item_count'] = (is_scalar($realCount) ? (int) $realCount : 0) + 1;
     WidgetBase::setWidgetState([], $fieldName, $form_state, $state);
 
     // The choice is spent: the rebuilt picker starts with nothing selected.
@@ -172,7 +178,8 @@ final class PatternInsertForm {
     $inserted = $form_state->get(self::INSERTED_KEY);
     $messages = ['#type' => 'status_messages'];
     $fieldName = is_array($inserted) ? ($inserted['field'] ?? NULL) : NULL;
-    $element = is_string($fieldName) ? NestedArray::getValue($form, [$fieldName, 'widget']) : NULL;
+    $field = is_string($fieldName) ? ($form[$fieldName] ?? NULL) : NULL;
+    $element = is_array($field) ? ($field['widget'] ?? NULL) : NULL;
     $picker = $form[PatternPicker::KEY] ?? NULL;
     if (!is_array($inserted) || !is_string($fieldName) || !is_array($element) || !is_array($picker)) {
       // Nothing was added: show why beside the picker.
@@ -223,7 +230,7 @@ final class PatternInsertForm {
   private function choiceParents(FormStateInterface $form_state): ?array {
     $button = $form_state->getTriggeringElement() ?? [];
     $parents = $button['#pb_patterns_choice'] ?? NULL;
-    return is_array($parents) ? $parents : NULL;
+    return is_array($parents) ? array_values(array_filter($parents, 'is_string')) : NULL;
   }
 
   /**

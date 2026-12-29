@@ -53,7 +53,8 @@ final class PbCssClassesConstraintValidator extends ConstraintValidator implemen
     $raw = NULL;
     if (is_object($value) && method_exists($value, 'getValue')) {
       $items = $value->getValue();
-      $raw = is_array($items) && isset($items[0]['value']) ? $items[0]['value'] : NULL;
+      $first = is_array($items) ? ($items[0] ?? NULL) : NULL;
+      $raw = is_array($first) ? ($first['value'] ?? NULL) : NULL;
     }
     elseif (is_string($value)) {
       $raw = $value;

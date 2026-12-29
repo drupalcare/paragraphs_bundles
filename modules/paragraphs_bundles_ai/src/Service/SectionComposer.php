@@ -357,7 +357,7 @@ final class SectionComposer implements SectionComposerInterface {
    *
    * @param \Drupal\paragraphs_bundles_ai\Model\BundleProfile $profile
    *   The bundle being filled.
-   * @param array<string, mixed> $values
+   * @param array<mixed> $values
    *   Field name => value, as asked for.
    * @param list<string|\Stringable> $problems
    *   Refusals, appended to.
@@ -427,10 +427,7 @@ final class SectionComposer implements SectionComposerInterface {
         $problems[] = $this->t('The field @field only accepts: @values. It was given "@given".', [
           '@field' => $name,
           '@values' => implode(', ', $fact->allowedValues),
-          // Scalar by the guard above, so the gettype() arm is unreachable
-          // today. Kept: it costs nothing and keeps the sentence true if the
-          // ordering is ever disturbed again.
-          '@given' => is_scalar($value) ? (string) $value : gettype($value),
+          '@given' => (string) $value,
         ]);
 
         continue;
@@ -529,7 +526,7 @@ final class SectionComposer implements SectionComposerInterface {
    *
    * @param \Drupal\paragraphs_bundles_ai\Model\BundleProfile $profile
    *   The parent bundle.
-   * @param list<array<string, mixed>>|array<string, list<array<string, mixed>>> $children
+   * @param array<mixed> $children
    *   The children, in either shape.
    * @param string|null $childField
    *   The field a LIST goes in. Ignored for the keyed shape, whose keys said.
@@ -622,7 +619,7 @@ final class SectionComposer implements SectionComposerInterface {
    *   The parent bundle.
    * @param string|null $target
    *   The child field chosen.
-   * @param array<string, mixed> $child
+   * @param array<mixed> $child
    *   One child, as ['bundle' => string, 'values' => array].
    * @param int $index
    *   Position, for messages a person can follow.

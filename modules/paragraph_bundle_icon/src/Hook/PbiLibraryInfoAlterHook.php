@@ -193,7 +193,8 @@ final class PbiLibraryInfoAlterHook {
         // the module and the stylesheet 404s. See LibraryDiscoveryParser:168.
         $options['type'] = 'external';
 
-        $groups[$group][$url] = $options;
+        $files[$url] = $options;
+        $groups[$group] = $files;
         $changed = TRUE;
       }
     }

@@ -52,7 +52,8 @@ function paragraph_bundle_layout_update_9002(): string {
     return (string) t('No three columns layout field on this site; nothing to do.');
   }
 
-  $default = $field->getDefaultValueLiteral()[0]['value'] ?? NULL;
+  $item = $field->getDefaultValueLiteral()[0] ?? NULL;
+  $default = is_array($item) ? ($item['value'] ?? NULL) : NULL;
   $fixedDefault = $default === 'l4-l4-l4';
 
   if ($fixedDefault) {
@@ -183,6 +184,10 @@ function paragraph_bundle_layout_update_9003(array &$sandbox): string {
     ->orderBy('e.id')
     ->range(0, $batchSize)
     ->execute()?->fetchCol() ?? [];
+  $ids = array_values(array_filter(
+    $ids,
+    static fn(mixed $id): bool => is_int($id) || is_string($id),
+  ));
 
   if ($ids !== []) {
     // Ordered by id, so the last id read is the highest.
@@ -220,6 +225,9 @@ function paragraph_bundle_layout_update_9003(array &$sandbox): string {
           $insert = $database->insert($table)
             ->fields(['bundle', 'deleted', 'entity_id', 'revision_id', 'langcode', 'delta', $target['column']]);
           foreach ($chunk as $row) {
+            if (!$row instanceof \stdClass) {
+              continue;
+            }
             $insert->values([$bundle, 0, $row->id, $row->revision_id, $row->langcode, 0, $value]);
           }
           $insert->execute();

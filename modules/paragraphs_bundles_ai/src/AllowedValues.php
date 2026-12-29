@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\paragraphs_bundles_ai;
 
+use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\Core\Field\FieldStorageDefinitionInterface;
 use Drupal\options\OptionsAllowedValuesInterface;
 
@@ -29,12 +30,19 @@ final class AllowedValues {
    *   Stored value => label, or an empty array when the options module is off.
    */
   public static function of(FieldStorageDefinitionInterface $storage): array {
-    if (interface_exists(OptionsAllowedValuesInterface::class) && \Drupal::hasService(OptionsAllowedValuesInterface::class)) {
-      $service = \Drupal::service(OptionsAllowedValuesInterface::class);
-      assert($service instanceof OptionsAllowedValuesInterface);
-      return $service->getAllowedValues($storage);
-    }
-    return function_exists('options_allowed_values') ? options_allowed_values($storage) : [];
+    return DeprecationHelper::backwardsCompatibleCall(
+      \Drupal::VERSION,
+      '11.5.0',
+      static function () use ($storage): array {
+        if (!interface_exists(OptionsAllowedValuesInterface::class) || !\Drupal::hasService(OptionsAllowedValuesInterface::class)) {
+          return [];
+        }
+        $service = \Drupal::service(OptionsAllowedValuesInterface::class);
+        assert($service instanceof OptionsAllowedValuesInterface);
+        return $service->getAllowedValues($storage);
+      },
+      static fn(): array => function_exists('options_allowed_values') ? options_allowed_values($storage) : [],
+    );
   }
 
 }

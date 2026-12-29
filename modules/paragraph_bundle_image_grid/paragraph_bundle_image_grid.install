@@ -55,8 +55,14 @@ function paragraph_bundle_image_grid_update_9003(): string {
   }
   foreach ($style->getEffects() as $effect) {
     $config = $effect->getConfiguration();
-    if ($config['id'] === 'image_scale' && (int) ($config['data']['width'] ?? 0) === 600) {
-      $config['data']['width'] = 1000;
+    $data = $config['data'] ?? [];
+    if ($config['id'] !== 'image_scale' || !is_array($data)) {
+      continue;
+    }
+    $width = $data['width'] ?? 0;
+    if ((is_numeric($width) ? (int) $width : 0) === 600) {
+      $data['width'] = 1000;
+      $config['data'] = $data;
       $effect->setConfiguration($config);
       $style->save();
       return (string) t('The PB Image Grid image style now scales to 1000 pixels.');

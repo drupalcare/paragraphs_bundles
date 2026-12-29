@@ -115,7 +115,8 @@ final class PatternHooks {
     }
     $form[PatternPicker::KEY] = $this->picker->build($cards, $form_state);
     // Just under the Title; the APEX picker, when present, sits between them.
-    $form[PatternPicker::KEY]['#weight'] = (float) ($display->getComponent('title')['weight'] ?? -100) + 0.2;
+    $titleWeight = $display->getComponent('title')['weight'] ?? -100;
+    $form[PatternPicker::KEY]['#weight'] = (is_scalar($titleWeight) ? (float) $titleWeight : -100.0) + 0.2;
     $title = is_array($form['title'] ?? NULL) ? $form['title'] : [];
     if (isset($title['#group'])) {
       $form[PatternPicker::KEY]['#group'] = $title['#group'];

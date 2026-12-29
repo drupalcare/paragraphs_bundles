@@ -51,6 +51,19 @@ final class PatternPictureModulesTest extends KernelTestBase {
   ];
 
   /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    parent::setUp();
+    // Bundle modules create paragraph field storage when they install.
+    $this->installEntitySchema('paragraph');
+    // Installing a bundle module saves paragraph types that ship a default
+    // icon, and Paragraphs looks that icon up as a file entity.
+    $this->installEntitySchema('file');
+    $this->installSchema('file', ['file_usage']);
+  }
+
+  /**
    * Ticket draws its picture in pb_media_card, shipped by the Card module.
    */
   public function testCardModuleIsNamedWhileOff(): void {

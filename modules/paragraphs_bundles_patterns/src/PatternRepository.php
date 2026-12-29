@@ -26,7 +26,7 @@ use Drupal\Core\Extension\ModuleHandlerInterface;
  *
  * The sample words and pictures are in data/samples.json, keyed bundle.name.
  *
- * @phpstan-type PatternDefinition array{id: string, bundle: string, label: string, description: string, needs: list<string>, settings: array<string, mixed>, pictures: array<string, array{style: string, responsive: bool, view_mode: string}>, sample: array<string, mixed>, library: string, class: string, weight: int, css: list<string>, js: list<string>, libraries: list<string>}
+ * @phpstan-type PatternDefinition array{id: string, bundle: string, label: string, description: string, needs: list<string>, settings: array<mixed>, pictures: array<string, array{style: string, responsive: bool, view_mode: string}>, sample: array<mixed>, library: string, class: string, weight: int, css: list<string>, js: list<string>, libraries: list<string>}
  */
 final class PatternRepository {
 
@@ -67,7 +67,10 @@ final class PatternRepository {
     }
     $cached = $this->cache->get(self::CID);
     if ($cached !== FALSE && is_array($cached->data)) {
-      return $this->definitions = $cached->data;
+      // Only discover() writes this entry.
+      /** @var array<string, array<string, PatternDefinition>> $data */
+      $data = $cached->data;
+      return $this->definitions = $data;
     }
     $this->definitions = $this->discover();
     $this->cache->set(self::CID, $this->definitions);
@@ -162,7 +165,7 @@ final class PatternRepository {
    * @param string $path
    *   The path.
    *
-   * @return array<string, mixed>
+   * @return array<mixed>
    *   The decoded data; empty when the file cannot be read.
    */
   private function readJson(string $path): array {

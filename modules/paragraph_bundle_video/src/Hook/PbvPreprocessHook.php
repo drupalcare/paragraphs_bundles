@@ -96,7 +96,10 @@ final class PbvPreprocessHook {
     }
 
     $variables['pb_video'] = $data;
-    CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($variables);
+    // applyTo() takes an untyped array by reference; hand it only #cache.
+    $build = ['#cache' => $variables['#cache'] ?? []];
+    CacheableMetadata::createFromRenderArray($variables)->merge($cacheability)->applyTo($build);
+    $variables['#cache'] = $build['#cache'];
   }
 
   /**
@@ -208,7 +211,9 @@ final class PbvPreprocessHook {
     if ($language !== NULL) {
       return $language->getName();
     }
-    return LanguageManager::getStandardLanguageList()[$code][0] ?? $code;
+    $entry = LanguageManager::getStandardLanguageList()[$code] ?? NULL;
+    $name = is_array($entry) ? ($entry[0] ?? NULL) : NULL;
+    return is_string($name) ? $name : $code;
   }
 
   /**
@@ -222,7 +227,7 @@ final class PbvPreprocessHook {
    * @param \Drupal\Core\Cache\CacheableMetadata $cacheability
    *   Collects the formatter's cache metadata, also when it renders nothing.
    *
-   * @return array<string, mixed>|null
+   * @return array<int|string, mixed>|null
    *   The render array, or NULL when the provider gave nothing to embed.
    */
   private function embed(MediaInterface $media, CacheableMetadata $cacheability): ?array {

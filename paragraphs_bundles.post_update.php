@@ -105,7 +105,7 @@ function paragraphs_bundles_post_update_regenerate_dynamic_css(array &$sandbox):
     // entity query joins the data table and groups, which makes MySQL scan
     // every row after the cursor on every batch (quadratic on a big site).
     // Internal maintenance, so no access check is lost.
-    $ids = array_map('intval', \Drupal::database()->select('paragraphs_item', 'p')
+    $ids = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, \Drupal::database()->select('paragraphs_item', 'p')
       ->fields('p', ['id'])
       ->condition('p.id', $last_id, '>')
       ->orderBy('p.id')
@@ -156,7 +156,7 @@ function paragraphs_bundles_post_update_regenerate_dynamic_css(array &$sandbox):
   }
   elseif ($phase === 'node') {
     // Same reasoning: the node base table carries `type`, so this is one table.
-    $ids = array_map('intval', \Drupal::database()->select('node', 'n')
+    $ids = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, \Drupal::database()->select('node', 'n')
       ->fields('n', ['nid'])
       ->condition('n.type', 'pb_content')
       ->condition('n.nid', $last_id, '>')
@@ -226,8 +226,8 @@ function paragraphs_bundles_post_update_regenerate_dynamic_css(array &$sandbox):
   }
 
   return (string) t('Regenerating dynamic CSS files: @progress / @total.', [
-    '@progress' => $sandbox['progress'],
-    '@total' => $sandbox['total'],
+    '@progress' => $progress,
+    '@total' => $total,
   ]);
 }
 
@@ -310,8 +310,8 @@ function _paragraphs_bundles_describe_sections(): string {
     // files on 2026-09-16, after the first version of this hook read `type`,
     // matched nothing, and correctly reported "Described 0 section(s)".
     // The hook was honest; the key was wrong.
-    $id = (string) ($data['id'] ?? '');
-    $sentence = trim((string) ($data['description'] ?? ''));
+    $id = isset($data['id']) && is_scalar($data['id']) ? (string) $data['id'] : '';
+    $sentence = isset($data['description']) && is_scalar($data['description']) ? trim((string) $data['description']) : '';
 
     // THE EIGHT SECTION BUNDLES USED TO SHIP NO SENTENCE ON PURPOSE, AND THAT
     // REASONING WAS RETIRED ON 2026-09-17. It ran: a slide is never chosen
@@ -369,7 +369,9 @@ function paragraphs_bundles_post_update_build_list_index(array &$sandbox): strin
     $count = \Drupal::database()->select('paragraphs_item', 'p')->countQuery()->execute()?->fetchField();
     $sandbox['total'] = is_numeric($count) ? (int) $count : 0;
   }
-  $last = $indexer->rebuildChunk((int) $sandbox['after'], 500);
+  $after = is_numeric($sandbox['after'] ?? NULL) ? (int) $sandbox['after'] : 0;
+  $done = is_numeric($sandbox['done'] ?? NULL) ? (int) $sandbox['done'] : 0;
+  $last = $indexer->rebuildChunk($after, 500);
   if ($last === NULL) {
     $sandbox['#finished'] = 1;
     // Database updates run under a maintenance theme that cannot render the
@@ -380,11 +382,13 @@ function paragraphs_bundles_post_update_build_list_index(array &$sandbox): strin
     if ($queue->numberOfItems() === 0) {
       $queue->createItem(['after' => 0]);
     }
-    return (string) t('Indexed @count paragraphs for the Paragraphs List. Orphan labels are completed by the queued rebuild on the next cron run, or at once with: drush paragraphs-bundles:list-index:rebuild', ['@count' => $sandbox['done']]);
+    return (string) t('Indexed @count paragraphs for the Paragraphs List. Orphan labels are completed by the queued rebuild on the next cron run, or at once with: drush paragraphs-bundles:list-index:rebuild', ['@count' => $done]);
   }
   $sandbox['after'] = $last;
-  $sandbox['done'] += 500;
-  $sandbox['#finished'] = $sandbox['total'] > 0 ? min(0.99, $sandbox['done'] / $sandbox['total']) : 0.99;
+  $done += 500;
+  $sandbox['done'] = $done;
+  $total = is_numeric($sandbox['total'] ?? NULL) ? (int) $sandbox['total'] : 0;
+  $sandbox['#finished'] = $total > 0 ? min(0.99, $done / $total) : 0.99;
   return (string) t('Indexed up to paragraph @id.', ['@id' => $last]);
 }
 
@@ -432,7 +436,9 @@ function paragraphs_bundles_post_update_refill_list_index_root_title(array &$san
     $sandbox['after'] = 0;
     $sandbox['done'] = 0;
   }
-  $last = $indexer->rebuildChunk((int) $sandbox['after'], 500);
+  $after = is_numeric($sandbox['after'] ?? NULL) ? (int) $sandbox['after'] : 0;
+  $done = is_numeric($sandbox['done'] ?? NULL) ? (int) $sandbox['done'] : 0;
+  $last = $indexer->rebuildChunk($after, 500);
   if ($last === NULL) {
     $sandbox['#finished'] = 1;
     // Database updates cannot render an orphan's summary (see
@@ -445,9 +451,10 @@ function paragraphs_bundles_post_update_refill_list_index_root_title(array &$san
     return (string) t('Filled the root title of the Paragraphs List index; orphan labels are completed by the queued rebuild (cron, or drush paragraphs-bundles:list-index:rebuild).');
   }
   $sandbox['after'] = $last;
-  $sandbox['done'] += 500;
+  $done += 500;
+  $sandbox['done'] = $done;
   // The total is unknown cheaply; creep towards 1 without reaching it.
-  $sandbox['#finished'] = 1 - 1 / (1 + $sandbox['done'] / 500);
+  $sandbox['#finished'] = 1 - 1 / (1 + $done / 500);
   return (string) t('Filled up to paragraph @id.', ['@id' => $last]);
 }
 
@@ -469,7 +476,10 @@ function paragraphs_bundles_post_update_bundle_type_icons(): string {
     }
     $files = new FileStorage($path . '/config/optional');
     foreach ($files->listAll('paragraphs.paragraphs_type.') as $name) {
-      $record = $files->read((string) $name);
+      if (!is_string($name)) {
+        continue;
+      }
+      $record = $files->read($name);
       if (!is_array($record) || !is_string($record['id'] ?? NULL) || empty($record['icon_uuid']) || empty($record['icon_default'])) {
         continue;
       }
@@ -511,7 +521,7 @@ function paragraphs_bundles_post_update_pb_content_scope_selector(array &$sandbo
   $failed = is_numeric($sandbox['failed'] ?? NULL) ? (int) $sandbox['failed'] : 0;
 
   // The node base table carries `type`, so this is one table and no join.
-  $ids = array_map('intval', \Drupal::database()->select('node', 'n')
+  $ids = array_map(static fn (mixed $id): int => is_numeric($id) ? (int) $id : 0, \Drupal::database()->select('node', 'n')
     ->fields('n', ['nid'])
     ->condition('n.type', 'pb_content')
     ->condition('n.nid', $last_id, '>')
@@ -583,7 +593,7 @@ function paragraphs_bundles_post_update_swatch_to_hex(): string {
   foreach ($storage->loadMultiple() as $display) {
     $dirty = FALSE;
     foreach ($display->getComponents() as $field_name => $component) {
-      if (($component['type'] ?? NULL) !== 'color_swatch_formatter') {
+      if (!is_array($component) || ($component['type'] ?? NULL) !== 'color_swatch_formatter') {
         continue;
       }
       $component['type'] = 'color_text_formatter_hex';

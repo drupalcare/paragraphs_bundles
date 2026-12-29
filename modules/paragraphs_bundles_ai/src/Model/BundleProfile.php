@@ -154,7 +154,7 @@ final readonly class BundleProfile {
       return NULL;
     }
 
-    $accepts = array_values($childFields[0]);
+    $accepts = $childFields[0];
 
     return count($accepts) === 1 ? (string) $accepts[0] : NULL;
   }

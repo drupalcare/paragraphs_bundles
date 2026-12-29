@@ -20,7 +20,7 @@ use Drupal\field\Entity\FieldConfig;
 function paragraph_bundle_carousel_post_update_looping_description(): string {
   $field = FieldConfig::loadByName('paragraph', 'carousel_bundle', 'pb_display_activate_looping');
   $old = 'This feature only works if you set the field "Time in seconds" number bigger than zero.';
-  if ($field === NULL || $field->getDescription() !== $old) {
+  if (!$field instanceof FieldConfig || $field->getDescription() !== $old) {
     return (string) t('Activate Looping help text was already changed; nothing to do.');
   }
   $field->setDescription('After the last slide, go back to the first, and before the first, to the last. Applies to the arrows and to autoplay.');

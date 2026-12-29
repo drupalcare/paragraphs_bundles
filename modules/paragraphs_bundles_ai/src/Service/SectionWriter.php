@@ -205,7 +205,7 @@ final class SectionWriter implements SectionWriterInterface {
         );
       }
       else {
-        foreach ($paragraphs as $item) {
+        foreach (is_iterable($paragraphs) ? $paragraphs : [] as $item) {
           $items->appendItem($item);
         }
         if ($before > 0) {

@@ -264,7 +264,7 @@ final class BundleProfiler implements BundleProfilerInterface {
    * tab holds Colors, Spacing, Border, Size and Advanced, which hold the
    * fields. Reading one level finds group names and no fields at all.
    *
-   * @param array<string, mixed> $groups
+   * @param array<mixed> $groups
    *   The field_group third-party settings.
    * @param string $name
    *   Group to walk from.
@@ -305,6 +305,9 @@ final class BundleProfiler implements BundleProfilerInterface {
       }
 
       foreach ($children as $child) {
+        if (!is_scalar($child)) {
+          continue;
+        }
         $child = (string) $child;
 
         if (str_starts_with($child, 'group_')) {
@@ -450,7 +453,9 @@ final class BundleProfiler implements BundleProfilerInterface {
       return '';
     }
 
-    return (string) ($definition->getSettings()['target_type'] ?? '');
+    $targetType = $definition->getSettings()['target_type'] ?? '';
+
+    return is_scalar($targetType) ? (string) $targetType : '';
   }
 
   /**

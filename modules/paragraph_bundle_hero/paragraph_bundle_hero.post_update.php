@@ -8,6 +8,8 @@
 declare(strict_types=1);
 
 use Drupal\Core\Entity\Display\EntityDisplayInterface;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
 
 /**
  * Adds the SVG artwork field from the theme's pb-svg-icons folder.
@@ -46,11 +48,11 @@ function paragraph_bundle_hero_post_update_button_link(): string {
     paragraphs_bundles_import_optional_config_if_missing('paragraphs_bundles', 'field.storage.paragraph.' . $field);
     // The helper is void and can return without importing; count the change
     // only when the storage now exists.
-    $changed = $em->getStorage('field_storage_config')->load('paragraph.' . $field) !== NULL;
+    $changed = FieldStorageConfig::loadByName('paragraph', $field) !== NULL;
   }
   if ($em->getStorage('field_config')->load('paragraph.' . $bundle . '.' . $field) === NULL) {
     paragraphs_bundles_import_optional_config_if_missing('paragraph_bundle_hero', 'field.field.paragraph.' . $bundle . '.' . $field);
-    $changed = $em->getStorage('field_config')->load('paragraph.' . $bundle . '.' . $field) !== NULL || $changed;
+    $changed = FieldConfig::loadByName('paragraph', $bundle, $field) !== NULL || $changed;
   }
 
   // Form: after Kicker, appended to the Content tab (never inserted before
@@ -68,8 +70,10 @@ function paragraph_bundle_hero_post_update_button_link(): string {
       'third_party_settings' => [],
     ]);
     $group = $form->getThirdPartySetting('field_group', 'group_pb_tab_content');
-    if (is_array($group) && !in_array($field, $group['children'] ?? [], TRUE)) {
-      $group['children'][] = $field;
+    $children = is_array($group) ? ($group['children'] ?? []) : NULL;
+    if (is_array($group) && is_array($children) && !in_array($field, $children, TRUE)) {
+      $children[] = $field;
+      $group['children'] = $children;
       $form->setThirdPartySetting('field_group', 'group_pb_tab_content', $group);
     }
     $form->save();
