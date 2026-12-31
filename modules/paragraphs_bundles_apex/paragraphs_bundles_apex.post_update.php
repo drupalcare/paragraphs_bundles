@@ -16,8 +16,8 @@ function paragraphs_bundles_apex_post_update_screenshot_view_mode(): string {
   // The idempotent backfill creates only what is missing, so a site that
   // changed one of the other view modes keeps its choice. The display declares
   // APEX's apex_shot mode as a dependency, so it is skipped until that mode
-  // exists; APEX ships it in config/optional and a site imports it with its
-  // configuration sync.
+  // exists. APEX 1.0.1 adds it in its own post-update, which runs first when
+  // both are updated together.
   $created = paragraphs_bundles_apex_ensure_displays();
   return $created === []
     ? (string) t('Nothing was missing.')

@@ -5,31 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [2.2.1] — 2026-12-31
+
+### Hero, links and upgrade
+
+- Hero: new optional "Button link" field (the shared `pb_content_link` storage) in the Content tab, after Kicker. When it is set, a button prints after the body and the Image Link no longer wraps the text, so a link never sits inside another link. The link text is the button label; without one, it reads "Read more" with the hero title for screen readers. Heroes without a button render as before. Run `drush updatedb`: `paragraph_bundle_hero_post_update_button_link` adds the field to existing sites and keeps any form or display settings you changed. The Image Link help text now says the button replaces it (a help text you edited yourself is kept). On the Mist, Aperture and Keyline panel-link patterns the panel's call-to-action text is not shown when a button is set, because the button replaces the panel link.
+- Link cache metadata and screen-reader text: the hero and the card text section now render their excluded link field once so its cache metadata (for example URL language) reaches the page, and the six image templates (image, image wide, image narrow, card image section, image grid section, image overlay) do the same for the Image Link, and the Icon paragraph does it for its link. The hidden "Read more: title" text and the Image Link `title` attribute (hero and the six image templates) use the stored value, so a title with `&` or quotes is read correctly instead of as "amp". The same fix applies to the title text in the image grid section expand button, the 3D flip box labels, the carousel region label and the modal dialog label.
+- Upgrade path for the removed colour swatch formatter: sites that used `color_swatch_formatter` (1.0.15 to 1.0.18) on a display could not save that display, import its config or finish `drush updatedb` after updating to 2.x, because the formatter no longer exists. Run `drush updatedb`: `paragraphs_bundles_post_update_swatch_to_hex` switches each such display to `color_text_formatter_hex` and keeps its label, weight and region. Pages already showed the hex text; nothing changes on screen.
+
 ### Bundles
 
 - Section titles and modal buttons are valid HTML. The title field is printed inside the section heading (h1 to h6) and the modal's button text inside its button, and themes wrapped them in a div, which neither may contain. Paragraphs Bundles now prints both fields as a span with the same field classes (`field--pb-content-title.html.twig`), shown as a block, so the layout is unchanged. Clear caches after updating.
 - An SVG chosen in a section's SVG field gets ids of its own in each section. A theme SVG shown twice on one page (for example in the hero and again in a section) repeated its clip-path and gradient ids, which is invalid HTML and can make the second copy draw with the first copy's shapes. The ids and the references to them now end in a short key made from the paragraph.
-
-### Code quality
-
-- PHPStan at level max is clean again on drupal.org CI (115 findings). Values read from configuration, form state and decoded JSON are now checked for their type before they are used, and array types in docblocks match the data. Nothing changes for valid data. The AI module calls the Options service on Drupal 11.5 and later and the older function before that. A colour field whose validation constraint cannot be created now fails loudly instead of saving unchecked values.
-- The Patterns picture-module Kernel test installs the file and paragraph schemas it needs, so it no longer fails when a bundle module is installed during the test.
-
-### Paragraphs Bundles Patterns
-
-- The Unveil image pattern plays its effect again: the cover slides away while the picture scrolls into view. The picture's own box cut the effect off from the page scroll, so it had always finished before anyone saw it. Browsers without scroll-driven animations and visitors who prefer reduced motion see the picture at once, as before.
-- The same fault is fixed in three more patterns: the Aperture hero photo drifts, the Keyline hero title line draws itself, and the Glossary tabs photo drifts as the page scrolls.
-- The Bloom modal keeps its background behind a long answer. The answer was held at the height of the screen, so text below that point stood outside its own background while scrolling.
-- The Switchboard carousel's card sentences are readable on a coloured stage. They were drawn at 80% opacity, which put light text on a blue stage at 4.1:1, below the 4.5:1 WCAG AA minimum for body text. They now use the full stage colour (5.4:1 on the same blue); the smaller size still sets them apart from the card title.
-
-### Paragraphs Bundles APEX
-
-- New media view mode PB Media APEX Screenshot (`pb_apex_shot`) and its display, drawn by APEX's Screenshot mode (`apex_shot`). It scales a picture to the width of its box and keeps its natural height, so screenshots are never cropped. Nothing existing changes: the Wide, Narrow and Card modes, and the Pattern mapping, stay as they were; a Pattern uses the new mode only when it names it. Existing sites get the view mode and display through `drush updatedb` once APEX's `apex_shot` mode is on the site; until then the display is skipped, because it declares that mode as a dependency. The Wide, Narrow and Card displays now declare their APEX mode the same way.
-
-## [2.2.1] — 2026-12-04
-
-### Bundles
-
+- Icon: the class `pb-icon--line`, added in Display > CSS classes, shows the icon beside its words like a menu link, for example for an address or phone line in a footer.
+- Layout: only the bundles placed directly in a column stretch to the column's height. Every paragraph nested deeper stretched too, so a list of links could spill far below the page.
+- Image: the layers of an image section stay inside the section and no longer cover what is around it.
 - Carousel: page one stays centred when the slides change size after the page loads, for example when a web font or theme stylesheet arrives late. The carousel now lays itself out again when its slides resize, not only when its frame does.
 - Modal Patterns Tray, Drawer and Bloom: the words in an open panel stay readable when a section sets a Text color but no Background. The Text color now applies to the panel only together with this modal's own Background, and the Text hover color only together with the Background hover or the Background; without them the panel keeps the Pattern's own text color, which is drawn for the Pattern's own panel. On APEX and Solo sites the panel words now use the Pattern's text color instead of the theme's text color, because the theme color arrives through the same Text color setting. Hovering the panel changes the panel's own words. When the modal sets both a Background hover and a Text hover color, text inside the panel that has no Text color of its own also takes the Text hover color, so it stays readable on the hover ground; a section inside the modal that sets its own Text color keeps it. A Pattern modal placed inside another section now keeps the Pattern's own panel ground instead of the outer section's Background or a transparent one. The form is unchanged. When the modal sets a Background hover color but no Text hover color, and the panel shows the Pattern's own text color, the panel's words turn black or white on hover, whichever reads better on the hover color (in browsers that support relative colors: Chrome 119, Firefox 128, Safari 18 and later; older browsers keep the earlier text color).
 - Modal: the Margin setting now spaces the modal's button from the paragraphs around it. It was applied inside the closed dialog, so stacked modal buttons touched. The panel itself no longer takes the Margin, so a site that used it to inset the panel will see the panel move. Padding and the other display settings still apply to the panel.
@@ -55,6 +45,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Patterns
 
+- The Unveil image pattern plays its effect again: the cover slides away while the picture scrolls into view. The picture's own box cut the effect off from the page scroll, so it had always finished before anyone saw it. Browsers without scroll-driven animations and visitors who prefer reduced motion see the picture at once, as before.
+- The same fault is fixed in three more patterns: the Aperture hero photo drifts, the Keyline hero title line draws itself, and the Glossary tabs photo drifts as the page scrolls.
+- The Bloom modal keeps its background behind a long answer. The answer was held at the height of the screen, so text below that point stood outside its own background while scrolling.
+- The Switchboard carousel's card sentences are readable on a coloured stage. They were drawn at 80% opacity, which put light text on a blue stage at 4.1:1, below the 4.5:1 WCAG AA minimum for body text. They now use the full stage colour (5.4:1 on the same blue); the smaller size still sets them apart from the card title.
+- Sizes follow the paragraph's own settings where it has one (hero image heights, parallax and image background heights, modal panel width, carousel and link widths). When the setting is empty the Pattern keeps its design size, so saved sections do not change.
+- Small text is at least 15px across the Pattern families, and words no longer clip or run under a button in narrow or stretched boxes.
+- Pictures in Patterns use a responsive view mode (narrow, wide or card) instead of the original file, so pages load smaller pictures. Parallax and CSS background pictures are unchanged.
+- 3D carousel Patterns Lantern, Orbit dock, Folio, Portfolio and Monolith set their own width. They were drawn in a 300px box when the width setting was empty.
 - Patterns: editors who can see contextual links (the pencil buttons) now see the pictures in Patterns that lay a picture over its frame, such as the carousel Patterns. Before, core's contextual-link wrapper made those pictures zero pixels tall for them, so slides and cards looked empty while visitors saw them filled. Hero Patterns already had this fix; it now applies to every Pattern and to themes whose media template prints no class.
 - Patterns sample pictures: the eight sample pictures that Pattern inserts place on a site are redrawn in full color, with the Paragraphs Bundles mark on a white label, so a slide or card holding a sample no longer looks empty or like a missing image. Dark words over any part of a picture still read at 6.4:1 or better. Sites that already placed the old samples keep them until the samples are placed again.
 - Carousel pattern Dockrail: the page counter and the ring around Pause now follow the carousel's own page and timer events instead of watching its markup, and the pattern no longer presses Pause twice behind the scenes after a visitor's move. The counter, the ring, its stop while the carousel is off screen, the tab is hidden or keyboard focus is inside, and the removal of the counter when the carousel leaves the page work as before.
@@ -67,11 +65,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A Pattern can no longer load an editing-screen library: an id ending in `-admin` in a Pattern's `libraries:` list is ignored, as is an id followed by a line break, so admin code never reaches the public page.
 - Action band, Corner notice and Ink fill boxes keep square corners when the box is stretched to both edges of the window (new `--pb-pattern-edge-room` token in `pb-patterns-base.css`); a box with room around it stays rounded.
 
-### Hero, links and upgrade
+### Paragraphs Bundles APEX
 
-- Hero: new optional "Button link" field (the shared `pb_content_link` storage) in the Content tab, after Kicker. When it is set, a button prints after the body and the Image Link no longer wraps the text, so a link never sits inside another link. The link text is the button label; without one, it reads "Read more" with the hero title for screen readers. Heroes without a button render as before. Run `drush updatedb`: `paragraph_bundle_hero_post_update_button_link` adds the field to existing sites and keeps any form or display settings you changed. The Image Link help text now says the button replaces it (a help text you edited yourself is kept). On the Mist, Aperture and Keyline panel-link patterns the panel's call-to-action text is not shown when a button is set, because the button replaces the panel link.
-- Link cache metadata and screen-reader text: the hero and the card text section now render their excluded link field once so its cache metadata (for example URL language) reaches the page, and the six image templates (image, image wide, image narrow, card image section, image grid section, image overlay) do the same for the Image Link, and the Icon paragraph does it for its link. The hidden "Read more: title" text and the Image Link `title` attribute (hero and the six image templates) use the stored value, so a title with `&` or quotes is read correctly instead of as "amp". The same fix applies to the title text in the image grid section expand button, the 3D flip box labels, the carousel region label and the modal dialog label.
-- Upgrade path for the removed colour swatch formatter: sites that used `color_swatch_formatter` (1.0.15 to 1.0.18) on a display could not save that display, import its config or finish `drush updatedb` after updating to 2.x, because the formatter no longer exists. Run `drush updatedb`: `paragraphs_bundles_post_update_swatch_to_hex` switches each such display to `color_text_formatter_hex` and keeps its label, weight and region. Pages already showed the hex text; nothing changes on screen.
+- New media view mode PB Media APEX Screenshot (`pb_apex_shot`) and its display, drawn by APEX's Screenshot mode (`apex_shot`). It scales a picture to the width of its box and keeps its natural height, so screenshots are never cropped. Nothing existing changes: the Wide, Narrow and Card modes, and the Pattern mapping, stay as they were; a Pattern uses the new mode only when it names it. Existing sites get the view mode and display through `drush updatedb`, together with APEX 1.0.1, which adds the `apex_shot` mode; without that mode the display is skipped, because it declares the mode as a dependency. The Wide, Narrow and Card displays now declare their APEX mode the same way.
+
+### Code quality
+
+- PHPStan at level max is clean again on drupal.org CI (115 findings). Values read from configuration, form state and decoded JSON are now checked for their type before they are used, and array types in docblocks match the data. Nothing changes for valid data. The AI module calls the Options service on Drupal 11.5 and later and the older function before that. A colour field whose validation constraint cannot be created now fails loudly instead of saving unchecked values.
+- The Patterns picture-module Kernel test installs the file and paragraph schemas it needs, so it no longer fails when a bundle module is installed during the test.
+- Drupal 11.5: the project's own deprecated calls are replaced. JavaScript, CSS and Twig follow the drupal.org coding standards.
 
 ## [2.2.0] — 2026-11-27
 
