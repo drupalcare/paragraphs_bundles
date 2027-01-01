@@ -3,7 +3,7 @@
 All notable changes to `paragraphs_bundles` are recorded here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [2.2.2] — 2027-01-01
 
 - Carousel: on right-to-left pages a horizontal carousel now moves toward its next slides and centers its first page. It moved the other way, so pages after the first looked empty.
 - Carousel, 3D Carousel and Slideshow: on right-to-left pages a swipe follows the reading direction (a finger moving right shows the next slide) and the arrows point the way they move. The 3D Carousel is mirrored, with its next slide on the left. Left-to-right pages are unchanged.
