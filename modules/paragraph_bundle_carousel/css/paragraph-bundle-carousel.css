@@ -232,6 +232,13 @@
   opacity: 1;
 }
 
+/* The icons are drawn for left to right, so they are mirrored in RTL. A
+   vertical carousel turns them instead. :where() adds no weight, so the quarter
+   turn of a hybrid carousel and a Pattern's own arrows still win. */
+.paragraphs-bundles.pb-carousel:where(.pb-u-horizontal-carousel, .pb-u-hybrid-carousel):where(:dir(rtl)) :where(.pb-nav__prev, .pb-nav__next) svg {
+  transform: scaleX(-1);
+}
+
 /* Horizontal layout - arrows move left/right */
 .paragraphs-bundles.pb-carousel.pb-u-horizontal-carousel .pb-carousel__options-bar .pb-nav__next:not(.pb-is-disabled):hover {
   transform: translateX(4px);
@@ -257,6 +264,15 @@
 
 .paragraphs-bundles.pb-carousel.pb-u-hybrid-carousel .pb-carousel__options-bar .pb-nav__prev:not(.pb-is-disabled):hover {
   transform: translateX(-4px);
+}
+
+/* Right to left - the next arrow is on the left and moves left */
+.paragraphs-bundles.pb-carousel:is(.pb-u-horizontal-carousel, .pb-u-hybrid-carousel):where(:dir(rtl)) .pb-carousel__options-bar .pb-nav__next:not(.pb-is-disabled):hover {
+  transform: translateX(-4px);
+}
+
+.paragraphs-bundles.pb-carousel:is(.pb-u-horizontal-carousel, .pb-u-hybrid-carousel):where(:dir(rtl)) .pb-carousel__options-bar .pb-nav__prev:not(.pb-is-disabled):hover {
+  transform: translateX(4px);
 }
 
 /* ==========================================================================

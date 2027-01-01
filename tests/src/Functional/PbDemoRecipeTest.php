@@ -73,6 +73,13 @@ final class PbDemoRecipeTest extends BrowserTestBase {
     // A couple of the demo bundles rendered their markup.
     $assert->elementExists('css', '.paragraphs-bundles.pb-accordion');
     $assert->elementExists('css', '.paragraphs-bundles.pb-tabs');
+
+    // An editor can change it: the edit form has the Paragraph field.
+    // PbDemoRecipeEditTest checks the widgets of the paragraphs in it.
+    $this->drupalLogin($this->rootUser);
+    $this->drupalGet($node->toUrl('edit-form'));
+    $assert->statusCodeEquals(200);
+    $assert->elementExists('css', '[data-drupal-selector="edit-pb-content-type-body"]');
   }
 
 }

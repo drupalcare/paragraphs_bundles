@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- Carousel: on right-to-left pages a horizontal carousel now moves toward its next slides and centers its first page. It moved the other way, so pages after the first looked empty.
+- Carousel, 3D Carousel and Slideshow: on right-to-left pages a swipe follows the reading direction (a finger moving right shows the next slide) and the arrows point the way they move. The 3D Carousel is mirrored, with its next slide on the left. Left-to-right pages are unchanged.
+- Layout: the column toggle animations "Fade" and "Slide + fade" now fade the column's content. Both looked like "Slide". They are off under reduced motion. A column closed by default is closed from the start, without a fade.
+- 3D Carousel: under reduced motion the arrows no longer shift when the pointer is on them.
+- Grid: the help text of Available Breakpoints now says what the grid does. Run `drush updatedb`: `paragraph_bundle_grid_post_update_breakpoints_help` replaces only the text with the wrong column counts. An older, shorter text and a text you changed are left alone.
+- Demo recipe: the demo page can be edited. The recipe now imports every field and form display of the modules it installs, and leaves configuration the site already has as it is. Apply it again to complete a site that used the earlier version.
+
 ## [2.2.1] — 2026-12-31
 
 ### Hero, links and upgrade

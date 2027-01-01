@@ -136,6 +136,9 @@
     // the same slide stays silent.
     let reportedIndex = -1;
     let lastKnownWidth = window.innerWidth;
+    // The side the next slide waits on: 1 is right, -1 is left (RTL). Set by
+    // buildCarousel(), so the slides and the ring's turn always agree.
+    let side = 1;
 
     // 0 (or no value) turns rotation off; autoplay.create() then returns
     // a controller that only reports slide changes.
@@ -247,7 +250,8 @@
 
       // SPLIT THE CHILDREN AROUND ONE CENTRE CARD. The maintainer's rule:
       // "we count the children, then we try to split, if it is 5 then
-      // 2 1 2, but if it is 8 may be 3 1 4". Odd remainders go right.
+      // 2 1 2, but if it is 8 may be 3 1 4". An odd remainder goes to the
+      // side of the next slides: right, or left in RTL.
       const left = Math.floor((cellCount - 1) / 2);
       const right = cellCount - 1 - left;
 
@@ -298,7 +302,8 @@
      * x = 0 on the first slide, the last slide and every slide between,
      * with neighbors on both sides. No special case, nothing to clamp.
      *
-     * @param {number} slot - Slots from the centre; negative is left.
+     * @param {number} slot - Slots from the centre; negative is a previous
+     *   slide: on the left, or on the right in RTL.
      *
      * @return {number} The cell index that belongs in that slot.
      */
@@ -379,9 +384,9 @@
 
         placed.set(coverflowIndexAt(slot), {
           slot,
-          x: slot * step,
+          x: side * slot * step,
           z: -dist * depth,
-          ry: -dir * CF_TILT,
+          ry: -side * dir * CF_TILT,
           scale,
           dist,
         });
@@ -501,6 +506,8 @@
      * Positions cells in the 3D ring.
      */
     const buildCarousel = () => {
+      side = getComputedStyle(ring).direction === 'rtl' ? -1 : 1;
+
       if (style === 'coverflow') {
         // ⚠ NO applyCoverflow() HERE. Both callers — attach and the resize
         // handler — call updateSlide() immediately after this, and that
@@ -525,7 +532,7 @@
 
       cells.forEach((cell, index) => {
         cell.style.opacity = '1';
-        cell.style.transform = `rotateY(${theta * index}deg) translateZ(${radius}px)`;
+        cell.style.transform = `rotateY(${side * theta * index}deg) translateZ(${radius}px)`;
         cell.style.transition = reducedMotion ? 'none' : '';
       });
 
@@ -597,7 +604,7 @@
       }
 
       const { theta, radius } = getCarouselGeometry();
-      const angle = theta * currentIndex * -1;
+      const angle = side * theta * currentIndex * -1;
       const reducedMotion = motion.reducedMotion();
 
       ring.style.transition = reducedMotion
@@ -858,11 +865,11 @@
       { signal },
     );
 
-    // A finger moving left shows the next slide.
+    // A finger moving left (right in RTL) shows the next slide.
     swipe(ring, signal, {
       axis: 'x',
-      onSwipe: (swipeDirection) => {
-        manualAdvance(swipeDirection === 'left' ? 1 : -1);
+      onSwipe: (swipeDirection, step) => {
+        manualAdvance(step);
       },
     });
 

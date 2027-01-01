@@ -192,6 +192,20 @@
   transform: translateX(-3px);
 }
 
+/* The icons are drawn for left to right. In RTL the next arrow is on the
+   left, so the icons are mirrored and move the other way. */
+.paragraphs-bundles.pb-slideshow:where(:dir(rtl)) .pb-slideshow__stage > .pb-slideshow__arrows :where(.pb-nav__prev, .pb-nav__next) svg {
+  transform: scaleX(-1);
+}
+
+.paragraphs-bundles.pb-slideshow:where(:dir(rtl)) .pb-slideshow__stage > .pb-slideshow__arrows .pb-nav__next:hover {
+  transform: translateX(-3px);
+}
+
+.paragraphs-bundles.pb-slideshow:where(:dir(rtl)) .pb-slideshow__stage > .pb-slideshow__arrows .pb-nav__prev:hover {
+  transform: translateX(3px);
+}
+
 /* Arrow visibility states */
 .paragraphs-bundles.pb-slideshow .pb-slideshow__stage > .pb-slideshow__arrows.pb-u-prev-next-arrow-on {
   transition:

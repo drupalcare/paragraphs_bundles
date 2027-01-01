@@ -16,6 +16,11 @@ Three paragraph types for column layouts:
 
 ## Enable
 
+The `drush` commands here need Drush 13. Without it, use the Extend page and
+Configuration > Development > Performance; `pb:regenerate-css` needs Drush 13,
+and a paragraph with a missing CSS file gets its styles inline until it is
+saved.
+
 ```bash
 drush en paragraph_bundle_layout -y
 drush cr

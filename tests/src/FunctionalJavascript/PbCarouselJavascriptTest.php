@@ -8,8 +8,10 @@ use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\Tests\paragraphs_bundles\Traits\AxeTestTrait;
 use Drupal\Tests\paragraphs_bundles\Traits\ParagraphHostTrait;
+use Drupal\Tests\paragraphs_bundles\Traits\SwipeTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -29,6 +31,7 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
 
   use AxeTestTrait;
   use ParagraphHostTrait;
+  use SwipeTrait;
 
   /**
    * {@inheritdoc}
@@ -502,6 +505,65 @@ final class PbCarouselJavascriptTest extends WebDriverTestBase {
     $this->assertJsCondition("document.querySelectorAll('.pb-carousel__slide')[2].classList.contains('pb-is-active')");
     $this->assertArrowDisabled('.pb-carousel .pb-nav__prev', FALSE);
     $this->assertArrowDisabled('.pb-carousel .pb-nav__next', FALSE);
+  }
+
+  /**
+   * The two reading directions of a page.
+   *
+   * @return array<string, array{string, string, string}>
+   *   The direction, then the finger moves that show the next and the previous
+   *   page. A finger pulls the next slide in from the side it waits on.
+   */
+  public static function readingDirectionProvider(): array {
+    return [
+      'left to right' => ['ltr', 'left', 'right'],
+      'right to left' => ['rtl', 'right', 'left'],
+    ];
+  }
+
+  /**
+   * Page two shows inside the frame, and swipes follow the reading direction.
+   *
+   * The frame clips its slides, so a track moved the wrong way leaves it empty
+   * while every class and aria attribute still says the slide is shown. Only
+   * the boxes tell the difference.
+   */
+  #[DataProvider('readingDirectionProvider')]
+  public function testPagingFollowsReadingDirection(string $direction, string $forward, string $back): void {
+    $this->drupalGet($this->createCarouselNode([
+      'pb_display_navigation' => 'arrows',
+      'pb_display_carousel_play_stop' => 0,
+      'pb_display_big_screen' => 1,
+      'pb_display_small_screen' => 1,
+    ]));
+    $this->assertSession()->waitForElement('css', '.pb-carousel__slide.pb-is-active');
+    $this->getSession()->executeScript("document.documentElement.dir = '$direction'");
+
+    $this->getSession()->getPage()->find('css', '.pb-nav__next')->click();
+    $this->assertSlideInsideFrame(1);
+    $this->swipe('.pb-carousel__wrapper', $forward);
+    $this->assertSlideInsideFrame(2);
+    $this->swipe('.pb-carousel__wrapper', $back);
+    $this->assertSlideInsideFrame(1);
+  }
+
+  /**
+   * Asserts that one slide is active and lies inside the visible frame.
+   *
+   * @param int $index
+   *   The zero-based slide index.
+   */
+  private function assertSlideInsideFrame(int $index): void {
+    $this->assertJsCondition(
+      "(function () {"
+      . "const slide = document.querySelectorAll('.pb-carousel__slide')[$index];"
+      . "const box = slide.getBoundingClientRect();"
+      . "const frame = document.querySelector('.pb-carousel__wrapper').getBoundingClientRect();"
+      . "return slide.classList.contains('pb-is-active') && box.left >= frame.left - 1 && box.right <= frame.right + 1;"
+      . "})()",
+      10000,
+      "Slide $index is active and inside the frame.",
+    );
   }
 
   /**

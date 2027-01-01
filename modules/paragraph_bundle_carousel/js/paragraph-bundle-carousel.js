@@ -405,7 +405,9 @@
     if (state.config.orientation === 'vertical') {
       state.itemsContainer.style.transform = `translateY(${-offset}px)`;
     } else {
-      state.itemsContainer.style.transform = `translateX(${transform}px)`;
+      // The next slides wait on the left in RTL, so the track moves right.
+      const rtl = getComputedStyle(state.itemsContainer).direction === 'rtl';
+      state.itemsContainer.style.transform = `translateX(${rtl ? -transform : transform}px)`;
     }
   }
 
@@ -646,7 +648,8 @@
   /**
    * Binds the touch swipe (shared paragraphs_bundles/swipe).
    *
-   * A finger moving left (or up, on a vertical carousel) shows the next page.
+   * A finger moving left (right in RTL, or up on a vertical carousel) shows
+   * the next page.
    * Up and down swipes count only while the carousel is vertical; a
    * horizontal carousel leaves vertical drags to page scrolling.
    *
@@ -661,15 +664,12 @@
   function bindSwipe(state, signal) {
     state.swipe = swipe(state.wrapper, signal, {
       axis: resolveOrientation(state) === 'vertical' ? 'both' : 'x',
-      onSwipe(direction) {
+      onSwipe(direction, step) {
         const isVerticalSwipe = direction === 'up' || direction === 'down';
         if (isVerticalSwipe && state.config.orientation !== 'vertical') {
           return;
         }
-        userMove(
-          state,
-          direction === 'left' || direction === 'up' ? nextSlide : prevSlide,
-        );
+        userMove(state, step > 0 ? nextSlide : prevSlide);
       },
     });
   }

@@ -2,10 +2,12 @@
  * @file
  * Paragraphs Bundles: one touch swipe for every sliding widget.
  *
- * swipe(element, signal, options) calls options.onSwipe(direction) when a
+ * swipe(element, signal, options) calls options.onSwipe(direction, step) when a
  * finger moves across the element by more than `threshold` pixels. Direction
- * is the way the finger moved: 'left', 'right', 'up' or 'down' (a carousel
- * maps 'left' to its next slide).
+ * is the way the finger moved: 'left', 'right', 'up' or 'down'. Step is what
+ * the move means in reading order: 1 for the next slide, -1 for the previous
+ * one. A finger pulls the next slide in from the side it waits on, so on a
+ * right-to-left element the next slide is a move to the right.
  *
  * Touch only: a mouse or pen drag never swipes (pointerType must be 'touch'),
  * as with the touch events this replaces. Only the primary pointer counts, so
@@ -70,7 +72,8 @@
    * @param {Object} options
    *   The options.
    * @param {Function} options.onSwipe
-   *   Called with 'left', 'right', 'up' or 'down'.
+   *   Called with 'left', 'right', 'up' or 'down', then 1 (next) or -1
+   *   (previous) in the element's reading direction.
    * @param {string} [options.axis]
    *   'x' (default), 'y' or 'both'.
    * @param {number} [options.threshold]
@@ -136,13 +139,15 @@
         const horizontal = Math.abs(deltaX) > Math.abs(deltaY);
 
         if (horizontal && axis !== 'y' && Math.abs(deltaX) > threshold) {
-          options.onSwipe(deltaX < 0 ? 'left' : 'right');
+          const rtl = window.getComputedStyle(element).direction === 'rtl';
+          const forward = rtl ? deltaX > 0 : deltaX < 0;
+          options.onSwipe(deltaX < 0 ? 'left' : 'right', forward ? 1 : -1);
         } else if (
           !horizontal &&
           axis !== 'x' &&
           Math.abs(deltaY) > threshold
         ) {
-          options.onSwipe(deltaY < 0 ? 'up' : 'down');
+          options.onSwipe(deltaY < 0 ? 'up' : 'down', deltaY < 0 ? 1 : -1);
         }
       },
       { signal },

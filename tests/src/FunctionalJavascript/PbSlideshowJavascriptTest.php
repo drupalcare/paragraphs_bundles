@@ -8,6 +8,7 @@ use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\Tests\paragraphs_bundles\Traits\AxeTestTrait;
 use Drupal\Tests\paragraphs_bundles\Traits\ParagraphHostTrait;
+use Drupal\Tests\paragraphs_bundles\Traits\SwipeTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -27,6 +28,7 @@ final class PbSlideshowJavascriptTest extends WebDriverTestBase {
 
   use AxeTestTrait;
   use ParagraphHostTrait;
+  use SwipeTrait;
 
   /**
    * {@inheritdoc}
@@ -148,6 +150,42 @@ final class PbSlideshowJavascriptTest extends WebDriverTestBase {
 
     // No serious/critical accessibility violations in the rendered widget.
     $this->assertNoAxeViolations('.pb-slideshow');
+  }
+
+  /**
+   * On a right-to-left page a finger moving right shows the next slide.
+   */
+  public function testSwipeRightShowsTheNextSlideInRtl(): void {
+    Role::load(RoleInterface::ANONYMOUS_ID)
+      ->grantPermission('access content')
+      ->save();
+    $sections = [];
+    foreach (['Slide one', 'Slide two', 'Slide three'] as $label) {
+      $section = Paragraph::create([
+        'type' => 'slideshow_section_bundle',
+        'pb_content_slideshow_title' => $label,
+      ]);
+      $section->save();
+      $sections[] = $section;
+    }
+    $slideshow = Paragraph::create([
+      'type' => 'slideshow_bundle',
+      'pb_content_slideshow_section' => $sections,
+      'pb_display_slide_prev_next' => 1,
+      'pb_display_slide_play_stop' => 0,
+    ]);
+    $slideshow->save();
+    [$nodeType, $fieldName] = $this->discoverParagraphHost();
+    $this->drupalGet($this->drupalCreateNode(['type' => $nodeType, $fieldName => [$slideshow]])->toUrl());
+    $this->assertSession()->waitForElement('css', '.pb-slideshow__slide.pb-is-active');
+    $this->turnPageRightToLeft();
+    $active = "document.querySelectorAll('.pb-slideshow__slide')[%d].classList.contains('pb-is-active')";
+    $this->assertJsCondition(sprintf($active, 0));
+
+    $this->swipe('.pb-slideshow__slides', 'right');
+    $this->assertJsCondition(sprintf($active, 1));
+    $this->swipe('.pb-slideshow__slides', 'left');
+    $this->assertJsCondition(sprintf($active, 0));
   }
 
 }

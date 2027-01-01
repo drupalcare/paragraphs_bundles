@@ -8,6 +8,7 @@ use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
 use Drupal\paragraphs\Entity\Paragraph;
 use Drupal\Tests\paragraphs_bundles\Traits\AxeTestTrait;
 use Drupal\Tests\paragraphs_bundles\Traits\ParagraphHostTrait;
+use Drupal\Tests\paragraphs_bundles\Traits\SwipeTrait;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
 use PHPUnit\Framework\Attributes\Group;
@@ -29,6 +30,7 @@ final class Pb3dCarouselJavascriptTest extends WebDriverTestBase {
 
   use AxeTestTrait;
   use ParagraphHostTrait;
+  use SwipeTrait;
 
   /**
    * {@inheritdoc}
@@ -174,6 +176,32 @@ final class Pb3dCarouselJavascriptTest extends WebDriverTestBase {
     $this->assertJsCondition("document.querySelectorAll('.pb-3d-carousel__slide')[2].classList.contains('pb-is-active')");
     $this->assertArrowDisabled('.pb-3d-carousel .pb-nav__prev', FALSE);
     $this->assertArrowDisabled('.pb-3d-carousel .pb-nav__next', FALSE);
+  }
+
+  /**
+   * On a right-to-left page the next slide waits on the left.
+   *
+   * A finger moving right pulls it in; a finger moving left goes back.
+   */
+  public function testSwipeRightShowsTheNextSlideInRtl(): void {
+    $this->drupalGet($this->create3dCarouselNode(['pb_display_3d_play_stop' => 0]));
+    $this->assertSession()->waitForElement('css', '.pb-3d-carousel__slide.pb-is-active');
+    $this->turnPageRightToLeft();
+    $active = "document.querySelectorAll('.pb-3d-carousel__slide')[%d].classList.contains('pb-is-active')";
+    $this->assertJsCondition(sprintf($active, 0));
+
+    $this->swipe('.pb-3d-carousel__ring', 'right');
+    $this->assertJsCondition(sprintf($active, 1));
+    $this->assertJsCondition(
+      "(function () {"
+      . "const middle = (i) => { const box = document.querySelectorAll('.pb-3d-carousel__slide')[i].getBoundingClientRect(); return box.left + box.width / 2; };"
+      . "return middle(2) < middle(1) - 10 && middle(0) > middle(1) + 10;"
+      . "})()",
+      10000,
+      'The next slide is on the left and the previous one on the right.',
+    );
+    $this->swipe('.pb-3d-carousel__ring', 'left');
+    $this->assertJsCondition(sprintf($active, 0));
   }
 
   /**

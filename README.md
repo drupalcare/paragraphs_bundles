@@ -13,6 +13,10 @@ per-paragraph dynamic CSS (no inline styles on the page).
 
 ## Install
 
+The `drush` commands here need Drush 13. Without it, use Extend, `/update.php`
+and Configuration > Development > Performance; the `pb:*` and
+`paragraphs-bundles:*` commands have no page, so they need Drush 13.
+
 ```bash
 composer require drupal/paragraphs_bundles
 drush en paragraphs_bundles -y
@@ -27,8 +31,13 @@ drush en paragraph_bundle_layout paragraph_bundle_card \
 drush cr
 ```
 
-Optional: install the demo recipe when available. See
-`recipes/paragraphs_bundles_demo` (Workstream 2).
+Optional: apply the demo recipe in `recipes/paragraphs_bundles_demo`. From the
+web root:
+
+```bash
+php core/scripts/drupal recipe modules/contrib/paragraphs_bundles/recipes/paragraphs_bundles_demo
+drush cr
+```
 
 ## Configuration
 
@@ -190,6 +199,12 @@ drush paragraphs-bundles:list-index:rebuild        # chunked, resumable
 
 Design and details: [docs/PARAGRAPHS-LIST-INDEX.md](docs/PARAGRAPHS-LIST-INDEX.md).
 
+## Upgrading within 2.x
+
+After updating, run `drush updatedb`, then `drush cr`. If you applied the demo
+recipe with an earlier release, apply it again: it adds the missing form and
+field displays and leaves the configuration the site already has as it is.
+
 ## Upgrading from 1.x
 
 v2 is a **drop-in upgrade**: same field machine names, same stored
@@ -220,10 +235,8 @@ output and what to do with the report: **`docs/CSS-CLASS-MIGRATION.md`**.
 
 ## Screenshots
 
-Bundle screenshots and a browsable demo will ship with the
-`paragraphs_bundles_demo` recipe and the drupal.org project page
-(Workstream 2). Until then, enable bundles on a test node and use the
-front-end preview.
+The demo recipe (see Install) shows several of the bundles on your own site:
+content, hero, image, layout, grid, card, accordion, tabs and alert.
 
 ## Documentation
 

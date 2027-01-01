@@ -192,6 +192,9 @@ regardless.
 
 ## Setting it up
 
+The `drush` commands here need Drush 13. Without it, enable the three modules
+on the Extend page.
+
 ```bash
 composer require drupal/ai drupal/ai_provider_openai
 drush en ai ai_provider_openai paragraphs_bundles_ai

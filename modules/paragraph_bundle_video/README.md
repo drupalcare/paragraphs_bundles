@@ -46,6 +46,9 @@ make claims about consent or law.
 
 ## Enable
 
+The `drush` commands here need Drush 13. Without it, enable modules on the
+Extend page and clear caches at Configuration > Development > Performance.
+
 ```bash
 drush en paragraph_bundle_video -y
 drush cr

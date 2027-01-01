@@ -399,10 +399,19 @@
     const iconClasses = [
       `pb-layout-col__icon--${toBemToken(iconStyle)}`,
       `pb-layout-col__icon-pos--${toBemToken(iconPos)}`,
-      `pb-col-anim-${toBemToken(anim)}`,
     ];
+    const animClass = `pb-col-anim-${toBemToken(anim)}`;
     grid.classList.add(...iconClasses);
-    toolbar.classList.add(...iconClasses);
+    toolbar.classList.add(...iconClasses, animClass);
+
+    // A column closed by default starts closed; only a toggle may fade. The
+    // class that fades is added once the first state is in place.
+    const fades = anim === 'fade' || anim === 'slide_fade';
+    if (fades) {
+      grid.style.transition = 'none';
+    } else {
+      grid.classList.add(animClass);
+    }
 
     if (anim === 'none' || animMs <= 0) {
       grid.style.setProperty('--pb-col-anim-ms', '0ms');
@@ -437,6 +446,13 @@
       setGridColumns(grid, ratios);
     } else {
       expandAllColumns(grid);
+    }
+
+    if (fades) {
+      // Reading the size makes the browser apply the state set above.
+      grid.getBoundingClientRect();
+      grid.style.removeProperty('transition');
+      grid.classList.add(animClass);
     }
 
     columns.forEach((col) => {

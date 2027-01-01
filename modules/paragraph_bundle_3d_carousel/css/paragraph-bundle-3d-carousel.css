@@ -410,6 +410,15 @@
   transform: translateX(-4px);
 }
 
+/* In RTL the next arrow is on the left and moves left. */
+.paragraphs-bundles.pb-3d-carousel:where(:dir(rtl)) .pb-3d-carousel__options .pb-nav__next:not(.pb-is-disabled):hover {
+  transform: translateX(-4px);
+}
+
+.paragraphs-bundles.pb-3d-carousel:where(:dir(rtl)) .pb-3d-carousel__options .pb-nav__prev:not(.pb-is-disabled):hover {
+  transform: translateX(4px);
+}
+
 /* The disabled-arrow rules live in `…-3d-carousel-ring.css`: only the ring
    has ends; a coverflow wraps. */
 
@@ -605,6 +614,16 @@
   opacity: 1;
 }
 
+/* The icons are drawn for left to right, so RTL mirrors them. :where() adds no
+   weight, so a Pattern's own arrows still win. */
+.paragraphs-bundles.pb-3d-carousel:where(:dir(rtl)) .pb-3d-carousel__options button:where(.pb-nav__prev, .pb-nav__next) svg {
+  transform: scaleX(-1);
+}
+
+.paragraphs-bundles.pb-3d-carousel:where(:dir(rtl)) .pb-3d-carousel__options button:where(.pb-nav__prev, .pb-nav__next):hover svg {
+  transform: scaleX(-1) scale(1.1);
+}
+
 /* ==========================================================================
    Reduced Motion
    ========================================================================== */
@@ -627,13 +646,17 @@
     transition: none;
   }
 
-  .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__next:hover,
-  .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__prev:hover,
+  .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__next:not(.pb-is-disabled):hover,
+  .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__prev:not(.pb-is-disabled):hover,
   .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__play:hover,
   .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__pause:hover,
   .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__play:active,
   .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options .pb-nav__pause:active,
   .paragraphs-bundles.pb-3d-carousel .pb-3d-carousel__options button:hover svg {
     transform: none;
+  }
+
+  .paragraphs-bundles.pb-3d-carousel:where(:dir(rtl)) .pb-3d-carousel__options button:where(.pb-nav__prev, .pb-nav__next):hover svg {
+    transform: scaleX(-1);
   }
 }

@@ -303,12 +303,8 @@
     // The slideshow only ever slides sideways, so the axis never changes.
     swipe(slidesContainer, signal, {
       axis: 'x',
-      onSwipe: (direction) => {
-        if (direction === 'left') {
-          userMove(nextIndex());
-        } else if (direction === 'right') {
-          userMove(prevIndex());
-        }
+      onSwipe: (direction, step) => {
+        userMove(step > 0 ? nextIndex() : prevIndex());
       },
     });
   };

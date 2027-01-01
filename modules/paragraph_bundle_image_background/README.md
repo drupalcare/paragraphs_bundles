@@ -11,6 +11,9 @@ overlay, responsive small-screen image swap, and nested content paragraphs.
 
 ## Enable
 
+The `drush` commands here need Drush 13. Without it, enable modules on the
+Extend page and clear caches at Configuration > Development > Performance.
+
 ```bash
 drush en paragraph_bundle_image_background -y
 drush cr

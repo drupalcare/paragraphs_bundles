@@ -45,6 +45,10 @@ installing site to enable a module this bridge never touches.
 
 ## Enable
 
+The `drush` commands here need Drush 13. Without it, enable the module on the
+Extend page (uninstall it on the Uninstall tab there) and clear caches at
+Configuration > Development > Performance.
+
 ```bash
 drush en paragraphs_bundles_apex -y
 drush cr

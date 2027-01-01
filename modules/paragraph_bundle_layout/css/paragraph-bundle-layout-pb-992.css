@@ -398,12 +398,79 @@
   }
 
   /* ==========================================================================
+   Column toggle - fade.
+   The script puts the chosen animation on the grid as a class. Closing fades
+   the content first and moves the columns after it, so the text never wraps in
+   a column that is getting narrower. "Fade" moves the columns at once;
+   "Slide + fade" gives each half of the duration.
+   ========================================================================== */
+
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade {
+    --pb-col-fade-ms: var(--pb-col-anim-ms, 300ms);
+    --pb-col-slide-ms: 0ms;
+  }
+
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade {
+    --pb-col-fade-ms: calc(var(--pb-col-anim-ms, 300ms) / 2);
+    --pb-col-slide-ms: calc(var(--pb-col-anim-ms, 300ms) / 2);
+  }
+
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade,
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade {
+    transition:
+      grid-template-columns var(--pb-col-slide-ms) cubic-bezier(0.22, 1, 0.36, 1),
+      column-gap 0s;
+  }
+
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade.pb-has-collapsed-col,
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade.pb-has-collapsed-col {
+    transition-delay: var(--pb-col-fade-ms);
+  }
+
+  /* The padding that replaces the column gap (paragraph-bundle-layout.css)
+     waits with it, or the open columns would move apart during the fade. */
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade.pb-has-collapsed-col > [data-col],
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade.pb-has-collapsed-col > [data-col] {
+    transition: padding-inline-start 0s var(--pb-col-fade-ms);
+  }
+
+  /* max-block-size hides a closed column. allow-discrete holds it until the
+     fade has ended; an older browser hides the content at once, as Slide does. */
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade > [data-col] > .pb-layout-col__content,
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade > [data-col] > .pb-layout-col__content {
+    transition:
+      opacity var(--pb-col-fade-ms) ease,
+      max-block-size 0s allow-discrete;
+  }
+
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade > [data-col][data-collapsed] > .pb-layout-col__content,
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade > [data-col][data-collapsed] > .pb-layout-col__content {
+    transition-delay: 0s, var(--pb-col-fade-ms);
+  }
+
+  /* Opening one column while another stays closed: the columns wait for the
+     delay above, so the content waits with them. */
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade.pb-has-collapsed-col > [data-col]:not([data-collapsed]) > .pb-layout-col__content,
+  .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade.pb-has-collapsed-col > [data-col]:not([data-collapsed]) > .pb-layout-col__content {
+    transition-delay: var(--pb-col-fade-ms);
+  }
+
+  /* ==========================================================================
    Column toggle - reduced motion.
    ========================================================================== */
 
   @media (prefers-reduced-motion: reduce) {
     .paragraphs-bundles.pb-layout.pb__992 .pb-two-columns,
     .paragraphs-bundles.pb-layout.pb__992 .pb-three-columns {
+      transition: none;
+    }
+
+    .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade,
+    .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade,
+    .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade.pb-has-collapsed-col > [data-col],
+    .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade.pb-has-collapsed-col > [data-col],
+    .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-fade > [data-col] > .pb-layout-col__content,
+    .paragraphs-bundles.pb-layout.pb__992 .pb-col-anim-slide-fade > [data-col] > .pb-layout-col__content {
       transition: none;
     }
 
