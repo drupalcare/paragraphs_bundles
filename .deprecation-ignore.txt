@@ -44,6 +44,10 @@
 # tests' module installs; this project does not call it (grep, 2026-12-13).
 %^module_set_weight\(\) is deprecated in drupal:11\.5\.0%
 
+# field_group and core's Claro theme give a script a weight; no library of this
+# project does.
+%^Setting a custom weight for JavaScript files is deprecated in drupal:11\.5\.0%
+
 # Known debt in THIS project: the CSS `weight:` keys in *.libraries.yml
 # (deprecated in drupal:11.5.0, removed in 13.0.0). Replacing them with
 # before/after declarations changes CSS order on 11.3/11.4, so it is a planned
